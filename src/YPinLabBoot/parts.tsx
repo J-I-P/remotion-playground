@@ -14,7 +14,7 @@ export const useFontsReady = () => {
   useEffect(() => {
     Promise.all(
       FONT_FACES.map((face) =>
-        document.fonts.load(face, `JYPin.exe ${KAOMOJI_GLYPHS}`),
+        document.fonts.load(face, `YPinLab.exe ${KAOMOJI_GLYPHS}`),
       ),
     )
       .then(() => document.fonts.ready)
@@ -71,7 +71,7 @@ export const Line: React.FC<{
 };
 
 // The mascot: an orange dot with a kaomoji expression floating above it.
-// It has no motion of its own: JYPinBoot.tsx drives it through props so all
+// It has no motion of its own: YPinLabBoot.tsx drives it through props so all
 // the timing lives in one place.
 export const Mascot: React.FC<{
   expression: React.ReactNode;
