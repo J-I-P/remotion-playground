@@ -1,0 +1,20 @@
+YPinLab 品牌資產 — 版權與使用聲明
+Copyright (c) 2026 YPinLab / Nicole Jiang. All rights reserved.
+
+本資料夾內所有標誌（logo）、圖示、字標、標語（PINPOINT. CONNECT. INNOVATE.）、
+配色與相關品牌素材，均為 YPinLab 之專有品牌資產，受著作權及商標相關法律保護。
+
+允許：
+- YPinLab 官方產品、網站、行銷與溝通用途。
+- 經 YPinLab 授權之合作夥伴、員工、承包商，在符合品牌規範前提下使用。
+
+禁止（未經書面授權）：
+- 第三方將本標誌用於自身產品或服務。
+- 竄改標誌造型、比例、配色後對外使用（品牌規範允許的尺寸縮放除外）。
+- 以會造成混淆或不當聯想的方式使用本品牌資產。
+
+字體授權說明：
+- 本品牌使用 Space Grotesk 與 JetBrains Mono，兩者皆為開源字體（SIL Open Font License）。
+  字體本身之授權依其各自 OFL 條款，不包含於本專有聲明範圍內。
+
+如需授權或有任何疑問，請聯繫：nicole@ypinlab.com

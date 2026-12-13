@@ -1,9 +1,8 @@
 // Look of the boot sequence. Kept in its own file so parts.tsx and
 // YPinLabBoot.tsx can both use it without importing each other.
 //
-// Every value here comes from the YPinLab brand system
-// (github.com/YPinLab/brand-system, packages/tokens). Change the brand
-// there first, then mirror it here.
+// Colors come from src/brand/tokens.ts, which mirrors the YPinLab brand
+// system (github.com/YPinLab/brand-system).
 
 // Fonts are bundled from npm (@fontsource), so every machine renders the
 // same glyphs — no dependence on what happens to be installed locally.
@@ -12,26 +11,8 @@ import "@fontsource/jetbrains-mono/500.css";
 import "@fontsource/space-grotesk/700.css";
 import "@fontsource/noto-sans-jp/400.css";
 
-// Brand primitives (--ypin-color-*). Use the semantic COLORS below in scenes.
-export const BRAND = {
-  orange: "#FF6A00", // --ypin-color-orange-500: fills, and text on navy (5.99:1)
-  orangeInk: "#B04900", // --ypin-color-orange-ink: orange TEXT on light surfaces
-  navy: "#0E1C2C", // --ypin-color-navy-900: the one dark blue
-  navy800: "#182B40", // --ypin-color-navy-800
-  slateLight: "#9DB0C4", // --ypin-color-slate-light: secondary text on navy only
-  paper: "#EDEBE6", // --ypin-color-paper
-  white: "#FFFFFF",
-} as const;
-
-// Semantic colors for this dark (navy) video. Orange text is allowed here
-// because it sits on navy; on a light surface use BRAND.orangeInk instead.
-export const COLORS = {
-  bg: BRAND.navy, // --ypin-brand-surface-dark
-  bg2: BRAND.navy800, // --ypin-bg-surface (dark)
-  accent: BRAND.orange, // --ypin-brand-primary
-  fg: BRAND.white, // --ypin-brand-text-on-dark
-  muted: BRAND.slateLight, // --ypin-brand-text-secondary-on-dark
-};
+// Colors come from the shared brand module so every video stays in step.
+export { BRAND, COLORS, TAGLINE } from "../brand/tokens";
 
 export const FONTS = {
   mono: "'JetBrains Mono', ui-monospace, monospace", // --ypin-font-mono: labels, terminal
@@ -40,8 +21,6 @@ export const FONTS = {
   // have no glyphs for the kaomoji faces.
   kaomoji: "'Noto Sans JP', sans-serif",
 };
-
-export const TAGLINE = "PINPOINT. CONNECT. INNOVATE.";
 
 // Type scale, sized for a 1080×1920 frame viewed on a phone.
 export const SIZE = {
