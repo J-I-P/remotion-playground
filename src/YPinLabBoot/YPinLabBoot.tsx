@@ -10,7 +10,7 @@ import {
   useVideoConfig,
 } from "remotion";
 import { Cursor, Line, Mascot, useFontsReady } from "./parts";
-import { CENTER_OFFSET_Y, COLORS, FONTS, SIZE } from "./theme";
+import { CENTER_OFFSET_Y, COLORS, FONTS, SIZE, TAGLINE } from "./theme";
 
 // ---------------------------------------------------------------------------
 // TIMING — everything in frames (30fps, so 30 = 1 second).
@@ -20,17 +20,17 @@ import { CENTER_OFFSET_Y, COLORS, FONTS, SIZE } from "./theme";
 export const FPS = 30;
 
 const DURATIONS = {
-  execute: 66, // Scene 1: "> JYPin.exe" + cursor, then executes
+  execute: 66, // Scene 1: "> YPinLab.exe" + cursor, then executes
   loading: 78, // Scene 2: loading bar → "✓ system ready"
   scan: 102, // Scene 3: "scanning..." → "⚠ CURIOSITY SIGNAL DETECTED"
   mascot: 132, // Scene 4: dot pops in, looks around, "?" appears
   initialized: 96, // Scene 5: confident face + "curiosity module initialized."
-  ready: 84, // Scene 6: "> JYPin.exe / ready" + cursor, short hold
+  ready: 84, // Scene 6: "> YPinLab.exe / ready" + cursor, short hold
 };
 
 // Moments inside scenes (frames relative to the scene's own start).
 const BEATS = {
-  typeStart: 8, // Scene 1: start typing "JYPin.exe"
+  typeStart: 8, // Scene 1: start typing "YPinLab.exe"
   typeFramesPerChar: 2,
   execute: 46, // Scene 1: "enter" pressed, line exits
   barStart: 10, // Scene 2: progress bar starts filling
@@ -116,7 +116,7 @@ const SceneFrame: React.FC<{
 // ---------------------------------------------------------------------------
 const Execute: React.FC = () => {
   const frame = useCurrentFrame();
-  const word = "JYPin.exe";
+  const word = "YPinLab.exe";
   const typed = Math.max(
     0,
     Math.floor((frame - BEATS.typeStart) / BEATS.typeFramesPerChar),
@@ -294,7 +294,7 @@ const Scan: React.FC = () => {
       >
         <div
           style={{
-            fontFamily: FONTS.sans,
+            fontFamily: FONTS.display,
             fontWeight: 700,
             fontSize: SIZE.alert,
             letterSpacing: 2,
@@ -481,7 +481,7 @@ const Ready: React.FC = () => {
       }}
     >
       <Line style={{ fontSize: SIZE.hero, color: COLORS.fg }}>
-        <span style={{ color: COLORS.muted }}>&gt;</span> JYPin.exe
+        <span style={{ color: COLORS.muted }}>&gt;</span> YPinLab.exe
       </Line>
       {/* One cursor only: the orange block after "ready" is the brand mark. */}
       <Line
@@ -496,6 +496,19 @@ const Ready: React.FC = () => {
       >
         ready <Cursor size={SIZE.body} />
       </Line>
+      {/* Brand tagline in the "// label" style of the brand system. */}
+      <Line
+        delay={24}
+        style={{
+          marginTop: 36,
+          fontSize: SIZE.label,
+          fontWeight: 500,
+          letterSpacing: 2,
+          color: COLORS.muted,
+        }}
+      >
+        {`// ${TAGLINE}`}
+      </Line>
     </div>
   );
 };
@@ -503,7 +516,7 @@ const Ready: React.FC = () => {
 // ---------------------------------------------------------------------------
 // COMPOSITION
 // ---------------------------------------------------------------------------
-export const JYPinBoot: React.FC = () => {
+export const YPinLabBoot: React.FC = () => {
   useFontsReady();
   return (
     <AbsoluteFill

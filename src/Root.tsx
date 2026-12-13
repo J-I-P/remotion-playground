@@ -1,11 +1,11 @@
 import { Composition } from "remotion";
-import { JYPinBoot, TOTAL_FRAMES, FPS } from "./JYPinBoot/JYPinBoot";
+import { YPinLabBoot, TOTAL_FRAMES, FPS } from "./YPinLabBoot/YPinLabBoot";
 
 export const RemotionRoot: React.FC = () => {
   return (
     <Composition
-      id="JYPinBoot"
-      component={JYPinBoot}
+      id="YPinLabBoot"
+      component={YPinLabBoot}
       durationInFrames={TOTAL_FRAMES}
       fps={FPS}
       width={1080}
