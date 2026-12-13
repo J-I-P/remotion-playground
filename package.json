@@ -7,7 +7,9 @@
     "dev": "remotion studio",
     "render:boot": "remotion render YPinLabBoot out/ypinlab-boot.mp4",
     "render:auto-bookkeeping": "remotion render AutoBookkeepingShort out/auto-bookkeeping.mp4",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "render:ep01a": "remotion render ForwardSecrecyEp01A out/ep01-forward-secrecy-A.mp4",
+    "render:ep01b": "remotion render ForwardSecrecyEp01B out/ep01-forward-secrecy-B.mp4"
   },
   "dependencies": {
     "@fontsource/jetbrains-mono": "^5.3.0",
