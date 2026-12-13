@@ -6,11 +6,13 @@
   "scripts": {
     "dev": "remotion studio",
     "render:boot": "remotion render YPinLabBoot out/ypinlab-boot.mp4",
+    "render:auto-bookkeeping": "remotion render AutoBookkeepingShort out/auto-bookkeeping.mp4",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@fontsource/jetbrains-mono": "^5.3.0",
     "@fontsource/noto-sans-jp": "^5.3.0",
+    "@fontsource/noto-sans-tc": "^5.3.2",
     "@fontsource/space-grotesk": "^5.3.1",
     "@remotion/cli": "4.0.530",
     "react": "^19.0.0",

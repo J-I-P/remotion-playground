@@ -9,6 +9,7 @@ import {
   useCurrentFrame,
   useVideoConfig,
 } from "remotion";
+import { BrandBackground } from "../brand/BrandBackground";
 import { Cursor, Line, Mascot, useFontsReady } from "./parts";
 import { CENTER_OFFSET_Y, COLORS, FONTS, SIZE, TAGLINE } from "./theme";
 
@@ -519,12 +520,8 @@ const Ready: React.FC = () => {
 export const YPinLabBoot: React.FC = () => {
   useFontsReady();
   return (
-    <AbsoluteFill
-      style={{
-        backgroundColor: COLORS.bg,
-        backgroundImage: `radial-gradient(ellipse at 50% 45%, ${COLORS.bg2} 0%, ${COLORS.bg} 65%)`,
-      }}
-    >
+    <AbsoluteFill>
+      <BrandBackground />
       <Sequence from={starts.execute} durationInFrames={DURATIONS.execute}>
         <SceneFrame duration={DURATIONS.execute}>
           <Execute />
