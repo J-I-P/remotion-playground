@@ -2,7 +2,7 @@
 // SCENE_* arrays; this file only lays shots end to end and adds subtitles.
 import { AbsoluteFill, interpolate, Sequence, useCurrentFrame } from "remotion";
 import { useFontsSettled } from "../../brand/fonts";
-import { SCENE_1, SCENE_2 } from "./fable";
+import { SCENE_1, SCENE_2 } from "./fable2";
 import { endingShots, SCENE_3, SCENE_4, scene5 } from "./tech";
 import type { Shot } from "./types";
 import { clamp, Subtitle } from "./ui";
@@ -36,6 +36,24 @@ const Fade: React.FC<{ frames: number; children: React.ReactNode }> = ({
   return <AbsoluteFill style={{ opacity: o }}>{children}</AbsoluteFill>;
 };
 
+// Narration: one line for the shot, or several lines starting at given seconds.
+const Lines: React.FC<{ say: NonNullable<Shot["say"]>; frames: number }> = ({ say, frames }) => {
+  if (typeof say === "string") return <Subtitle text={say} duration={frames} />;
+  return (
+    <>
+      {say.map(([at, text], i) => {
+        const from = Math.round(at * FPS);
+        const end = i + 1 < say.length ? Math.round(say[i + 1][0] * FPS) : frames;
+        return (
+          <Sequence key={i} from={from} durationInFrames={Math.max(1, end - from)} layout="none">
+            <Subtitle text={text} duration={end - from} />
+          </Sequence>
+        );
+      })}
+    </>
+  );
+};
+
 export const ForwardSecrecyEpisode: React.FC<{
   ending: Ending;
   subtitles?: boolean;
@@ -53,7 +71,7 @@ export const ForwardSecrecyEpisode: React.FC<{
             <Fade frames={frames}>
               <shot.V />
             </Fade>
-            {subtitles && shot.say && <Subtitle text={shot.say} duration={frames} />}
+            {subtitles && shot.say && <Lines say={shot.say} frames={frames} />}
           </Sequence>
         );
       })}

@@ -20,6 +20,8 @@ import {
   Raven,
   Box,
 } from "./art";
+import { F6A_1, F6B_1 } from "./fable2";
+import { Sprite } from "./collage";
 import type { Shot } from "./types";
 import {
   Art,
@@ -670,31 +672,84 @@ const EndCard: React.FC = () => {
   );
 };
 
+// 4-5: Ah Shu = the key leak; it only hurts once it meets the recording.
+const S4_Leak: React.FC = () => {
+  const t = useSec();
+  const move = ramp(t, 6, 9);
+  const red = ramp(t, 9.5, 10.2);
+  const causes = ["Heartbleed（2014）", "伺服器被入侵", "內部人員帶走"];
+  return (
+    <Tech n={4} label="Pin it down">
+      {causes.map((c, i) => (
+        <div key={c} style={{ position: "absolute", left: 140, top: 300 + i * 130, opacity: ramp(t, 0.6 + i * 0.7, 1.1 + i * 0.7) }}>
+          <Card style={{ width: 520 }}>
+            <div style={{ fontFamily: FONTS.body, fontSize: 36, color: COLORS.fg }}>{c}</div>
+          </Card>
+        </div>
+      ))}
+      <Sprite n="key-iron" x={lerp(900, 1340, move)} y={600} h={200} f="none" shadow={false} r={30} />
+      <div style={{ position: "absolute", left: 1380, top: 330, width: 400, height: 420, borderRadius: 18, border: `3px solid ${red > 0 ? "#E5484D" : COLORS.border}`, background: COLORS.surface, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 14 }}>
+        {[0, 1, 2, 3].map((i) => (
+          <div key={i} style={{ width: 260, height: 46, borderRadius: 10, background: red > 0 ? `rgba(229,72,77,${0.3 + red * 0.5})` : "rgba(255,255,255,0.1)" }} />
+        ))}
+        <div style={{ fontFamily: FONTS.body, fontSize: 30, color: COLORS.muted, marginTop: 10 }}>錄下的流量</div>
+      </div>
+      <Caption text="私鑰外洩 + 錄下的流量 = 過去失守" pos="top" at={10} size={46} />
+    </Tech>
+  );
+};
+
+// 4-9: the raven's price list as a balance.
+const S4_Scale: React.FC = () => {
+  const t = useSec();
+  const tilt = 14 * ramp(t, 1.5, 3.5);
+  const dy = Math.sin((tilt * Math.PI) / 180) * 330;
+  return (
+    <Tech n={4} label="Pin it down">
+      <div style={{ position: "absolute", left: 955, top: 420, width: 10, height: 460, background: "#C9A25A" }} />
+      <div style={{ position: "absolute", left: 620, top: 410, width: 680, height: 14, background: "#C9A25A", borderRadius: 7, transform: `rotate(${-tilt}deg)`, transformOrigin: "50% 50%" }} />
+      <div style={{ position: "absolute", left: 0, top: dy }}>
+        <Sprite n="coinbag" x={640} y={430} h={170} f="none" shadow={false} />
+        <Sprite n="key-iron" x={640} y={300} h={110} f="none" shadow={false} r={20} />
+        <div style={{ position: "absolute", left: 470, top: 450, fontFamily: FONTS.body, fontSize: 32, color: COLORS.fg, whiteSpace: "nowrap" }}>沒有前向保密</div>
+      </div>
+      <div style={{ position: "absolute", left: 0, top: -dy }}>
+        <Sprite n="coin" x={1280} y={430} h={60} f="none" shadow={false} />
+        <Sprite n="seal" x={1280} y={370} h={80} f="none" shadow={false} />
+        <div style={{ position: "absolute", left: 1150, top: 450, fontFamily: FONTS.body, fontSize: 32, color: COLORS.fg, whiteSpace: "nowrap" }}>有前向保密</div>
+      </div>
+      <Caption text="沒有前向保密的私鑰 = 整個過去" pos="top" at={4} size={46} />
+    </Tech>
+  );
+};
+
 export const SCENE_3: Shot[] = [
   { id: "3-1", sec: 8, V: S3_1 },
   { id: "3-2", sec: 12, say: "同樣是傳家寶被偷，為什麼老秤的十年全毀，小芸的十年一封都沒破？", V: S3_2 },
-  { id: "3-3", sec: 10, say: "這不只是一個故事。你每次打開 HTTPS 網站，瀏覽器都在做小芸做的事。", V: S3_3 },
+  { id: "3-3", sec: 8, say: "這不只是一個故事。你每次打開 HTTPS 網站，瀏覽器都在做小芸做的事。", V: S3_3 },
 ];
 
 export const SCENE_4: Shot[] = [
   { id: "4-1", sec: 15, say: "密碼學家替小芸的做法取了一個名字：前向保密。就算伺服器的私鑰將來被偷，過去錄下的連線也解不開。", V: S4_1 },
-  { id: "4-2", sec: 20, say: "渡鴉在真實世界叫做被動監聽者。他的策略叫「先收集，後解密」：今天先錄，等哪天拿到鑰匙再說。", V: S4_2 },
-  { id: "4-3", sec: 35, say: "老秤的做法，就是 TLS 1.2 以前常見的 RSA 金鑰交換。瀏覽器產生一個秘密，用伺服器的公鑰鎖起來送過去，只有私鑰打得開。", V: S4_3 },
-  { id: "4-4", sec: 15, say: "問題在於，同一把私鑰扛了兩件事。它一外洩，每一次錄下的握手都能解開。", V: S4_4 },
-  { id: "4-5", sec: 40, say: "小芸的做法叫 ECDHE，短暫的 Diffie-Hellman。雙方各自產生用完即丟的私密值，只交換公開的一半，各自算出同一個共享秘密。旁觀者只看得到公開值，算不出秘密。", V: S4_5 },
-  { id: "4-6", sec: 20, say: "伺服器的長期私鑰，只用來簽章，證明這組公開值是它送的，防止有人中途掉包。", V: S4_6 },
-  { id: "4-7", sec: 15, say: "連線一結束，短暫私密值就刪掉。連伺服器自己都算不回當年的 session key。", V: S4_7 },
-  { id: "4-8", sec: 20, say: "這條新規矩就是 2018 年的 TLS 1.3：直接拿掉老秤的做法，所有完整握手都必須用 (EC)DHE。", V: S4_8 },
+  { id: "4-2", sec: 20, say: "渡鴉坐在每艘船都得經過的燈塔上。真實世界的監聽者，坐在流量必經的節點上。他們的策略叫「先收集，後解密」：今天先錄，等哪天拿到鑰匙再說。", V: S4_2 },
+  { id: "4-3", sec: 35, say: "老秤的做法，就是 TLS 1.2 以前常見的 RSA 金鑰交換。瀏覽器產生一個秘密，用伺服器的公鑰鎖起來送過去，只有伺服器的私鑰打得開。", V: S4_3 },
+  { id: "4-4", sec: 15, say: "問題在於，同一把私鑰扛了兩件事：證明伺服器是誰，也保護每一次的秘密。", V: S4_4 },
+  { id: "4-5", sec: 15, say: "阿鼠就是私鑰外洩。可能是漏洞，像 2014 年的 Heartbleed，也可能是內部人員。真正的災難，是外洩的私鑰落到手上有錄音的人那裡。", V: S4_Leak },
+  { id: "4-6", sec: 40, say: "小芸的做法叫 ECDHE，短暫的 Diffie-Hellman。雙方各自產生用完即丟的私密值，只交換公開的一半，再各自算出同一個共享秘密。旁觀者只看得到公開的那一半，算不出秘密。", V: S4_5 },
+  { id: "4-7", sec: 15, say: "伺服器的長期私鑰只拿來簽章，證明這組公開值真的是它送的，防止有人半路掉包。", V: S4_6 },
+  { id: "4-8", sec: 10, say: "連線一結束，短暫私密值就刪掉。連伺服器自己，都算不回當年的 session key。", V: S4_7 },
+  { id: "4-9", sec: 10, say: "這也是為什麼，渡鴉為鐵鑰付了一大袋金幣，金印只多加幾枚。沒有前向保密的私鑰，等於整個過去。", V: S4_Scale },
+  { id: "4-10", sec: 15, say: "港務長的新規矩，就是 2018 年的 TLS 1.3：直接拿掉老秤的做法，所有完整握手都必須用 (EC)DHE。連老秤都過海學了調色。", V: S4_8 },
 ];
 
 export const scene5 = (ending: "A" | "B"): Shot[] => [
   { id: "5-1", sec: 8, say: "好，故事講完了，我們來抓一個真的小芸。", V: S5_1 },
   { id: "5-2", sec: 27, say: "打開開發者工具的安全性面板，你會看到三個關鍵字：TLS 1.3、金鑰交換用的曲線，和加密演算法。", V: S5_2 },
   { id: "5-3", sec: 10, say: "中間那個 X25519，就是小芸的染缸：每次連線現調、用完就倒。", V: S5_3 },
-  { id: "5-4", sec: 25, say: "工程師也可以用 openssl 自己握手。這兩行告訴你：這次連線用的是 TLS 1.3，而且金鑰是現調的。", V: S5_4 },
+  { id: "5-4", sec: 20, say: "工程師也可以用 openssl 自己握手。這兩行告訴你：這次連線用的是 TLS 1.3，而且金鑰是現調的。", V: S5_4 },
   {
     id: "5-5",
-    sec: 20,
+    sec: 15,
     say:
       ending === "A"
         ? "如果你看到的曲線名稱後面多了 MLKEM，恭喜，你的小芸連未來的量子電腦都在防。這個我們留到結尾說。"
@@ -708,12 +763,12 @@ const SUMMARY_SAY = "前向保密，就是把「我是誰」和「我們說了�
 export const endingShots = (ending: "A" | "B"): Shot[] =>
   ending === "A"
     ? [
-        { id: "6A-1", sec: 12, say: "渡鴉沒有丟掉小芸的罐子。他在抽屜上貼了一張新標籤。", V: S6A_1 },
+        { id: "6A-1", sec: 12, say: "渡鴉沒有丟掉小芸的罐子。他在抽屜上貼了一張新標籤。", V: F6A_1 },
         { id: "6A-2", sec: 8, say: SUMMARY_SAY, V: Summary },
         { id: "6A-3", sec: 10, say: "可是，如果有一天有人算得出染料呢？下一集，我們來問：量子電腦來了，小芸的染缸還安全嗎？", V: S6A_3 },
       ]
     : [
-        { id: "6B-1", sec: 12, say: "有些箱子，抄得再久，也永遠只會是箱子。", V: S6B_1 },
+        { id: "6B-1", sec: 12, say: "有些箱子，抄得再久，也永遠只會是箱子。", V: F6B_1 },
         { id: "6B-2", sec: 10, say: SUMMARY_SAY, V: Summary },
         { id: "6B-3", sec: 8, say: "你最近對什麼問過「為什麼」？留言告訴我，下一集一起把它釘清楚。", V: EndCard },
       ];

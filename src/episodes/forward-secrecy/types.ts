@@ -5,7 +5,7 @@ export type Shot = {
   // Length in seconds. Change it and every later shot moves.
   sec: number;
   // Narration line (旁白). Shown as subtitles until the voice-over exists.
-  say?: string;
+  say?: string | [number, string][]; // text, or [startSec, text] lines
   // The picture. Its useCurrentFrame() counts from the start of the shot.
   V: React.FC;
 };
