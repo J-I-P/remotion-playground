@@ -6,6 +6,10 @@ import {
   FPS as EP_FPS,
   ForwardSecrecyEpisode,
 } from "./episodes/forward-secrecy/Episode";
+import {
+  COLLAGE_TEST_FRAMES,
+  CollageTest,
+} from "./episodes/forward-secrecy/collage-test";
 import { YPinLabBoot, TOTAL_FRAMES, FPS } from "./YPinLabBoot/YPinLabBoot";
 
 // Episode data holds React components (the phone screens), which can't go
@@ -48,6 +52,15 @@ export const RemotionRoot: React.FC = () => {
           defaultProps={{ ending, subtitles: true }}
         />
       ))}
+      {/* Style test: cut-out collage on watercolor backgrounds. */}
+      <Composition
+        id="Ep01CollageTest"
+        component={CollageTest}
+        durationInFrames={COLLAGE_TEST_FRAMES}
+        fps={30}
+        width={1920}
+        height={1080}
+      />
     </>
   );
 };
