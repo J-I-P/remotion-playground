@@ -205,7 +205,7 @@ const paper: React.CSSProperties = {
 
 // http: anyone holding it can read it. `edit` 0→1 swaps the amount.
 export const Postcard: React.FC<{ edit?: number }> = ({ edit = 0 }) => (
-  <div style={{ ...paper, padding: "18px 22px", boxSizing: "border-box" }}>
+  <div style={{ ...paper, width: 340, padding: "18px 22px", boxSizing: "border-box" }}>
     <div style={{ fontFamily: FONTS.mono, fontWeight: 700, fontSize: 20, color: BRAND.slate }}>
       http://shop.example
     </div>
@@ -224,10 +224,11 @@ export const Postcard: React.FC<{ edit?: number }> = ({ edit = 0 }) => (
         marginTop: 4,
         fontFamily: FONTS.body,
         fontWeight: 700,
-        fontSize: 32,
+        fontSize: 30,
         display: "flex",
-        gap: 12,
+        gap: 10,
         alignItems: "baseline",
+        whiteSpace: "nowrap",
       }}
     >
       轉帳

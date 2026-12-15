@@ -518,10 +518,10 @@ const Stage: React.FC = () => {
 
   const bystanderFace = (i: number) => {
     const s = SPOTS[i];
-    if (i === 2 && r(B.tamperTo[1] - 10, B.tamperOn[0])) return "(￣ー￣)";
-    if (i === 2 && r(B.fakeIn - 5, B.fakeOut[0])) return "(￣ー￣)";
+    if (i === 2 && r(B.tamperTo[1] - 10, B.tamperOn[0])) return "(｀∀´)Ψ";
+    if (i === 2 && r(B.fakeIn - 5, B.fakeOut[0])) return "(｀∀´)Ψ";
     if (i === 2 && L >= H.peekC && L < H.card[7][0])
-      return L >= H.edit - 6 ? "(￣ー￣)" : "(°o°)";
+      return L >= H.edit - 6 ? "(｀∀´)Ψ" : "(°o°)";
     if (!moving) return "(・_・)";
     const near = Math.abs(moving.y - s.y) < 70;
     if (!near) return "(・_・)";
