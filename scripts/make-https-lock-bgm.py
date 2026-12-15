@@ -6,11 +6,12 @@ track is free to use anywhere. Sections follow the video's scene timing
 
   intro  0.0–2.2s   brand sting (channel opener)
   hook   +0.0–4.3s  lone plucks asking a question  (times below are after the intro)
-  http   4.3–16.7s  light lo-fi groove; drops out at the tamper (12.3s)
-  pin   16.7–38.7s  warm full groove + pad; brief stop at the impostor (34.3s)
-  build 38.7–48.0s  adds a 16th-note arpeggio (the "terminal" feel)
-  twist 48.0–54.7s  drums out, held suspense chord
-  end   54.7–60.0s  resolves and fades
+  http   5–20s      light lo-fi groove; drops out at the tamper
+  pin   20–63s      warm full groove + pad; brief stops when a tampered
+                    letter and an impostor's lock are rejected
+  build 63–74s      adds a 16th-note arpeggio (the "terminal" feel)
+  twist 74–82s      drums out, held suspense chord
+  end   82–88s      resolves and fades
 
 Usage: python3 scripts/make-https-lock-bgm.py public/music/https-lock-bgm.wav
 (then ffmpeg adds a little room reverb, see the bottom of this file).
@@ -22,7 +23,7 @@ import wave
 import numpy as np
 
 SR = 44100
-DUR = 62.2
+DUR = 90.2
 BPM = 96
 BEAT = 60 / BPM
 N = int(SR * DUR)
@@ -32,10 +33,10 @@ rng = np.random.default_rng(7)
 # INTRO = length of the channel opener; everything after it shifts.
 INTRO = 66 / 30
 HOOK = INTRO
-HTTP, TAMPER, PIN, FAKE, BUILD, TWIST, END = (
-    INTRO + f / 30 for f in (130, 370, 500, 1030, 1160, 1440, 1640)
+HTTP, TAMPER, PIN, REJECT, FAKE, BUILD, TWIST, END = (
+    INTRO + f / 30 for f in (150, 450, 600, 1435, 1585, 1890, 2220, 2460)
 )
-DUR = END + 160 / 30
+DUR = END + 180 / 30
 N = int(SR * DUR)
 
 L = np.zeros(N)
@@ -152,7 +153,7 @@ add(pad([62, 65, 69, 74], HTTP - HOOK + 0.4, 0.035), HOOK)
 # --- grooves ---
 t = HTTP
 bar = 0
-quiet = [(TAMPER, TAMPER + BAR * 0.75), (FAKE - 0.1, FAKE + 0.9), (TWIST, END)]
+quiet = [(TAMPER, TAMPER + BAR * 0.75), (REJECT - 0.1, REJECT + 0.9), (FAKE - 0.1, FAKE + 0.9), (TWIST, END)]
 while t < END:
     root, chord = PROG[bar % 4]
     section_pin = PIN <= t < TWIST
@@ -194,7 +195,8 @@ while t < END:
 # tamper "uh-oh": two falling notes
 add(pluck(70, 0.6, 0.2), TAMPER + 0.05)
 add(pluck(66, 0.9, 0.2), TAMPER + 0.4)
-# impostor: a short low sting
+# tampered letter caught, impostor rejected: short low stings
+add(bass(37, 0.6, 0.3), REJECT)
 add(bass(37, 0.6, 0.3), FAKE)
 
 # --- twist: held suspense (Fm add9 over C), slow pulse ---

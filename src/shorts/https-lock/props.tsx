@@ -265,8 +265,9 @@ export const Postcard: React.FC<{ edit?: number }> = ({ edit = 0 }) => (
 );
 
 // https: what anyone on the way sees is noise.
-export const Envelope: React.FC<{ text?: string }> = ({
+export const Envelope: React.FC<{ text?: string; broken?: number }> = ({
   text = "x9#Qf2@Lk7%",
+  broken = 0,
 }) => (
   <div style={paper}>
     <svg
@@ -296,17 +297,31 @@ export const Envelope: React.FC<{ text?: string }> = ({
     >
       {text}
     </div>
-    <div
-      style={{
-        position: "absolute",
-        left: 145 - 24,
-        top: 92 - 24,
-        width: 48,
-        height: 48,
-        borderRadius: "50%",
-        backgroundColor: COLORS.accent,
-      }}
-    />
+    {/* the seal: two halves that split apart when someone tampers */}
+    {[-1, 1].map((side) => (
+      <div
+        key={side}
+        style={{
+          position: "absolute",
+          left: 145 - 24 + (side > 0 ? 24 : 0),
+          top: 92 - 24,
+          width: 24,
+          height: 48,
+          overflow: "hidden",
+          transform: `translate(${side * 10 * broken}px, ${4 * broken}px) rotate(${side * 22 * broken}deg)`,
+        }}
+      >
+        <div
+          style={{
+            marginLeft: side > 0 ? -24 : 0,
+            width: 48,
+            height: 48,
+            borderRadius: "50%",
+            backgroundColor: COLORS.accent,
+          }}
+        />
+      </div>
+    ))}
   </div>
 );
 

@@ -47,12 +47,12 @@ export const FPS = 30;
 // Scene lengths. Each scene starts where the previous one ends.
 const LEN = {
   intro: 66, // channel opener: the dot + this episode's question
-  hook: 130, // the lock in the address bar: what is it locking?
-  http: 370, // http = a postcard everyone on the way can read and edit
-  pin: 660, // how https locks it, then the three things the lock means
-  build: 280, // curl -v: the same steps, for real
-  twist: 200, // phishing sites have the lock too
-  end: 160,
+  hook: 150, // the lock in the address bar: what is it locking?
+  http: 450, // http = a postcard everyone on the way can read and edit
+  pin: 1290, // how https locks it, then the three things the lock means
+  build: 330, // curl -v: the same steps, for real
+  twist: 240, // phishing sites have the lock too
+  end: 180,
 };
 const ORDER = ["intro", "hook", "http", "pin", "build", "twist", "end"] as const;
 const AT = Object.fromEntries(
@@ -89,18 +89,22 @@ const S = AT.http;
 const P = AT.pin;
 const CAPTIONS: Caption[] = [
   { from: AT.hook, to: AT.http, label: "// Ask why", text: "每天都看到它\n但它到底在保護什麼？" },
-  { from: S, to: S + 85, label: "// Ask why · 先看沒有鎖的 http", text: "沒有鎖的 http\n就像寄一張「明信片」" },
-  { from: S + 85, to: S + 225, label: "// Ask why · 先看沒有鎖的 http", text: "路上經過的每一站\n都看得到內容" },
-  { from: S + 225, to: P, label: "// Ask why · 先看沒有鎖的 http", text: "甚至可以\n偷偷「改掉」再送出去" },
-  { from: P, to: P + 95, label: "// Pin it down", text: "那就上鎖吧。\n可是，鑰匙要怎麼交給對方？" },
-  { from: P + 95, to: P + 195, label: "// Pin it down", text: "商店先寄來一個「打開的鎖」\n誰都能扣上，只有商店打得開" },
-  { from: P + 195, to: P + 290, label: "// Pin it down", text: "小點把「這次專用的鑰匙」\n鎖進盒子，寄回去" },
-  { from: P + 290, to: P + 370, label: "// Pin it down", text: "路上的人打不開。\n現在只有你們倆有這把鑰匙" },
-  { from: P + 370, to: P + 460, label: "// Pin it down", text: "之後每封信都用它鎖起來\n路上只看到「亂碼」" },
-  { from: P + 460, to: P + 555, label: "// Pin it down", text: "有人假冒商店寄鎖來？\n鎖上沒有「憑證」印章，不收" },
+  { from: S, to: S + 110, label: "// Ask why · 先看沒有鎖的 http", text: "沒有鎖的 http\n就像寄一張「明信片」" },
+  { from: S + 110, to: S + 280, label: "// Ask why · 先看沒有鎖的 http", text: "路上經過的每一站\n都看得到內容" },
+  { from: S + 280, to: P, label: "// Ask why · 先看沒有鎖的 http", text: "甚至可以\n偷偷「改掉」再送出去" },
+  { from: P, to: P + 120, label: "// Pin it down", text: "那就上鎖吧。\n可是，鑰匙要怎麼交給對方？" },
+  { from: P + 120, to: P + 220, label: "// Pin it down", text: "商店先寄來一個「打開的鎖」\n誰都能扣上，只有商店打得開" },
+  { from: P + 220, to: P + 325, label: "// Pin it down", text: "小點做一把「這次專用的鑰匙」\n放進盒子，用商店的鎖扣上" },
+  { from: P + 325, to: P + 440, label: "// Pin it down", text: "盒子寄回去。\n路上的人沒有鑰匙，打不開" },
+  { from: P + 440, to: P + 565, label: "// Pin it down", text: "商店用自己的鑰匙打開\n現在只有你們倆有「同一把鑰匙」" },
+  { from: P + 565, to: P + 700, label: "// Pin it down", text: "之後每封信都用它鎖起來\n路上只看到「亂碼」" },
+  { from: P + 700, to: P + 800, label: "// Pin it down", text: "如果路由器\n偷改這封信呢？" },
+  { from: P + 800, to: P + 885, label: "// Pin it down", text: "封印對不上，商店一看就知道\n「被改過」，直接丟掉" },
+  { from: P + 885, to: P + 970, label: "// Pin it down", text: "那如果有人假冒商店\n寄自己的鎖來？" },
+  { from: P + 970, to: P + 1060, label: "// Pin it down", text: "鎖上沒有「憑證」印章\n小點就不收" },
   { from: AT.build, to: AT.twist, label: "// Build it", text: "自己看一次：\n終端機輸入 curl -v" },
-  { from: AT.twist, to: AT.twist + 95, label: "// 最後提醒", text: "但注意：\n釣魚網站「一樣有鎖頭」" },
-  { from: AT.twist + 95, to: AT.end, label: "// 最後提醒", text: "鎖頭保證「路上安全」\n不保證「對方是好人」" },
+  { from: AT.twist, to: AT.twist + 115, label: "// 最後提醒", text: "但注意：\n釣魚網站「一樣有鎖頭」" },
+  { from: AT.twist + 115, to: AT.end, label: "// 最後提醒", text: "鎖頭保證「路上安全」\n不保證「對方是好人」" },
 ];
 
 const Highlighted: React.FC<{ text: string }> = ({ text }) => (
@@ -317,13 +321,13 @@ const Twist: React.FC = () => {
         url={url}
         typed={Math.floor(interpolate(f, [4, 30], [0, url.length], clamp))}
         lockPulse={Math.sin(fade(f, 30, 50) * Math.PI)}
-        mark={{ start: 18, end: 19, t: fade(f, 56, 60) }}
+        mark={{ start: 18, end: 19, t: fade(f, 64, 68) }}
       />
       <Hero
         x={540}
         y={1240}
-        face={f >= 56 ? "(°ロ°)!" : "(・ω・)"}
-        squash={fade(f, 56, 60) - fade(f, 60, 70)}
+        face={f >= 64 ? "(°ロ°)!" : "(・ω・)"}
+        squash={fade(f, 64, 68) - fade(f, 68, 78)}
       />
     </Scene>
   );
@@ -358,38 +362,75 @@ const ROUTE_D = ROUTE.map(([x, y], i) => `${i ? "L" : "M"}${x} ${y}`).join(
   " ",
 );
 
+// Beats inside the stage (frames from the start of the http scene for H,
+// from the start of the pin-it-down scene for B).
+const H = {
+  cardIn: 40,
+  card: [[55, 0], [100, 1], [150, 1], [185, 2], [230, 2], [270, 3], [350, 3], [385, 4]] as [number, number][],
+  peekC: 270, // router starts reading
+  edit: 300, // router changes the amount
+  shock: 385, // hero sees what happened
+};
+const B = {
+  lockIn: 70, lockTravel: [110, 200], // shop sends the open padlock up
+  lockAside: [200, 212],
+  boxIn: 215,
+  keyIn: 230, // hero makes the session key
+  keyCopy: [265, 290], // a copy goes into the box
+  lockOnBox: [300, 315],
+  snap: 318, // padlock clicks shut
+  boxTravel: [330, 430],
+  open: [440, 452], // shop opens it with its own key
+  keysGlow: [455, 560],
+  env: [575, 675], // a sealed letter, readable to nobody
+  tamperIn: 700,
+  tamperTo: [705, 755], // second letter reaches the router
+  tamper: [765, 795], // router fiddles with it: the seal breaks
+  tamperOn: [800, 830],
+  reject: 835, // shop sees the broken seal, throws it away
+  tamperOut: [850, 868],
+  fakeIn: 890, fakeTravel: [900, 950],
+  fakeCheck: 960, fakeCross: 985, fakeOut: [1035, 1050],
+  summary: 1060,
+};
+
 const Stage: React.FC = () => {
   const L = useCurrentFrame();
   const R = L - LEN.http; // frame inside the pin-it-down scene
+  const r = (a: number, b: number) => R >= a && R < b;
 
   // --- http: the postcard ---
-  const cardPos = kf(L, [
-    [50, 0], [90, 1], [130, 1], [160, 2], [195, 2], [225, 3], [275, 3], [305, 4],
-  ]);
-  const cardOn = L >= 40 && L < 322;
-  const cardEdit = fade(L, 240, 258);
+  const cardPos = kf(L, H.card);
+  const cardOn = L >= H.cardIn && L < H.shock + 17;
+  const cardEdit = fade(L, H.edit, H.edit + 18);
 
   // --- pin it down ---
-  const lockPos = kf(R, [[70, 4], [150, 0]]);
-  const lockToSide = kf(R, [[150, 0], [160, 1]]);
-  const lockToBox = kf(R, [[185, 0], [197, 1]]);
-  const boxPos = kf(R, [[210, 0], [280, 4]]);
-  const lockOpen = 1 - fade(R, 197, 203) + fade(R, 285, 295);
-  const envPos = kf(R, [[375, 0], [445, 4]]);
-  const fakeT = kf(R, [[475, 0], [510, 1]]);
-  const dim = 1 - fade(R, 555, 570) * 0.88;
+  const lockPos = kf(R, [[B.lockTravel[0], 4], [B.lockTravel[1], 0]]);
+  const lockToSide = kf(R, [[B.lockAside[0], 0], [B.lockAside[1], 1]]);
+  const lockToBox = kf(R, [[B.lockOnBox[0], 0], [B.lockOnBox[1], 1]]);
+  const boxPos = kf(R, [[B.boxTravel[0], 0], [B.boxTravel[1], 4]]);
+  const lockOpen = 1 - fade(R, B.snap - 3, B.snap + 3) + fade(R, B.open[0], B.open[1]);
+  const envPos = kf(R, [[B.env[0], 0], [B.env[1], 4]]);
+  const tamperPos = kf(R, [[B.tamperTo[0], 0], [B.tamperTo[1], 3], [B.tamperOn[0], 3], [B.tamperOn[1], 4]]);
+  const shake = r(B.tamper[0], B.tamper[1]) ? Math.sin(R * 1.9) * 10 : 0;
+  const broken = fade(R, B.tamper[1] - 12, B.tamper[1]);
+  const fakeT = kf(R, [[B.fakeTravel[0], 0], [B.fakeTravel[1], 1]]);
+  const dim = 1 - fade(R, B.summary, B.summary + 15) * 0.88;
 
   // Who is near the moving object (for the bystanders' reactions).
   let moving: { x: number; y: number; kind: string } | null = null;
-  if (cardOn && L >= 50) moving = { ...at(cardPos), kind: "card" };
-  if (R >= 70 && R < 150) moving = { ...at(lockPos), kind: "lock" };
-  if (R >= 210 && R < 282) moving = { ...at(boxPos), kind: "box" };
-  if (R >= 375 && R < 447) moving = { ...at(envPos), kind: "env" };
+  if (cardOn && L >= H.card[0][0]) moving = { ...at(cardPos), kind: "card" };
+  if (r(B.lockTravel[0], B.lockTravel[1])) moving = { ...at(lockPos), kind: "lock" };
+  if (r(B.boxTravel[0], B.boxTravel[1] + 2)) moving = { ...at(boxPos), kind: "box" };
+  if (r(B.env[0], B.env[1] + 2)) moving = { ...at(envPos), kind: "env" };
+  if (r(B.tamperTo[0], B.tamperOn[1])) moving = { ...at(tamperPos), kind: "env" };
 
   const bystanderFace = (i: number) => {
     const s = SPOTS[i];
-    if (i === 2 && R >= 465 && R < 540) return "(￣ー￣)";
-    if (i === 2 && L >= 225 && L < 305) return L >= 236 ? "(￣ー￣)" : "(°o°)";
+    if (i === 2 && r(B.tamperTo[1] - 10, B.tamperOn[0])) return "(￣ー￣)";
+    if (i === 2 && r(B.fakeIn - 5, B.fakeOut[0])) return "(￣ー￣)";
+    if (i === 2 && L >= H.peekC && L < H.card[7][0])
+      return L >= H.edit - 6 ? "(￣ー￣)" : "(°o°)";
     if (!moving) return "(・_・)";
     const near = Math.abs(moving.y - s.y) < 70;
     if (!near) return "(・_・)";
@@ -404,50 +445,53 @@ const Stage: React.FC = () => {
       : 0;
 
   const heroFace =
-    L < 305
+    L < H.shock
       ? "(・_・)"
       : R < 0
         ? "(°ロ°)!"
-        : R < 160
+        : R < B.keyIn
           ? "(・_・?)"
-          : R < 290
+          : R < B.open[0]
             ? "(・ω・)"
-            : R < 460
+            : R < B.tamper[0]
               ? "(＾▽＾)"
-              : R < 515
-                ? "(・_・?)"
-                : "(¬_¬)";
+              : R < B.reject + 20
+                ? "(・_・;)"
+                : R < B.fakeIn
+                  ? "(＾▽＾)"
+                  : R < B.fakeCross
+                    ? "(・_・?)"
+                    : "(¬_¬)";
   const heroSquash =
-    fade(L, 305, 309) - fade(L, 309, 318) + (fade(R, 515, 519) - fade(R, 519, 528));
+    fade(L, H.shock, H.shock + 4) - fade(L, H.shock + 4, H.shock + 13) +
+    (fade(R, B.fakeCross, B.fakeCross + 4) - fade(R, B.fakeCross + 4, B.fakeCross + 13));
 
   const routeDraw = fade(L, 0, 30);
 
   // Box with the lock on it, as one unit once it travels.
-  const boxXY = R < 210 ? at(0) : at(boxPos);
+  const boxXY = R < B.boxTravel[0] ? at(0) : at(boxPos);
   const lockSideXY = { x: at(0).x + 190, y: at(0).y };
   const lockXY =
-    R < 150
+    R < B.lockAside[0]
       ? at(lockPos)
-      : R < 185
-        ? {
-            x: at(0).x + (lockSideXY.x - at(0).x) * lockToSide,
-            y: at(0).y,
-          }
+      : R < B.lockOnBox[0]
+        ? { x: at(0).x + (lockSideXY.x - at(0).x) * lockToSide, y: at(0).y }
         : {
             x: lockSideXY.x + (boxXY.x - lockSideXY.x) * lockToBox,
             y: lockSideXY.y + (boxXY.y + 20 - lockSideXY.y) * lockToBox,
           };
 
   // The key copy: from the hero's key into the box.
-  const keyIntoBox = kf(R, [[165, 0], [184, 1]]);
+  const keyIntoBox = kf(R, [[B.keyCopy[0], 0], [B.keyCopy[1], 1]]);
   const heroKey = { x: HERO.x + 170, y: HERO.y - 10 };
   const keyArcX = heroKey.x + (boxXY.x - heroKey.x) * keyIntoBox;
   const keyArcY =
     heroKey.y + (boxXY.y - heroKey.y) * keyIntoBox - Math.sin(keyIntoBox * Math.PI) * 90;
-  const keysGlow = Math.sin(fade(R, 295, 365) * Math.PI);
+  const keysGlow = Math.sin(fade(R, B.keysGlow[0], B.keysGlow[1]) * Math.PI);
 
   const fakeFrom = { x: SPOTS[2].x + 90, y: SPOTS[2].y - 60 };
   const fakeTo = { x: 700, y: 790 };
+  const tXY = at(tamperPos);
 
   return (
     <AbsoluteFill>
@@ -460,7 +504,6 @@ const Stage: React.FC = () => {
             strokeWidth={4}
             strokeDasharray="2 18"
             strokeLinecap="round"
-            pathLength={1000}
             style={{ clipPath: `inset(0 0 ${(1 - routeDraw) * 100}% 0)` }}
           />
         </svg>
@@ -492,80 +535,76 @@ const Stage: React.FC = () => {
         {cardOn && (
           <At
             {...at(cardPos)}
-            scale={pop(L, 40) * (1 - fade(L, 305, 322) * 0.6)}
-            opacity={1 - fade(L, 310, 322)}
+            scale={pop(L, H.cardIn) * (1 - fade(L, H.shock, H.shock + 17) * 0.6)}
+            opacity={1 - fade(L, H.shock + 5, H.shock + 17)}
           >
             <Postcard edit={cardEdit} />
           </At>
         )}
 
         {/* the box that carries the key */}
-        {R >= 158 && R < 315 && (
-          <At {...boxXY} scale={pop(R, 158)} opacity={1 - fade(R, 300, 315)}>
+        {r(B.boxIn, B.open[1] + 20) && (
+          <At {...boxXY} scale={pop(R, B.boxIn)} opacity={1 - fade(R, B.open[1] + 5, B.open[1] + 20)}>
             <Box />
           </At>
         )}
         {/* the open padlock, sent by the shop */}
-        {R >= 50 && R < 300 && (
-          <At
-            {...lockXY}
-            scale={pop(R, 50)}
-            opacity={1 - fade(R, 300, 312)}
-          >
+        {r(B.lockIn, B.open[1] + 17) && (
+          <At {...lockXY} scale={pop(R, B.lockIn)} opacity={1 - fade(R, B.open[1] + 5, B.open[1] + 17)}>
             <Padlock size={110} open={lockOpen} seal />
           </At>
         )}
-
         {/* the hero's key, and the copy going into the box */}
-        {R >= 160 && R < 555 && (
-          <At {...heroKey} scale={pop(R, 160)}>
+        {r(B.keyIn, B.summary) && (
+          <At {...heroKey} scale={pop(R, B.keyIn)}>
             <Key glow={keysGlow} />
           </At>
         )}
-        {R >= 165 && R < 186 && (
+        {r(B.keyCopy[0], B.keyCopy[1] + 1) && (
           <At x={keyArcX} y={keyArcY} scale={1 - keyIntoBox * 0.4}>
             <Key />
           </At>
         )}
         {/* the shop's copy, once it opens the box */}
-        {R >= 290 && R < 555 && (
+        {r(B.open[1], B.summary) && (
           <At
             x={SHOP.x + 250}
-            y={SHOP.y + interpolate(R, [290, 302], [-60, 0], { ...clamp, easing: Easing.out(Easing.cubic) })}
-            scale={pop(R, 290)}
+            y={SHOP.y + interpolate(R, [B.open[1], B.open[1] + 12], [-60, 0], { ...clamp, easing: Easing.out(Easing.cubic) })}
+            scale={pop(R, B.open[1])}
           >
             <Key glow={keysGlow} />
           </At>
         )}
 
         {/* sealed letters */}
-        {R >= 370 && R < 460 && (
+        {r(B.env[0] - 5, B.env[1] + 15) && (
           <At
             {...at(envPos)}
-            scale={pop(R, 370) * (1 - fade(R, 445, 458) * 0.6)}
-            opacity={1 - fade(R, 448, 458)}
+            scale={pop(R, B.env[0] - 5) * (1 - fade(R, B.env[1], B.env[1] + 13) * 0.6)}
+            opacity={1 - fade(R, B.env[1] + 3, B.env[1] + 13)}
           >
             <Envelope />
           </At>
         )}
 
-        {/* an impostor sends a lock without the stamp */}
-        {R >= 465 && R < 555 && (
+        {/* a tampered letter: the seal breaks, the shop throws it away */}
+        {r(B.tamperIn, B.tamperOut[1]) && (
           <At
-            x={fakeFrom.x + (fakeTo.x - fakeFrom.x) * fakeT}
-            y={fakeFrom.y + (fakeTo.y - fakeFrom.y) * fakeT + fade(R, 538, 552) * 90}
-            scale={pop(R, 465)}
-            opacity={1 - fade(R, 540, 552)}
+            x={tXY.x + shake}
+            y={tXY.y + fade(R, B.tamperOut[0], B.tamperOut[1]) * 80}
+            scale={pop(R, B.tamperIn)}
+            opacity={1 - fade(R, B.tamperOut[0], B.tamperOut[1])}
+            rotate={fade(R, B.tamperOut[0], B.tamperOut[1]) * 14}
           >
             <div style={{ position: "relative" }}>
-              <Padlock size={130} open={1} missingSeal />
-              {R >= 530 && (
+              <Envelope broken={broken} text={broken > 0.5 ? "x9#Qf2@ZZ!%" : undefined} />
+              {R >= B.reject && (
                 <div
                   style={{
                     position: "absolute",
-                    left: 20,
-                    top: 40,
-                    transform: `scale(${pop(R, 530)})`,
+                    left: 145 - 45,
+                    top: 84 - 45,
+                    transform: `scale(${pop(R, B.reject)})`,
                   }}
                 >
                   <Cross size={90} color={COLORS.accent} />
@@ -574,9 +613,33 @@ const Stage: React.FC = () => {
             </div>
           </At>
         )}
+        {R >= B.reject && R < B.tamperOut[1] + 10 && (
+          <At x={SHOP.x + 250} y={SHOP.y - 120} opacity={pop(R, B.reject) * (1 - fade(R, B.tamperOut[1], B.tamperOut[1] + 10))}>
+            <MonoLabel size={26}>被改過 ✕</MonoLabel>
+          </At>
+        )}
+
+        {/* an impostor sends a lock without the stamp */}
+        {r(B.fakeIn, B.fakeOut[1]) && (
+          <At
+            x={fakeFrom.x + (fakeTo.x - fakeFrom.x) * fakeT}
+            y={fakeFrom.y + (fakeTo.y - fakeFrom.y) * fakeT + fade(R, B.fakeOut[0], B.fakeOut[1]) * 90}
+            scale={pop(R, B.fakeIn) * (1 + Math.sin(fade(R, B.fakeCheck, B.fakeCheck + 20) * Math.PI) * 0.12)}
+            opacity={1 - fade(R, B.fakeOut[0], B.fakeOut[1])}
+          >
+            <div style={{ position: "relative" }}>
+              <Padlock size={130} open={1} missingSeal />
+              {R >= B.fakeCross && (
+                <div style={{ position: "absolute", left: 20, top: 40, transform: `scale(${pop(R, B.fakeCross)})` }}>
+                  <Cross size={90} color={COLORS.accent} />
+                </div>
+              )}
+            </div>
+          </At>
+        )}
       </AbsoluteFill>
 
-      {R >= 555 && <Summary frame={R - 555} />}
+      {R >= B.summary && <Summary frame={R - B.summary} />}
     </AbsoluteFill>
   );
 };
@@ -611,7 +674,7 @@ const Summary: React.FC<{ frame: number }> = ({ frame }) => (
       style={{ marginTop: 80, display: "flex", flexDirection: "column", gap: 40 }}
     >
       {SUMMARY.map((row, i) => {
-        const o = fade(frame, 14 + i * 12, 24 + i * 12);
+        const o = fade(frame, 16 + i * 22, 28 + i * 22);
         return (
           <div
             key={row.title}
@@ -689,15 +752,15 @@ const OUTPUT = [
 ];
 // Which output line each callout points at, and when it appears.
 const CALLOUTS = [
-  { line: 3, at: 120, tag: "Certificate", text: "商店出示「憑證」：鎖上的印章" },
-  { line: 4, at: 165, tag: "TLS_AES_256", text: "之後的信都用「共同鑰匙」上鎖" },
-  { line: 5, at: 210, tag: "verify ok", text: "印章是真的，「不是冒充」" },
+  { line: 3, at: 130, tag: "Certificate", text: "商店出示「憑證」：鎖上的印章" },
+  { line: 4, at: 195, tag: "TLS_AES_256", text: "之後的信都用「共同鑰匙」上鎖" },
+  { line: 5, at: 260, tag: "verify ok", text: "印章是真的，「不是冒充」" },
 ];
 
 const Build: React.FC = () => {
   const f = useCurrentFrame();
   const typed = Math.floor(interpolate(f, [8, 36], [0, CMD.length], clamp));
-  const shown = Math.floor(interpolate(f, [44, 44 + OUTPUT.length * 7], [0, OUTPUT.length], clamp));
+  const shown = Math.floor(interpolate(f, [48, 48 + OUTPUT.length * 8], [0, OUTPUT.length], clamp));
   const current = [...CALLOUTS].reverse().find((c) => f >= c.at);
   return (
     <Scene duration={LEN.build + XFADE}>
@@ -908,15 +971,17 @@ const SFX = [
   { file: "pop.wav", at: AT.intro + 4, volume: 0.45 }, // opener dot
   { file: "confirm.wav", at: AT.intro + 22, volume: 0.35 }, // title lands
   { file: "pop.wav", at: AT.hook + 70, volume: 0.4 }, // hero wonders
-  { file: "pop.wav", at: AT.http + 40, volume: 0.4 }, // postcard written
-  { file: "alert.wav", at: AT.http + 240, volume: 0.4 }, // amount changed
-  { file: "pop.wav", at: AT.pin + 50, volume: 0.4 }, // shop sends open lock
-  { file: "click.wav", at: AT.pin + 198, volume: 0.6 }, // lock snaps shut
-  { file: "confirm.wav", at: AT.pin + 288, volume: 0.45 }, // shop opens it
-  { file: "alert.wav", at: AT.pin + 530, volume: 0.4 }, // impostor rejected
-  { file: "success.wav", at: AT.pin + 560, volume: 0.4 }, // summary
-  { file: "confirm.wav", at: AT.build + 210, volume: 0.45 }, // verify ok
-  { file: "alert.wav", at: AT.twist + 56, volume: 0.4 }, // look-alike URL
+  { file: "pop.wav", at: AT.http + H.cardIn, volume: 0.4 }, // postcard written
+  { file: "alert.wav", at: AT.http + H.edit, volume: 0.4 }, // amount changed
+  { file: "pop.wav", at: AT.pin + B.lockIn, volume: 0.4 }, // shop sends open lock
+  { file: "pop.wav", at: AT.pin + B.keyIn, volume: 0.35 }, // hero makes a key
+  { file: "click.wav", at: AT.pin + B.snap, volume: 0.6 }, // lock snaps shut
+  { file: "confirm.wav", at: AT.pin + B.open[0], volume: 0.45 }, // shop opens it
+  { file: "alert.wav", at: AT.pin + B.reject, volume: 0.4 }, // tampered letter rejected
+  { file: "alert.wav", at: AT.pin + B.fakeCross, volume: 0.4 }, // impostor rejected
+  { file: "success.wav", at: AT.pin + B.summary + 10, volume: 0.4 }, // summary
+  { file: "confirm.wav", at: AT.build + 260, volume: 0.45 }, // verify ok
+  { file: "alert.wav", at: AT.twist + 64, volume: 0.4 }, // look-alike URL
   { file: "pop.wav", at: AT.end, volume: 0.4 }, // end card
 ];
 
