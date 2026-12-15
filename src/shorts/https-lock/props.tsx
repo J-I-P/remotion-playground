@@ -206,19 +206,8 @@ const paper: React.CSSProperties = {
 // http: anyone holding it can read it. `edit` 0→1 swaps the amount.
 export const Postcard: React.FC<{ edit?: number }> = ({ edit = 0 }) => (
   <div style={{ ...paper, padding: "18px 22px", boxSizing: "border-box" }}>
-    <div
-      style={{
-        position: "absolute",
-        right: 16,
-        top: 16,
-        width: 44,
-        height: 52,
-        border: `3px dashed ${BRAND.slate}`,
-        borderRadius: 4,
-      }}
-    />
-    <div style={{ fontFamily: FONTS.mono, fontSize: 20, color: BRAND.slate }}>
-      To: shop.example
+    <div style={{ fontFamily: FONTS.mono, fontWeight: 700, fontSize: 20, color: BRAND.slate }}>
+      http://shop.example
     </div>
     <div
       style={{
@@ -270,6 +259,20 @@ export const Envelope: React.FC<{ text?: string; broken?: number }> = ({
   broken = 0,
 }) => (
   <div style={paper}>
+    <div
+      style={{
+        position: "absolute",
+        left: 12,
+        top: 8,
+        zIndex: 1,
+        fontFamily: FONTS.mono,
+        fontWeight: 700,
+        fontSize: 20,
+        color: BRAND.orangeInk,
+      }}
+    >
+      https://
+    </div>
     <svg
       width={290}
       height={168}

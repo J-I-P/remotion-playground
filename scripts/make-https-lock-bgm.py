@@ -23,7 +23,7 @@ import wave
 import numpy as np
 
 SR = 44100
-DUR = 97.0
+DUR = 101.0
 BPM = 96
 BEAT = 60 / BPM
 N = int(SR * DUR)
@@ -34,7 +34,7 @@ rng = np.random.default_rng(7)
 INTRO = 66 / 30
 HOOK = INTRO
 HTTP, TAMPER, PIN, REJECT, FAKE, BUILD, TWIST, END = (
-    INTRO + f / 30 for f in (150, 450, 600, 1635, 1785, 2090, 2420, 2660)
+    INTRO + f / 30 for f in (270, 570, 720, 1755, 1905, 2210, 2540, 2780)
 )
 DUR = END + 180 / 30
 N = int(SR * DUR)

@@ -47,7 +47,7 @@ export const FPS = 30;
 // Scene lengths. Each scene starts where the previous one ends.
 const LEN = {
   intro: 66, // channel opener: the dot + this episode's question
-  hook: 150, // the lock in the address bar: what is it locking?
+  hook: 270, // the lock in the address bar: what is it locking?
   http: 450, // http = a postcard everyone on the way can read and edit
   pin: 1490, // how https locks it, then the three things the lock means
   build: 330, // curl -v: the same steps, for real
@@ -88,7 +88,9 @@ type Caption = { from: number; to: number; label: string; text: string };
 const S = AT.http;
 const P = AT.pin;
 const CAPTIONS: Caption[] = [
-  { from: AT.hook, to: AT.http, label: "// Ask why", text: "每天都看到它\n但它到底在保護什麼？" },
+  { from: AT.hook, to: AT.hook + 125, label: "// Ask why", text: "每天都看到它\n但它到底在保護什麼？" },
+  { from: AT.hook + 125, to: AT.hook + 190, label: "// Ask why", text: "https 的「s」\n就是 Secure：有上鎖" },
+  { from: AT.hook + 190, to: AT.http, label: "// Ask why", text: "少了 s 的 http\n就是「沒有鎖」" },
   { from: S, to: S + 110, label: "// Ask why · 先看沒有鎖的 http", text: "沒有鎖的 http\n就像寄一張「明信片」" },
   { from: S + 110, to: S + 280, label: "// Ask why · 先看沒有鎖的 http", text: "路上經過的每一站\n都看得到內容" },
   { from: S + 280, to: P, label: "// Ask why · 先看沒有鎖的 http", text: "甚至可以\n偷偷「改掉」再送出去" },
@@ -173,7 +175,8 @@ const AddressBar: React.FC<{
   typed: number; // characters shown
   lockPulse: number; // 0..1
   mark?: { start: number; end: number; t: number }; // underline a typo
-}> = ({ url, typed, lockPulse, mark }) => (
+  insecure?: boolean; // http: no lock, the browser's "不安全" warning instead
+}> = ({ url, typed, lockPulse, mark, insecure = false }) => (
   <div
     style={{
       position: "absolute",
@@ -198,7 +201,24 @@ const AddressBar: React.FC<{
           : "",
       }}
     >
-      <Padlock size={56} />
+      {insecure ? (
+        <div
+          style={{
+            padding: "6px 18px",
+            borderRadius: 30,
+            border: `2px solid ${COLORS.muted}`,
+            fontFamily: FONTS.body,
+            fontWeight: 700,
+            fontSize: 30,
+            color: COLORS.muted,
+            whiteSpace: "nowrap",
+          }}
+        >
+          ⚠ 不安全
+        </div>
+      ) : (
+        <Padlock size={56} />
+      )}
     </div>
     <div
       style={{
@@ -232,22 +252,84 @@ const AddressBar: React.FC<{
   </div>
 );
 
+// Hook beats: the lock, then what the "s" in https means, then what
+// happens without it.
+const HOOK = { markS: 130, tagS: 138, dropS: 190, warn: 196 };
+
 const Hook: React.FC = () => {
   const f = useCurrentFrame();
-  const url = "https://shop.example";
-  const typed = Math.floor(interpolate(f, [8, 38], [0, url.length], clamp));
+  const dropped = f >= HOOK.dropS;
+  const url = dropped ? "http://shop.example" : "https://shop.example";
+  const typed = dropped
+    ? url.length
+    : Math.floor(interpolate(f, [8, 38], [0, url.length], clamp));
   const pulse = Math.sin(fade(f, 48, 78) * Math.PI);
   const wonder = f >= 70;
   const hop = Math.sin(fade(f, 70, 82) * Math.PI);
+  const sTag = pop(f, HOOK.tagS) * (1 - fade(f, HOOK.dropS - 6, HOOK.dropS));
+  const noLockTag = pop(f, HOOK.warn + 6);
   return (
     <Scene duration={LEN.hook + XFADE}>
-      <AddressBar url={url} typed={typed} lockPulse={pulse} />
+      <AddressBar
+        url={url}
+        typed={typed}
+        lockPulse={dropped ? 0 : pulse}
+        mark={dropped ? undefined : { start: 4, end: 5, t: fade(f, HOOK.markS, HOOK.markS + 4) }}
+        insecure={f >= HOOK.warn}
+      />
+      {/* what the s stands for, pinned under it */}
+      {f >= HOOK.tagS && !dropped && (
+        <div
+          style={{
+            position: "absolute",
+            top: 950,
+            left: 70 + 48 + 56 + 28 + 4 * 26.4 - 30,
+            opacity: sTag,
+            transform: `scale(${0.8 + 0.2 * sTag})`,
+            transformOrigin: "30px 0",
+          }}
+        >
+          <div style={{ width: 0, height: 0, marginLeft: 22, borderLeft: "14px solid transparent", borderRight: "14px solid transparent", borderBottom: `16px solid ${COLORS.accent}` }} />
+          <div
+            style={{
+              padding: "12px 24px",
+              borderRadius: 14,
+              backgroundColor: COLORS.accent,
+              color: COLORS.onAccent,
+              fontFamily: FONTS.mono,
+              fontWeight: 700,
+              fontSize: 34,
+              whiteSpace: "nowrap",
+            }}
+          >
+            S = Secure（有鎖）
+          </div>
+        </div>
+      )}
+      {f >= HOOK.warn && (
+        <div
+          style={{
+            position: "absolute",
+            top: 960,
+            left: 0,
+            right: 0,
+            textAlign: "center",
+            opacity: noLockTag,
+            fontFamily: FONTS.mono,
+            fontWeight: 700,
+            fontSize: 34,
+            color: COLORS.muted,
+          }}
+        >
+          http = 沒有 S，沒有鎖
+        </div>
+      )}
       <Hero
         x={540}
-        y={1240 - hop * 40}
-        face={wonder ? "(・_・?)" : "(・_・)"}
-        tilt={wonder ? 8 : 0}
-        squash={fade(f, 82, 86) - fade(f, 86, 94)}
+        y={1300 - hop * 40}
+        face={f >= HOOK.warn ? "(°ロ°)!" : wonder ? "(・_・?)" : "(・_・)"}
+        tilt={wonder && f < HOOK.warn ? 8 : 0}
+        squash={fade(f, 82, 86) - fade(f, 86, 94) + fade(f, HOOK.warn, HOOK.warn + 4) - fade(f, HOOK.warn + 4, HOOK.warn + 12)}
       />
     </Scene>
   );
@@ -1033,6 +1115,9 @@ const SFX = [
   { file: "pop.wav", at: AT.intro + 4, volume: 0.45 }, // opener dot
   { file: "confirm.wav", at: AT.intro + 22, volume: 0.35 }, // title lands
   { file: "pop.wav", at: AT.hook + 70, volume: 0.4 }, // hero wonders
+  { file: "pop.wav", at: AT.hook + HOOK.tagS, volume: 0.4 }, // S = Secure
+  { file: "click.wav", at: AT.hook + HOOK.dropS, volume: 0.6 }, // s deleted
+  { file: "alert.wav", at: AT.hook + HOOK.warn, volume: 0.4 }, // 不安全
   { file: "pop.wav", at: AT.http + H.cardIn, volume: 0.4 }, // postcard written
   { file: "alert.wav", at: AT.http + H.edit, volume: 0.4 }, // amount changed
   { file: "pop.wav", at: AT.pin + B.lockIn, volume: 0.4 }, // shop takes out its lock
