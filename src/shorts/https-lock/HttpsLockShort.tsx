@@ -689,9 +689,9 @@ const OUTPUT = [
 ];
 // Which output line each callout points at, and when it appears.
 const CALLOUTS = [
-  { line: 3, at: 120, n: "03", text: "商店出示「憑證」：鎖上的印章" },
-  { line: 5, at: 165, n: "03", text: "印章驗證通過，不是冒充" },
-  { line: 4, at: 210, n: "01 02", text: "之後的資料都用共同鑰匙加密" },
+  { line: 3, at: 120, tag: "Certificate", text: "商店出示「憑證」：鎖上的印章" },
+  { line: 4, at: 165, tag: "TLS_AES_256", text: "之後的信都用「共同鑰匙」上鎖" },
+  { line: 5, at: 210, tag: "verify ok", text: "印章是真的，「不是冒充」" },
 ];
 
 const Build: React.FC = () => {
@@ -801,10 +801,10 @@ const Build: React.FC = () => {
                   fontWeight: 700,
                   fontSize: 28,
                   color: COLORS.accent,
-                  minWidth: 92,
+                  minWidth: 206,
                 }}
               >
-                {c.n}
+                {c.tag}
               </div>
               <div
                 style={{
@@ -915,7 +915,7 @@ const SFX = [
   { file: "confirm.wav", at: AT.pin + 288, volume: 0.45 }, // shop opens it
   { file: "alert.wav", at: AT.pin + 530, volume: 0.4 }, // impostor rejected
   { file: "success.wav", at: AT.pin + 560, volume: 0.4 }, // summary
-  { file: "confirm.wav", at: AT.build + 165, volume: 0.45 }, // verify ok
+  { file: "confirm.wav", at: AT.build + 210, volume: 0.45 }, // verify ok
   { file: "alert.wav", at: AT.twist + 56, volume: 0.4 }, // look-alike URL
   { file: "pop.wav", at: AT.end, volume: 0.4 }, // end card
 ];
