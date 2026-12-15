@@ -46,6 +46,7 @@ export const FPS = 30;
 
 // Scene lengths. Each scene starts where the previous one ends.
 const LEN = {
+  intro: 66, // channel opener: the dot + this episode's question
   hook: 130, // the lock in the address bar: what is it locking?
   http: 370, // http = a postcard everyone on the way can read and edit
   pin: 660, // how https locks it, then the three things the lock means
@@ -53,14 +54,10 @@ const LEN = {
   twist: 200, // phishing sites have the lock too
   end: 160,
 };
-const AT = {
-  hook: 0,
-  http: LEN.hook,
-  pin: LEN.hook + LEN.http,
-  build: LEN.hook + LEN.http + LEN.pin,
-  twist: LEN.hook + LEN.http + LEN.pin + LEN.build,
-  end: LEN.hook + LEN.http + LEN.pin + LEN.build + LEN.twist,
-};
+const ORDER = ["intro", "hook", "http", "pin", "build", "twist", "end"] as const;
+const AT = Object.fromEntries(
+  ORDER.map((k, i) => [k, ORDER.slice(0, i).reduce((t, j) => t + LEN[j], 0)]),
+) as Record<(typeof ORDER)[number], number>;
 export const HTTPS_LOCK_FRAMES = AT.end + LEN.end;
 
 const XFADE = 10;
@@ -91,7 +88,7 @@ type Caption = { from: number; to: number; label: string; text: string };
 const S = AT.http;
 const P = AT.pin;
 const CAPTIONS: Caption[] = [
-  { from: 0, to: AT.http, label: "// Ask why", text: "網址前面的鎖頭\n到底在鎖什麼？" },
+  { from: AT.hook, to: AT.http, label: "// Ask why", text: "每天都看到它\n但它到底在保護什麼？" },
   { from: S, to: S + 85, label: "// Ask why · 先看沒有鎖的 http", text: "沒有鎖的 http\n就像寄一張「明信片」" },
   { from: S + 85, to: S + 225, label: "// Ask why · 先看沒有鎖的 http", text: "路上經過的每一站\n都看得到內容" },
   { from: S + 225, to: P, label: "// Ask why · 先看沒有鎖的 http", text: "甚至可以\n偷偷「改掉」再送出去" },
@@ -246,6 +243,67 @@ const Hook: React.FC = () => {
         tilt={wonder ? 8 : 0}
         squash={fade(f, 82, 86) - fade(f, 86, 94)}
       />
+    </Scene>
+  );
+};
+
+// Channel opener: the curiosity dot pops in and asks this episode's question.
+const Intro: React.FC = () => {
+  const f = useCurrentFrame();
+  const dot = pop(f, 4);
+  return (
+    <Scene duration={LEN.intro + XFADE}>
+      <Hero
+        x={540}
+        y={700}
+        size={150}
+        face={f >= 14 ? "(・_・?)" : ""}
+        tilt={f >= 14 ? 8 : 0}
+        squash={fade(f, 4, 8) - fade(f, 8, 16)}
+        opacity={dot}
+      />
+      <div
+        style={{
+          position: "absolute",
+          top: 900,
+          left: 0,
+          right: 0,
+          textAlign: "center",
+          opacity: fade(f, 20, 30),
+        }}
+      >
+        <MonoLabel size={28} style={{ letterSpacing: 8 }}>
+          Ask why #01
+        </MonoLabel>
+        <div
+          style={{
+            marginTop: 26,
+            fontFamily: FONTS.body,
+            fontWeight: 700,
+            fontSize: 88,
+            lineHeight: 1.3,
+            color: COLORS.fg,
+          }}
+        >
+          網址前面的
+          <span style={{ color: COLORS.accent }}>「鎖頭」</span>
+          <br />
+          到底在鎖什麼？
+        </div>
+      </div>
+      <div
+        style={{
+          position: "absolute",
+          top: 1420,
+          left: 0,
+          right: 0,
+          display: "flex",
+          justifyContent: "center",
+          opacity: fade(f, 28, 38),
+        }}
+      >
+        <Logo variant="horizontal" height={64} />
+      </div>
     </Scene>
   );
 };
@@ -847,6 +905,8 @@ const End: React.FC = () => (
 // Sound: placeholder SFX in public/sfx, each pinned to its story beat.
 // ---------------------------------------------------------------------------
 const SFX = [
+  { file: "pop.wav", at: AT.intro + 4, volume: 0.45 }, // opener dot
+  { file: "confirm.wav", at: AT.intro + 22, volume: 0.35 }, // title lands
   { file: "pop.wav", at: AT.hook + 70, volume: 0.4 }, // hero wonders
   { file: "pop.wav", at: AT.http + 40, volume: 0.4 }, // postcard written
   { file: "alert.wav", at: AT.http + 240, volume: 0.4 }, // amount changed
@@ -863,9 +923,12 @@ const SFX = [
 export const HttpsLockShort: React.FC = () => {
   useFontsSettled();
   const frame = useCurrentFrame();
-  const chromeOut = 1 - fade(frame, AT.end - 10, AT.end);
+  const chromeOut = Math.min(
+    fade(frame, AT.hook - 6, AT.hook + 6),
+    1 - fade(frame, AT.end - 10, AT.end),
+  );
   const fills = [
-    fade(frame, 0, AT.pin),
+    fade(frame, AT.hook, AT.pin),
     fade(frame, AT.pin, AT.build),
     fade(frame, AT.build, AT.end),
   ];
@@ -873,7 +936,10 @@ export const HttpsLockShort: React.FC = () => {
     <AbsoluteFill>
       <BrandBackground />
 
-      <Sequence durationInFrames={LEN.hook + XFADE}>
+      <Sequence durationInFrames={LEN.intro + XFADE}>
+        <Intro />
+      </Sequence>
+      <Sequence from={AT.hook} durationInFrames={LEN.hook + XFADE}>
         <Hook />
       </Sequence>
       <Sequence from={AT.http} durationInFrames={LEN.http + LEN.pin + XFADE}>
@@ -893,9 +959,12 @@ export const HttpsLockShort: React.FC = () => {
 
       <Captions />
 
-      {frame < AT.end && <TopBar showClock opacity={chromeOut} />}
+      {frame >= AT.hook - 6 && frame < AT.end && <TopBar showClock opacity={chromeOut} />}
       <StepProgress fills={fills} opacity={chromeOut} />
       <TaglineFooter opacity={chromeOut} />
+
+      {/* Background music: scripts/make-https-lock-bgm.py (synthesized, free to use). */}
+      <Html5Audio src={staticFile("music/https-lock-bgm.wav")} volume={1} />
 
       {SFX.map((s, i) => (
         <Sequence key={i} from={s.at} durationInFrames={30}>
