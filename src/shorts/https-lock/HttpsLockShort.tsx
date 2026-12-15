@@ -49,7 +49,7 @@ const LEN = {
   intro: 66, // channel opener: the dot + this episode's question
   hook: 150, // the lock in the address bar: what is it locking?
   http: 450, // http = a postcard everyone on the way can read and edit
-  pin: 1290, // how https locks it, then the three things the lock means
+  pin: 1490, // how https locks it, then the three things the lock means
   build: 330, // curl -v: the same steps, for real
   twist: 240, // phishing sites have the lock too
   end: 180,
@@ -93,15 +93,17 @@ const CAPTIONS: Caption[] = [
   { from: S + 110, to: S + 280, label: "// Ask why · 先看沒有鎖的 http", text: "路上經過的每一站\n都看得到內容" },
   { from: S + 280, to: P, label: "// Ask why · 先看沒有鎖的 http", text: "甚至可以\n偷偷「改掉」再送出去" },
   { from: P, to: P + 120, label: "// Pin it down", text: "那就上鎖吧。\n可是，鑰匙要怎麼交給對方？" },
-  { from: P + 120, to: P + 220, label: "// Pin it down", text: "商店先寄來一個「打開的鎖」\n誰都能扣上，只有商店打得開" },
-  { from: P + 220, to: P + 325, label: "// Pin it down", text: "小點做一把「這次專用的鑰匙」\n放進盒子，用商店的鎖扣上" },
-  { from: P + 325, to: P + 440, label: "// Pin it down", text: "盒子寄回去。\n路上的人沒有鑰匙，打不開" },
-  { from: P + 440, to: P + 565, label: "// Pin it down", text: "商店用自己的鑰匙打開\n現在只有你們倆有「同一把鑰匙」" },
-  { from: P + 565, to: P + 700, label: "// Pin it down", text: "之後每封信都用它鎖起來\n路上只看到「亂碼」" },
-  { from: P + 700, to: P + 800, label: "// Pin it down", text: "如果路由器\n偷改這封信呢？" },
-  { from: P + 800, to: P + 885, label: "// Pin it down", text: "封印對不上，商店一看就知道\n「被改過」，直接丟掉" },
-  { from: P + 885, to: P + 970, label: "// Pin it down", text: "那如果有人假冒商店\n寄自己的鎖來？" },
-  { from: P + 970, to: P + 1060, label: "// Pin it down", text: "鎖上沒有「憑證」印章\n小點就不收" },
+  { from: P + 120, to: P + 215, label: "// Pin it down", text: "商店先把自己的鎖，拿去給\n「憑證機構」蓋章" },
+  { from: P + 215, to: P + 330, label: "// Pin it down", text: "這個印章就叫「憑證」\n證明鎖真的是 shop.example 的" },
+  { from: P + 330, to: P + 420, label: "// Pin it down", text: "打開的鎖寄到了。\n小點先看印章：是本人，沒錯" },
+  { from: P + 420, to: P + 525, label: "// Pin it down", text: "小點做一把「這次專用的鑰匙」\n放進盒子，用商店的鎖扣上" },
+  { from: P + 525, to: P + 640, label: "// Pin it down", text: "盒子寄回去。這把鎖誰都能扣上\n但只有商店打得開" },
+  { from: P + 640, to: P + 765, label: "// Pin it down", text: "商店打開盒子\n現在只有你們倆有「同一把鑰匙」" },
+  { from: P + 765, to: P + 900, label: "// Pin it down", text: "之後每封信都用它鎖起來、封好\n路上只看到「亂碼」" },
+  { from: P + 900, to: P + 1000, label: "// Pin it down", text: "如果路由器\n偷改這封信呢？" },
+  { from: P + 1000, to: P + 1085, label: "// Pin it down", text: "信被動過，封口就裂開\n商店一看就知道「被改過」，丟掉" },
+  { from: P + 1085, to: P + 1170, label: "// Pin it down", text: "那如果有人假冒商店\n寄自己的鎖來？" },
+  { from: P + 1170, to: P + 1260, label: "// Pin it down", text: "鎖上沒有憑證機構的「印章」\n小點就不收" },
   { from: AT.build, to: AT.twist, label: "// Build it", text: "自己看一次：\n終端機輸入 curl -v" },
   { from: AT.twist, to: AT.twist + 115, label: "// 最後提醒", text: "但注意：\n釣魚網站「一樣有鎖頭」" },
   { from: AT.twist + 115, to: AT.end, label: "// 最後提醒", text: "鎖頭保證「路上安全」\n不保證「對方是好人」" },
@@ -372,27 +374,34 @@ const H = {
   shock: 385, // hero sees what happened
 };
 const B = {
-  lockIn: 70, lockTravel: [110, 200], // shop sends the open padlock up
-  lockAside: [200, 212],
-  boxIn: 215,
-  keyIn: 230, // hero makes the session key
-  keyCopy: [265, 290], // a copy goes into the box
-  lockOnBox: [300, 315],
-  snap: 318, // padlock clicks shut
-  boxTravel: [330, 430],
-  open: [440, 452], // shop opens it with its own key
-  keysGlow: [455, 560],
-  env: [575, 675], // a sealed letter, readable to nobody
-  tamperIn: 700,
-  tamperTo: [705, 755], // second letter reaches the router
-  tamper: [765, 795], // router fiddles with it: the seal breaks
-  tamperOn: [800, 830],
-  reject: 835, // shop sees the broken seal, throws it away
-  tamperOut: [850, 868],
-  fakeIn: 890, fakeTravel: [900, 950],
-  fakeCheck: 960, fakeCross: 985, fakeOut: [1035, 1050],
-  summary: 1060,
+  caIn: 110, // the certificate authority appears next to the shop
+  lockIn: 130, // shop takes out its open padlock
+  toCA: [140, 175], // ...brings it to the CA
+  stamp: 190, // CA stamps it: that stamp is the certificate
+  fromCA: [215, 240], // back onto the route
+  lockTravel: [245, 330], // shop sends the open padlock up
+  check: [340, 390], // hero checks the stamp before using it
+  lockAside: [400, 412],
+  boxIn: 415,
+  keyIn: 430, // hero makes the session key
+  keyCopy: [465, 490], // a copy goes into the box
+  lockOnBox: [500, 515],
+  snap: 518, // padlock clicks shut
+  boxTravel: [530, 630],
+  open: [640, 652], // shop opens it with its own key
+  keysGlow: [655, 760],
+  env: [775, 875], // a sealed letter, readable to nobody
+  tamperIn: 900,
+  tamperTo: [905, 955], // second letter reaches the router
+  tamper: [965, 995], // router fiddles with it: the seal breaks
+  tamperOn: [1000, 1030],
+  reject: 1035, // shop sees the broken seal, throws it away
+  tamperOut: [1050, 1068],
+  fakeIn: 1090, fakeTravel: [1100, 1150],
+  fakeCheck: 1160, fakeCross: 1185, fakeOut: [1235, 1250],
+  summary: 1260,
 };
+const CA = { x: 905, y: 1480 };
 
 const Stage: React.FC = () => {
   const L = useCurrentFrame();
@@ -449,8 +458,10 @@ const Stage: React.FC = () => {
       ? "(・_・)"
       : R < 0
         ? "(°ロ°)!"
-        : R < B.keyIn
+        : R < B.check[0]
           ? "(・_・?)"
+          : R < B.keyIn
+            ? "(・ω・)"
           : R < B.open[0]
             ? "(・ω・)"
             : R < B.tamper[0]
@@ -471,9 +482,19 @@ const Stage: React.FC = () => {
   // Box with the lock on it, as one unit once it travels.
   const boxXY = R < B.boxTravel[0] ? at(0) : at(boxPos);
   const lockSideXY = { x: at(0).x + 190, y: at(0).y };
+  const shopLock = { x: SHOP.x + 120, y: SHOP.y - 150 };
+  const caLock = { x: CA.x - 10, y: CA.y - 200 };
+  const mix = (p: { x: number; y: number }, q: { x: number; y: number }, t: number) => ({
+    x: p.x + (q.x - p.x) * t,
+    y: p.y + (q.y - p.y) * t,
+  });
   const lockXY =
-    R < B.lockAside[0]
-      ? at(lockPos)
+    R < B.fromCA[0]
+      ? mix(shopLock, caLock, kf(R, [[B.toCA[0], 0], [B.toCA[1], 1]]))
+      : R < B.lockTravel[0]
+        ? mix(caLock, at(4), kf(R, [[B.fromCA[0], 0], [B.fromCA[1], 1]]))
+        : R < B.lockAside[0]
+          ? at(lockPos)
       : R < B.lockOnBox[0]
         ? { x: at(0).x + (lockSideXY.x - at(0).x) * lockToSide, y: at(0).y }
         : {
@@ -522,6 +543,18 @@ const Stage: React.FC = () => {
         <div style={{ opacity: fade(L, 22, 32) }}>
           <Shop x={SHOP.x} y={SHOP.y} name="shop.example" />
         </div>
+        {/* the certificate authority: only matters once locks need stamps */}
+        {R >= B.caIn && (
+          <div style={{ opacity: pop(R, B.caIn) * (1 - fade(R, B.summary, B.summary + 15)) }}>
+            <Bystander
+              x={CA.x}
+              y={CA.y}
+              label="憑證機構 CA"
+              face={r(B.stamp - 10, B.stamp + 20) ? "(｀・ω・)" : r(B.fakeCheck, B.fakeOut[0]) ? "(・_・)" : "(・ω・)"}
+              scale={1 + (fade(R, B.stamp - 4, B.stamp) - fade(R, B.stamp, B.stamp + 8)) * 0.15}
+            />
+          </div>
+        )}
 
         <Hero
           x={HERO.x}
@@ -551,7 +584,36 @@ const Stage: React.FC = () => {
         {/* the open padlock, sent by the shop */}
         {r(B.lockIn, B.open[1] + 17) && (
           <At {...lockXY} scale={pop(R, B.lockIn)} opacity={1 - fade(R, B.open[1] + 5, B.open[1] + 17)}>
-            <Padlock size={110} open={lockOpen} seal />
+            <div style={{ position: "relative", transform: `scale(${1 + Math.sin(fade(R, B.check[0], B.check[0] + 16) * Math.PI) * 0.25 + (r(B.check[0], B.check[1]) ? 0.2 : 0) * fade(R, B.check[0], B.check[0] + 8)})` }}>
+              <Padlock size={110} open={lockOpen} seal={R >= B.stamp} />
+            </div>
+          </At>
+        )}
+        {/* what the stamp says, shown when it is made and when it is checked */}
+        {(r(B.stamp, B.fromCA[0] + 10) || r(B.check[0], B.check[1] + 10)) && (
+          <At
+            x={R < B.check[0] ? lockXY.x - 195 : lockXY.x}
+            y={R < B.check[0] ? lockXY.y + 10 : lockXY.y + 105}
+            opacity={
+              R < B.check[0]
+                ? pop(R, B.stamp) * (1 - fade(R, B.fromCA[0], B.fromCA[0] + 10))
+                : fade(R, B.check[0] + 6, B.check[0] + 14) * (1 - fade(R, B.check[1], B.check[1] + 10))
+            }
+          >
+            <div
+              style={{
+                padding: "8px 18px",
+                borderRadius: 10,
+                backgroundColor: COLORS.accent,
+                color: COLORS.onAccent,
+                fontFamily: FONTS.mono,
+                fontWeight: 700,
+                fontSize: 26,
+                whiteSpace: "nowrap",
+              }}
+            >
+              ✓ shop.example
+            </div>
           </At>
         )}
         {/* the hero's key, and the copy going into the box */}
@@ -568,7 +630,7 @@ const Stage: React.FC = () => {
         {/* the shop's copy, once it opens the box */}
         {r(B.open[1], B.summary) && (
           <At
-            x={SHOP.x + 250}
+            x={SHOP.x - 260}
             y={SHOP.y + interpolate(R, [B.open[1], B.open[1] + 12], [-60, 0], { ...clamp, easing: Easing.out(Easing.cubic) })}
             scale={pop(R, B.open[1])}
           >
@@ -614,7 +676,7 @@ const Stage: React.FC = () => {
           </At>
         )}
         {R >= B.reject && R < B.tamperOut[1] + 10 && (
-          <At x={SHOP.x + 250} y={SHOP.y - 120} opacity={pop(R, B.reject) * (1 - fade(R, B.tamperOut[1], B.tamperOut[1] + 10))}>
+          <At x={SHOP.x - 250} y={SHOP.y - 110} opacity={pop(R, B.reject) * (1 - fade(R, B.tamperOut[1], B.tamperOut[1] + 10))}>
             <MonoLabel size={26}>被改過 ✕</MonoLabel>
           </At>
         )}
@@ -973,7 +1035,9 @@ const SFX = [
   { file: "pop.wav", at: AT.hook + 70, volume: 0.4 }, // hero wonders
   { file: "pop.wav", at: AT.http + H.cardIn, volume: 0.4 }, // postcard written
   { file: "alert.wav", at: AT.http + H.edit, volume: 0.4 }, // amount changed
-  { file: "pop.wav", at: AT.pin + B.lockIn, volume: 0.4 }, // shop sends open lock
+  { file: "pop.wav", at: AT.pin + B.lockIn, volume: 0.4 }, // shop takes out its lock
+  { file: "click.wav", at: AT.pin + B.stamp, volume: 0.6 }, // CA stamps it
+  { file: "confirm.wav", at: AT.pin + B.check[0] + 8, volume: 0.4 }, // hero checks the stamp
   { file: "pop.wav", at: AT.pin + B.keyIn, volume: 0.35 }, // hero makes a key
   { file: "click.wav", at: AT.pin + B.snap, volume: 0.6 }, // lock snaps shut
   { file: "confirm.wav", at: AT.pin + B.open[0], volume: 0.45 }, // shop opens it
