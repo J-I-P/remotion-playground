@@ -94,7 +94,7 @@ const CAPTIONS: Caption[] = [
   { from: S + 280, to: P, label: "// Ask why · 先看沒有鎖的 http", text: "甚至可以\n偷偷「改掉」再送出去" },
   { from: P, to: P + 120, label: "// Pin it down", text: "那就上鎖吧。\n可是，鑰匙要怎麼交給對方？" },
   { from: P + 120, to: P + 215, label: "// Pin it down", text: "商店先把自己的鎖，拿去給\n「憑證機構」蓋章" },
-  { from: P + 215, to: P + 330, label: "// Pin it down", text: "這個印章就叫「憑證」\n證明鎖真的是 shop.example 的" },
+  { from: P + 215, to: P + 330, label: "// Pin it down", text: "這把蓋了章的鎖，就叫「憑證」\n印章是憑證機構的「簽名」" },
   { from: P + 330, to: P + 420, label: "// Pin it down", text: "打開的鎖寄到了。\n小點先看印章：是本人，沒錯" },
   { from: P + 420, to: P + 525, label: "// Pin it down", text: "小點做一把「這次專用的鑰匙」\n放進盒子，用商店的鎖扣上" },
   { from: P + 525, to: P + 640, label: "// Pin it down", text: "盒子寄回去。這把鎖誰都能扣上\n但只有商店打得開" },
@@ -814,7 +814,7 @@ const OUTPUT = [
 ];
 // Which output line each callout points at, and when it appears.
 const CALLOUTS = [
-  { line: 3, at: 130, tag: "Certificate", text: "商店出示「憑證」：鎖上的印章" },
+  { line: 3, at: 130, tag: "Certificate", text: "商店出示「憑證」：蓋了章的鎖" },
   { line: 4, at: 195, tag: "TLS_AES_256", text: "之後的信都用「共同鑰匙」上鎖" },
   { line: 5, at: 260, tag: "verify ok", text: "印章是真的，「不是冒充」" },
 ];
