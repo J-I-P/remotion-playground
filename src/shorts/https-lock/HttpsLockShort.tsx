@@ -506,7 +506,7 @@ const Stage: React.FC = () => {
   const shake = r(B.tamper[0], B.tamper[1]) ? Math.sin(R * 1.9) * 10 : 0;
   const broken = fade(R, B.tamper[1] - 12, B.tamper[1]);
   const fakeT = kf(R, [[B.fakeTravel[0], 0], [B.fakeTravel[1], 1]]);
-  const dim = 1 - fade(R, B.summary, B.summary + 15) * 0.88;
+  const dim = 1 - fade(R, B.summary, B.summary + 15);
 
   // Who is near the moving object (for the bystanders' reactions).
   let moving: { x: number; y: number; kind: string } | null = null;
@@ -788,10 +788,11 @@ const Stage: React.FC = () => {
   );
 };
 
+// Each point shows the prop from the story that proved it.
 const SUMMARY = [
-  { title: "不被偷看", detail: "路上只看到亂碼" },
-  { title: "不被偷改", detail: "改過，收件人會發現" },
-  { title: "不被冒充", detail: "憑證證明對方是本人" },
+  { title: "不被偷看", detail: "路上只看到亂碼", Prop: () => <Envelope /> },
+  { title: "不被偷改", detail: "改過，收件人會發現", Prop: () => <Envelope broken={1} text="x9#Qf2@ZZ!%" /> },
+  { title: "不被冒充", detail: "憑證證明對方是本人", Prop: () => <Padlock size={120} seal /> },
 ];
 
 const Summary: React.FC<{ frame: number }> = ({ frame }) => (
@@ -851,7 +852,7 @@ const Summary: React.FC<{ frame: number }> = ({ frame }) => (
             >
               0{i + 1}
             </div>
-            <div>
+            <div style={{ flex: 1 }}>
               <div
                 style={{
                   fontFamily: FONTS.body,
@@ -871,6 +872,20 @@ const Summary: React.FC<{ frame: number }> = ({ frame }) => (
                 }}
               >
                 {row.detail}
+              </div>
+            </div>
+            <div
+              style={{
+                width: 150,
+                height: 120,
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                flexShrink: 0,
+              }}
+            >
+              <div style={{ transform: `scale(${i < 2 ? 0.58 : 0.85})` }}>
+                <row.Prop />
               </div>
             </div>
           </div>
