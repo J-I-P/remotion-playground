@@ -7,6 +7,7 @@
     "dev": "remotion studio",
     "render:boot": "remotion render YPinLabBoot out/ypinlab-boot.mp4",
     "render:auto-bookkeeping": "remotion render AutoBookkeepingShort out/auto-bookkeeping.mp4",
+    "render:https-lock": "remotion render HttpsLockShort out/https-lock.mp4",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
