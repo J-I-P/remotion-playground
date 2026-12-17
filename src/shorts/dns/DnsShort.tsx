@@ -242,26 +242,45 @@ const PARTS = [
   { text: "example", owner: "管理處", joined: 85, split: 60 },
   { text: ".", owner: "根", joined: 210, split: 300 },
 ];
+const MINI = { x: 560, y: 455, scale: 0.6 };
+// Which part is being asked about right now (index into PARTS), or null.
+const activePart = (f: number): number | null => {
+  const within = (a: number[], b: number[]) => f >= a[0] - 6 && f < b[1] + 8;
+  if (within(T.q2, T.a2)) return 3;
+  if (within(T.q3, T.a3)) return 2;
+  if (within(T.q4, T.a4) || within(T.reQ, T.reA)) return 0;
+  return null;
+};
+// Parts that don't matter right now (cache hits, the fake answer) go dim.
+const dimmed = (f: number) => inside(f, T.nbIn, T.reQ[0] - 6) || f >= T.fakeIn;
+
 const AddressSplit: React.FC<{ f: number }> = ({ f }) => {
   const s = prog(f, T.addrSplit);
-  const o = fade(f, T.addrIn, T.addrIn + 10) * (1 - fade(f, T.addrOut[0], T.addrOut[1]));
-  const arrow = fade(f, T.addrLabels[0] - 10, T.addrLabels[2] + 10);
+  const dock = prog(f, T.addrOut);
+  const o = fade(f, T.addrIn, T.addrIn + 10) * (dimmed(f) ? 0.35 : 1);
+  const arrow = fade(f, T.addrLabels[0] - 10, T.addrLabels[2] + 10) * (1 - dock);
   const labelAt = [T.addrLabels[2], 0, T.addrLabels[1], T.addrLabels[0]];
+  const k = 1 - (1 - MINI.scale) * dock; // shrink while docking
+  const cx = ADDR.x + (MINI.x - ADDR.x) * dock;
+  const cy = ADDR.y + (MINI.y - ADDR.y) * dock;
+  const active = activePart(f);
   return (
     <div style={{ opacity: o }}>
       {PARTS.map((p, i) => {
-        const x = ADDR.x + p.joined + (p.split - p.joined) * s;
+        const x = cx + (p.joined + (p.split - p.joined) * s) * k;
         const isDot = p.text === ".";
         const chip = !isDot || i === 3;
+        const lit = active === i;
         return (
           <div key={i}>
-            <At x={x} y={ADDR.y}>
+            <At x={x} y={cy} scale={k * (lit ? 1.15 : 1)}>
               <div
                 style={{
                   padding: chip ? `6px ${18 * s}px` : 0,
                   borderRadius: 12,
-                  backgroundColor: chip ? `rgba(244,241,234,${s})` : "transparent",
-                  color: i === 3 ? COLORS.accent : s > 0.5 && chip ? "#0E1C2C" : COLORS.fg,
+                  backgroundColor: lit ? COLORS.accent : chip ? `rgba(244,241,234,${s})` : "transparent",
+                  color: lit ? COLORS.onAccent : i === 3 ? COLORS.accent : s > 0.5 && chip ? "#0E1C2C" : COLORS.fg,
+                  boxShadow: lit ? `0 0 30px ${COLORS.accent}` : "none",
                   fontFamily: FONTS.mono,
                   fontWeight: 700,
                   fontSize: 56,
@@ -273,8 +292,10 @@ const AddressSplit: React.FC<{ f: number }> = ({ f }) => {
               </div>
             </At>
             {p.owner && f >= labelAt[i] && (
-              <At x={ADDR.x + p.split} y={ADDR.y + 75} scale={pop(f, labelAt[i])}>
-                <MonoLabel size={28}>{p.owner}</MonoLabel>
+              <At x={cx + p.split * k} y={cy + 75 * k} scale={pop(f, labelAt[i]) * k}>
+                <MonoLabel size={28} color={lit ? COLORS.accent : undefined}>
+                  {p.owner}
+                </MonoLabel>
               </At>
             )}
           </div>
@@ -290,6 +311,39 @@ const AddressSplit: React.FC<{ f: number }> = ({ f }) => {
     </div>
   );
 };
+
+// The three name servers are all DNS too: one dashed group around them.
+const DnsGroup: React.FC<{ f: number }> = ({ f }) => (
+  <div
+    style={{
+      position: "absolute",
+      left: 725,
+      top: 615,
+      width: 310,
+      height: 855,
+      borderRadius: 28,
+      border: `3px dashed rgba(255,255,255,0.3)`,
+      opacity: fade(f, T.rootIn, T.rootIn + 15),
+    }}
+  >
+    <div
+      style={{
+        position: "absolute",
+        bottom: 14,
+        left: 0,
+        right: 0,
+        textAlign: "center",
+        fontFamily: FONTS.body,
+        fontWeight: 700,
+        fontSize: 24,
+        color: COLORS.muted,
+        whiteSpace: "nowrap",
+      }}
+    >
+      DNS 伺服器（一層指一層）
+    </div>
+  </div>
+);
 
 const Stage: React.FC = () => {
   const f = useCurrentFrame();
@@ -406,7 +460,7 @@ const Stage: React.FC = () => {
         </div>
         {f >= T.resIn && (
           <div style={{ opacity: pop(f, T.resIn) }}>
-            <Bystander {...RES} label="查號台（解析器）" face={resFace} tag="DNS" />
+            <Bystander {...RES} label="查號台（DNS 解析器）" face={resFace} />
           </div>
         )}
         {f >= T.write[0] - 10 && (
@@ -445,7 +499,8 @@ const Stage: React.FC = () => {
           </div>
         )}
 
-        {r(T.addrIn, T.addrOut[1]) && <AddressSplit f={f} />}
+        {f >= T.addrIn && <AddressSplit f={f} />}
+        {f >= T.rootIn && <DnsGroup f={f} />}
 
         <Hero {...HERO} face={heroFace} squash={heroSquash} tilt={heroFace === "(・_・?)" ? 8 : 0} />
 
@@ -553,7 +608,7 @@ const Stage: React.FC = () => {
 const SUMMARY = [
   { n: "1", title: "先翻自己的筆記本", detail: "本機快取" },
   { n: "2", title: "問查號台", detail: "DNS 解析器" },
-  { n: "3", title: "根 → 管理處 → 主人", detail: "網址從右邊讀，一層一層問" },
+  { n: "3", title: "根 → 管理處 → 主人", detail: "都是 DNS 伺服器，一層指一層" },
   { n: "4", title: "記下來，附沙漏", detail: "TTL 漏完再重問（搬家要等）" },
 ];
 
@@ -713,7 +768,7 @@ export const DnsShort: React.FC = () => (
         duration={LEN.end}
         title="網址要去哪裡？"
         titleSize={84}
-        subtitle="DNS = 把名字換成門牌號碼的查號台"
+        subtitle="DNS = 一層一層把名字換成門牌的系統"
         chips={["筆記本", "查號台", "根 → 管理處 → 主人"]}
       />
     </Sequence>
