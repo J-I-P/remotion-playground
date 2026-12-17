@@ -2,6 +2,7 @@ import { Composition } from "remotion";
 import { FPS as SHORT_FPS, shortDuration, StepShort } from "./shorts/StepShort";
 import { autoBookkeeping } from "./shorts/episodes/auto-bookkeeping";
 import { HTTPS_LOCK_FRAMES, HttpsLockShort } from "./shorts/https-lock/HttpsLockShort";
+import { DNS_FRAMES, DnsShort } from "./shorts/dns/DnsShort";
 import { YPinLabBoot, TOTAL_FRAMES, FPS } from "./YPinLabBoot/YPinLabBoot";
 
 // Episode data holds React components (the phone screens), which can't go
@@ -35,6 +36,15 @@ export const RemotionRoot: React.FC = () => {
         id="HttpsLockShort"
         component={HttpsLockShort}
         durationInFrames={HTTPS_LOCK_FRAMES}
+        fps={SHORT_FPS}
+        width={1080}
+        height={1920}
+      />
+      {/* Story Short #02: how does the computer find a website? (DNS) */}
+      <Composition
+        id="DnsShort"
+        component={DnsShort}
+        durationInFrames={DNS_FRAMES}
         fps={SHORT_FPS}
         width={1080}
         height={1920}
