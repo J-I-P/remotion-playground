@@ -735,13 +735,16 @@ const Summary: React.FC<{ frame: number }> = ({ frame }) => (
 // ---------------------------------------------------------------------------
 // Build it: the same story in curl -v output
 // ---------------------------------------------------------------------------
-const CMD = "$ curl -v https://example.com";
+// The story shows the TLS 1.2 RSA key exchange (the session key travels in
+// a box locked with the shop's lock), so the sample is pinned to TLS 1.2.
+// TLS 1.3 instead has both sides compute the key (ECDHE); see EP01.
+const CMD = "$ curl -v --tls-max 1.2 https://example.com";
 const OUTPUT = [
   "* Connected to example.com port 443",
-  "* TLSv1.3 (OUT), TLS handshake, Client hello (1):",
-  "* TLSv1.3 (IN), TLS handshake, Server hello (2):",
-  "* TLSv1.3 (IN), TLS handshake, Certificate (11):",
-  "* SSL connection using TLSv1.3 / TLS_AES_256_GCM_SHA384",
+  "* TLSv1.2 (OUT), TLS handshake, Client hello (1):",
+  "* TLSv1.2 (IN), TLS handshake, Server hello (2):",
+  "* TLSv1.2 (IN), TLS handshake, Certificate (11):",
+  "* SSL connection using TLSv1.2 / AES256-GCM-SHA384",
   "*  SSL certificate verify ok.",
   "> GET / HTTP/2",
   "< HTTP/2 200",
@@ -749,7 +752,7 @@ const OUTPUT = [
 // Which output line each callout points at, and when it appears.
 const CALLOUTS = [
   { line: 3, at: 130, tag: "Certificate", text: "商店出示「憑證」：蓋了章的鎖" },
-  { line: 4, at: 195, tag: "TLS_AES_256", text: "之後的信都用「共同鑰匙」上鎖" },
+  { line: 4, at: 195, tag: "AES256-GCM", text: "之後的信都用「共同鑰匙」上鎖" },
   { line: 5, at: 260, tag: "verify ok", text: "印章是真的，「不是冒充」" },
 ];
 
