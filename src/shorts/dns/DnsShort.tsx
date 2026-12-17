@@ -770,7 +770,7 @@ export const DnsShort: React.FC = () => (
         title="網址要去哪裡？"
         titleSize={84}
         subtitle="DNS = 一層一層把名字換成門牌的系統"
-        chips={["筆記本", "查號台", "根 → 管理處 → DNS 主機"]}
+        chips={["筆記本", "查號台", "一層一層問"]}
       />
     </Sequence>
   </StoryShort>
