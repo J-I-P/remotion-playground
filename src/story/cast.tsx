@@ -65,7 +65,9 @@ export const Bystander: React.FC<{
   label: string;
   faceX?: number;
   scale?: number;
-}> = ({ x, y, face, label, faceX = 0, scale = 1 }) => (
+  tag?: string; // small chip on the dot, e.g. which part of a name it owns
+  tone?: string; // dot color, defaults to slate
+}> = ({ x, y, face, label, faceX = 0, scale = 1, tag, tone = BRAND.slateLight }) => (
   <div
     style={{
       position: "absolute",
@@ -100,9 +102,29 @@ export const Bystander: React.FC<{
         width: 76,
         height: 76,
         borderRadius: "50%",
-        backgroundColor: BRAND.slateLight,
+        backgroundColor: tone,
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
       }}
-    />
+    >
+      {tag && (
+        <div
+          style={{
+            padding: "2px 10px",
+            borderRadius: 8,
+            backgroundColor: BRAND.navy,
+            color: BRAND.paper,
+            fontFamily: FONTS.mono,
+            fontWeight: 700,
+            fontSize: 22,
+            whiteSpace: "nowrap",
+          }}
+        >
+          {tag}
+        </div>
+      )}
+    </div>
     <div
       style={{
         marginTop: 12,
@@ -119,16 +141,20 @@ export const Bystander: React.FC<{
 );
 
 // The website the hero is talking to.
-export const Shop: React.FC<{ x: number; y: number; name: string }> = ({
-  x,
-  y,
-  name,
-}) => (
+// `plate` is its house number (IP address), shown under the name.
+export const Shop: React.FC<{
+  x: number;
+  y: number;
+  name: string;
+  plate?: string;
+  plateGlow?: number; // 0..1
+  hop?: number; // 0..1 lifts the shop (moving house)
+}> = ({ x, y, name, plate, plateGlow = 0, hop = 0 }) => (
   <div
     style={{
       position: "absolute",
       left: x - 170,
-      top: y - 80,
+      top: y - 80 - hop * 50,
       width: 340,
       height: 160,
     }}
@@ -161,9 +187,26 @@ export const Shop: React.FC<{ x: number; y: number; name: string }> = ({
         fontWeight: 700,
         fontSize: 30,
         color: COLORS.fg,
+        flexDirection: "column",
+        gap: 6,
       }}
     >
       {name}
+      {plate && (
+        <div
+          style={{
+            padding: "2px 12px",
+            borderRadius: 8,
+            backgroundColor: COLORS.accent,
+            color: COLORS.onAccent,
+            fontSize: 22,
+            boxShadow: plateGlow ? `0 0 ${30 * plateGlow}px ${COLORS.accent}` : "none",
+            transform: `scale(${1 + 0.15 * plateGlow})`,
+          }}
+        >
+          {plate}
+        </div>
+      )}
     </div>
   </div>
 );

@@ -80,13 +80,14 @@ export const TerminalCallouts: React.FC<{
             const lit = current?.line === i;
             return (
               <div
-                key={line}
+                key={i}
                 style={{
                   margin: `0 -${L.pad}px`,
                   padding: `0 ${L.pad}px 0 ${L.pad - 6}px`,
                   borderLeft: `6px solid ${lit ? COLORS.accent : "transparent"}`,
                   backgroundColor: lit ? "rgba(255,106,0,0.14)" : "transparent",
-                  color: lit
+                  fontWeight: line.startsWith("$ ") ? 700 : undefined,
+                  color: lit || line.startsWith("$ ")
                     ? COLORS.fg
                     : L.dimComments && line.startsWith(";;")
                       ? "rgba(255,255,255,0.38)"

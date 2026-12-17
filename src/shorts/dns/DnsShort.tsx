@@ -25,6 +25,7 @@ const T = {
   letterIn: 30,
   toRouter: [50, 110],
   routerAsk: 115,
+  plateLook: [125, 205], // router points at the shop's house number
   back: [210, 260],
   askEnd: 310, // Ask why → Pin it down
   heroBook: 320,
@@ -32,42 +33,56 @@ const T = {
   miss: 392,
   resIn: 450,
   q1: [475, 535],
-  unsure: [560, 680],
-  rootIn: 680,
-  q2: [700, 750],
-  a2: [775, 830],
-  tldIn: 840,
-  q3: [860, 910],
-  a3: [935, 990],
-  authIn: 1000,
-  q4: [1020, 1070],
-  a4: [1095, 1150],
-  write: [1165, 1205],
-  a5: [1215, 1270],
-  fill: 1272,
-  send: [1320, 1420],
-  nbIn: 1450,
-  q6: [1470, 1510],
-  hit: 1518,
-  a6: [1540, 1590],
-  ttl: [1615, 1700],
-  erase: [1704, 1722],
-  fakeIn: 1820,
-  fakeCard: [1850, 1900],
-  fakeFill: 1902,
-  fsend: [1925, 1985],
-  flock: [1995, 2045],
-  check: 2050,
-  cross: 2078,
-  out: [2120, 2140],
-  summary: 2150,
+  unsure: [560, 650],
+  addrIn: 650, // read the name from the right, like an address
+  addrSplit: [690, 720],
+  addrLabels: [745, 770, 795], // 根, 管理處, 主人 (right to left)
+  addrOut: [835, 855],
+  rootIn: 860,
+  q2: [880, 930],
+  a2: [955, 1010],
+  tldIn: 1020,
+  q3: [1040, 1090],
+  a3: [1115, 1170],
+  authIn: 1180,
+  q4: [1200, 1250],
+  a4: [1275, 1330],
+  write: [1345, 1385],
+  a5: [1395, 1450],
+  fill: 1452,
+  send: [1500, 1600],
+  nbIn: 1630,
+  q6: [1650, 1690],
+  hit: 1698,
+  a6: [1720, 1770],
+  move: [1790, 1825], // the shop moves: new house number
+  nbLetterIn: 1890,
+  nbSend: [1900, 1960], // the neighbour's letter, old number, to the router
+  bounce: 1968, // no such number
+  nbOut: [2000, 2015],
+  ttl: [2025, 2100],
+  erase: [2104, 2120],
+  reQ: [2130, 2170],
+  reA: [2185, 2230],
+  rewrite: [2235, 2265],
+  fakeIn: 2300,
+  q7: [2310, 2360], // the hero asks again; the router intercepts
+  fakeCard: [2375, 2425],
+  fakeFill: 2427,
+  fsend: [2450, 2510],
+  flock: [2520, 2570],
+  realSeal: 2585, // the real shop's stamped lock, for comparison
+  check: 2595,
+  cross: 2625,
+  out: [2680, 2700],
+  summary: 2710,
 };
 
 const LEN = {
   intro: OPENER_FRAMES, // channel opener
   hook: 210, // address bar: where is shop.example?
-  stage: 2330, // the story (ask + pin it down + summary)
-  build: 360, // dig +trace
+  stage: 2890, // the story (ask + pin it down + summary)
+  build: 450, // nslookup + dig +trace
   end: 180,
 };
 const ORDER = ["intro", "hook", "stage", "build", "end"] as const;
@@ -93,22 +108,28 @@ const CAPTIONS: Caption[] = [
   { from: H0, to: H0 + 105, label: ASK, text: "每天打網址、按 Enter\n網頁就跑出來了" },
   { from: H0 + 105, to: S0, label: ASK, text: "可是電腦怎麼知道\nshop.example 在「哪裡」？" },
   st(0, T.routerAsk, ASK, "小點寫了一封信\n要寄給 shop.example"),
-  st(T.routerAsk, 210, ASK, "路由器問：門牌號碼呢？\n網路只認「IP 位址」"),
+  st(T.routerAsk, 210, ASK, "路由器只認門口的「門牌號碼」\n也就是 IP 位址"),
   st(210, T.askEnd, ASK, "所以要先把「名字」\n換成「門牌號碼」"),
   st(T.askEnd, T.resIn, PIN, "小點先翻自己的「筆記本」\n（本機快取）……沒有"),
   st(T.resIn, T.unsure[0], PIN, "只好打給「查號台」\n（DNS 解析器）"),
-  st(T.unsure[0], T.rootIn, PIN, "查號台也不知道\n但它知道從「最上面」問起"),
-  st(T.rootIn, T.tldIn, PIN, "「根伺服器」：\n.example 的事，去問管理處"),
-  st(T.tldIn, T.authIn, PIN, "「.example 管理處」：\nshop.example？去問主人"),
-  st(T.authIn, 1160, PIN, "「shop.example 的主人」：\n門牌是 203.0.113.10"),
-  st(1160, 1300, PIN, "查號台把答案抄進「筆記本」\n再回報給小點"),
-  st(1300, T.nbIn, PIN, "有了門牌號碼\n信就「送得到」了"),
-  st(T.nbIn, T.ttl[0], PIN, "隔壁也問 shop.example？\n查號台翻筆記本，「秒回」"),
-  st(T.ttl[0], 1725, PIN, "每筆筆記都有「沙漏」（TTL）\n時間到就擦掉，下次重問"),
-  st(1725, T.fakeIn, PIN, "所以網站搬家後\n要等一下大家才「找得到」"),
-  st(T.fakeIn, 1960, PIN, "要是有人搶先\n回你一個「假門牌」呢？"),
-  st(1960, T.summary, PIN, "到了門口，對方拿不出\n#01 的「憑證印章」：不進去"),
-  { from: AT.build, to: AT.end, label: "// Build it", text: "自己查一次：\n終端機輸入 dig +trace" },
+  st(T.unsure[0], T.addrIn, PIN, "查號台也不知道\n但它知道怎麼「一層一層」問"),
+  st(T.addrIn, 745, PIN, "網址要「從右邊讀」\n像地址：國家 → 城市 → 門牌"),
+  st(745, T.rootIn, PIN, "最右邊藏了一個點「.」\n每次查詢都從「根」開始"),
+  st(T.rootIn, T.tldIn, PIN, "「根」只管最右邊：\n.example？去問管理處"),
+  st(T.tldIn, T.authIn, PIN, "「.example 管理處」：\nshop？去問它的主人"),
+  st(T.authIn, 1340, PIN, "「shop 的主人」：\n門牌是 203.0.113.10"),
+  st(1340, 1480, PIN, "查號台把答案抄進「筆記本」\n再回報給小點"),
+  st(1480, T.nbIn, PIN, "有了門牌號碼\n信就「送得到」了"),
+  st(T.nbIn, 1780, PIN, "隔壁也問 shop.example？\n查號台翻筆記本，「秒回」"),
+  st(1780, 1880, PIN, "過幾天，商店「搬家」了\n換了新門牌 203.0.113.20"),
+  st(1880, T.ttl[0], PIN, "可是筆記還記著「舊門牌」\n小灰的信送不到"),
+  st(T.ttl[0], 2125, PIN, "每筆筆記都有「沙漏」（TTL）\n漏完就擦掉"),
+  st(2125, T.fakeIn, PIN, "重問一次，拿到新門牌\n所以搬家後要等一下才「找得到」"),
+  st(T.fakeIn, 2440, PIN, "要是路上有人「搶先回答」\n給你假門牌呢？"),
+  st(2440, T.realSeal - 5, PIN, "照著假門牌\n信送到了「假商店」"),
+  st(T.realSeal - 5, T.summary, PIN, "真商店的鎖有 CA「印章」（#01）\n這把沒有 → 不進去"),
+  { from: AT.build, to: AT.build + 140, label: "// Build it", text: "故事裡的 shop.example 是範例\n現實拿「example.com」試試" },
+  { from: AT.build + 140, to: AT.end, label: "// Build it", text: "Windows 輸入「nslookup」\nMac 輸入「dig +trace」" },
 ];
 
 // ---------------------------------------------------------------------------
@@ -204,7 +225,9 @@ const AUTH = { x: 880, y: 1300 };
 const NB = { x: 880, y: 1585 };
 const SHOP = { x: 560, y: 1640 };
 const FAKE = { x: 200, y: 1640 };
+const ADDR = { x: 540, y: 1440 };
 const ANSWER = "203.0.113.10";
+const NEW_IP = "203.0.113.20";
 const FAKE_IP = "198.51.100.66";
 
 // where a card sits when a character holds it
@@ -212,19 +235,74 @@ const hand = (p: XY, dx = 0): XY => ({ x: p.x + dx, y: p.y + 150 });
 const LETTER_HOME = { x: HERO.x, y: HERO.y + 150 };
 const LETTER_ROUTER = { x: ROUTER.x, y: ROUTER.y + 150 };
 
+// "shop.example." read from the right: each part belongs to one server.
+const PARTS = [
+  { text: "shop", owner: "主人", joined: -150, split: -270 },
+  { text: ".", owner: "", joined: -40, split: -120 },
+  { text: "example", owner: "管理處", joined: 85, split: 60 },
+  { text: ".", owner: "根", joined: 210, split: 300 },
+];
+const AddressSplit: React.FC<{ f: number }> = ({ f }) => {
+  const s = prog(f, T.addrSplit);
+  const o = fade(f, T.addrIn, T.addrIn + 10) * (1 - fade(f, T.addrOut[0], T.addrOut[1]));
+  const arrow = fade(f, T.addrLabels[0] - 10, T.addrLabels[2] + 10);
+  const labelAt = [T.addrLabels[2], 0, T.addrLabels[1], T.addrLabels[0]];
+  return (
+    <div style={{ opacity: o }}>
+      {PARTS.map((p, i) => {
+        const x = ADDR.x + p.joined + (p.split - p.joined) * s;
+        const isDot = p.text === ".";
+        const chip = !isDot || i === 3;
+        return (
+          <div key={i}>
+            <At x={x} y={ADDR.y}>
+              <div
+                style={{
+                  padding: chip ? `6px ${18 * s}px` : 0,
+                  borderRadius: 12,
+                  backgroundColor: chip ? `rgba(244,241,234,${s})` : "transparent",
+                  color: i === 3 ? COLORS.accent : s > 0.5 && chip ? "#0E1C2C" : COLORS.fg,
+                  fontFamily: FONTS.mono,
+                  fontWeight: 700,
+                  fontSize: 56,
+                  opacity: isDot && i !== 3 ? 1 - s : 1,
+                  whiteSpace: "pre",
+                }}
+              >
+                {p.text}
+              </div>
+            </At>
+            {p.owner && f >= labelAt[i] && (
+              <At x={ADDR.x + p.split} y={ADDR.y + 75} scale={pop(f, labelAt[i])}>
+                <MonoLabel size={28}>{p.owner}</MonoLabel>
+              </At>
+            )}
+          </div>
+        );
+      })}
+      {/* read from the right */}
+      <At x={ADDR.x} y={ADDR.y - 78} opacity={arrow}>
+        <div style={{ display: "flex", alignItems: "center", gap: 14, fontFamily: FONTS.body, fontWeight: 700, fontSize: 30, color: COLORS.accent, whiteSpace: "nowrap" }}>
+          ◀ 從右邊開始讀
+          <div style={{ width: 420 * arrow, height: 4, backgroundColor: COLORS.accent, borderRadius: 2 }} />
+        </div>
+      </At>
+    </div>
+  );
+};
+
 const Stage: React.FC = () => {
   const f = useCurrentFrame();
   const r = (a: number, b: number) => inside(f, a, b);
   const dim = 1 - fade(f, T.summary, T.summary + 15);
 
-  // --- the letter ---
+  // --- the hero's letter ---
   let letterXY: XY = LETTER_HOME;
   if (f < T.back[0]) letterXY = lerp(LETTER_HOME, LETTER_ROUTER, prog(f, T.toRouter));
   else if (f < T.send[0]) letterXY = lerp(LETTER_ROUTER, LETTER_HOME, prog(f, T.back));
   else if (f < T.fakeIn) letterXY = along([LETTER_HOME, LETTER_ROUTER, { x: SHOP.x, y: SHOP.y - 70 }], prog(f, T.send));
   else letterXY = along([LETTER_HOME, LETTER_ROUTER, { x: FAKE.x, y: FAKE.y - 70 }], prog(f, T.fsend));
-  const letterOn =
-    r(T.letterIn, T.send[1] + 15) || r(T.fakeCard[1], T.out[1]);
+  const letterOn = r(T.letterIn, T.send[1] + 15) || r(T.fakeCard[1], T.out[1]);
   const letterOpacity =
     f < T.fakeIn
       ? 1 - fade(f, T.send[1], T.send[1] + 15)
@@ -233,7 +311,16 @@ const Stage: React.FC = () => {
   const letterReveal = f >= T.fakeIn ? pop(f, T.fakeFill) : pop(f, T.fill);
   const letterScale = f < T.fakeIn ? pop(f, T.letterIn) : 1;
 
-  // --- question / answer cards: [span, from, to, text, accent] ---
+  // --- the neighbour's letter, still using the old number ---
+  const nbHome = { x: NB.x - 40, y: NB.y - 170 };
+  const nbLetterXY = lerp(nbHome, LETTER_ROUTER, prog(f, T.nbSend), 60);
+
+  // --- the shop moves house ---
+  const moved = f >= (T.move[0] + T.move[1]) / 2;
+  const shopHop = Math.sin(prog(f, T.move) * Math.PI);
+  const plateGlow = Math.sin(fade(f, T.plateLook[0], T.plateLook[1]) * Math.PI) + Math.sin(fade(f, T.move[1], T.move[1] + 30) * Math.PI);
+
+  // --- question / answer cards ---
   const res = hand(RES, 0);
   const cards: { span: number[]; from: XY; to: XY; text: string; accent?: boolean; arc?: number }[] = [
     { span: T.q1, from: hand(HERO, 120), to: res, text: "shop.example？", arc: 60 },
@@ -246,14 +333,19 @@ const Stage: React.FC = () => {
     { span: T.a5, from: res, to: hand(HERO, 120), text: ANSWER, accent: true, arc: 60 },
     { span: T.q6, from: hand(NB), to: res, text: "shop.example？", arc: 40 },
     { span: T.a6, from: res, to: hand(NB), text: ANSWER, accent: true, arc: 40 },
+    { span: T.reQ, from: res, to: hand(AUTH), text: "shop.example？", arc: 40 },
+    { span: T.reA, from: hand(AUTH), to: res, text: NEW_IP, accent: true, arc: -40 },
+    { span: T.q7, from: hand(HERO, 120), to: hand(ROUTER, 140), text: "shop.example？", arc: 30 },
     { span: T.fakeCard, from: hand(ROUTER, 140), to: hand(HERO, 120), text: FAKE_IP, arc: 40 },
   ];
 
   // --- the resolver's notebook entry ---
-  const written = prog(f, T.write);
-  const sand = 1 - prog(f, T.ttl);
-  const erased = fade(f, T.erase[0], T.erase[1]);
+  const rewritten = f >= T.rewrite[0];
+  const written = rewritten ? prog(f, T.rewrite) : prog(f, T.write);
+  const sand = rewritten ? 1 : 1 - prog(f, T.ttl);
+  const erased = rewritten ? 0 : fade(f, T.erase[0], T.erase[1]);
   const lit = Math.sin(fade(f, T.hit - 6, T.hit + 24) * Math.PI);
+  const entry = `shop.example → ${rewritten ? NEW_IP : ANSWER}`;
 
   // --- faces ---
   const heroFace =
@@ -277,25 +369,30 @@ const Stage: React.FC = () => {
   const heroSquash =
     fade(f, T.fill, T.fill + 4) - fade(f, T.fill + 4, T.fill + 13) +
     fade(f, T.cross, T.cross + 4) - fade(f, T.cross + 4, T.cross + 13);
-  const letterAtRouter = f < T.fakeIn ? r(T.send[0] + 20, T.send[0] + 60) : false;
   const routerFace = r(T.toRouter[1] - 5, T.back[0])
     ? "(・_・?)"
-    : letterAtRouter
+    : r(T.send[0] + 20, T.send[0] + 60)
       ? "(・ω・)b"
-      : r(T.fakeIn, T.fsend[1])
-        ? "(｀∀´)Ψ"
-        : "(・_・)";
+      : r(T.nbSend[1] - 5, T.nbOut[1])
+        ? "(・_・?)"
+        : r(T.q7[0], T.fsend[1])
+          ? "(｀∀´)Ψ"
+          : "(・_・)";
   const resFace = r(T.q1[1], T.rootIn)
     ? "(・_・;)"
-    : r(T.write[0] - 5, T.write[1] + 5)
+    : r(T.write[0] - 5, T.write[1] + 5) || r(T.rewrite[0] - 5, T.rewrite[1] + 5)
       ? "(｀・ω・)"
       : r(T.hit - 4, T.a6[1])
         ? "(・ω・)b"
         : "(・ω・)";
-  const answering = (span: number[]) => (r(span[0] - 15, span[1]) ? "(・ω・)" : "(・_・)");
+  const answering = (...spans: number[][]) => (spans.some((s) => r(s[0] - 15, s[1])) ? "(・ω・)" : "(・_・)");
+  const nbFace =
+    f < T.a6[1] ? "(・_・?)" : r(T.bounce, T.rewrite[1]) ? "(・_・;)" : "(＾▽＾)";
 
-  // --- fake shop's padlock coming back ---
+  // --- the fake shop's padlock, and the real one to compare ---
   const flockXY = lerp({ x: FAKE.x + 120, y: FAKE.y - 130 }, { x: HERO.x + 150, y: HERO.y + 30 }, prog(f, T.flock));
+  const realXY = { x: flockXY.x + 200, y: flockXY.y };
+  const outT = fade(f, T.out[0], T.out[1]);
 
   return (
     <AbsoluteFill>
@@ -305,45 +402,41 @@ const Stage: React.FC = () => {
           <Bystander {...ROUTER} label="路由器" face={routerFace} />
         </div>
         <div style={{ opacity: fade(f, 14, 24) }}>
-          <Shop {...SHOP} name="shop.example" />
+          <Shop {...SHOP} name="shop.example" plate={moved ? NEW_IP : ANSWER} plateGlow={plateGlow} hop={shopHop} />
         </div>
         {f >= T.resIn && (
           <div style={{ opacity: pop(f, T.resIn) }}>
-            <Bystander {...RES} label="查號台（DNS）" face={resFace} />
+            <Bystander {...RES} label="查號台（DNS）" face={resFace} tag="DNS" />
           </div>
         )}
         {f >= T.write[0] - 10 && (
           <At {...RNB} scale={pop(f, T.write[0] - 10)}>
-            <Notebook
-              title="查號台的筆記本"
-              width={440}
-              rows={[{ text: `shop.example → ${ANSWER}`, write: written, sand, erase: erased, lit }]}
-            />
+            <Notebook title="查號台的筆記本" width={440} rows={[{ text: entry, write: written, sand, erase: erased, lit }]} />
           </At>
         )}
         {f >= T.rootIn && (
           <div style={{ opacity: pop(f, T.rootIn) }}>
-            <Bystander {...ROOT} label="根伺服器 ." face={answering(T.a2)} />
+            <Bystander {...ROOT} label="根伺服器" face={answering(T.a2)} tag="." />
           </div>
         )}
         {f >= T.tldIn && (
           <div style={{ opacity: pop(f, T.tldIn) }}>
-            <Bystander {...TLD} label=".example 管理處" face={answering(T.a3)} />
+            <Bystander {...TLD} label=".example 管理處" face={answering(T.a3)} tag="example" />
           </div>
         )}
         {f >= T.authIn && (
           <div style={{ opacity: pop(f, T.authIn) }}>
-            <Bystander {...AUTH} label="shop.example 主人" face={answering(T.a4)} />
+            <Bystander {...AUTH} label="shop 的主人" face={answering(T.a4, T.reA)} tag="shop" />
           </div>
         )}
         {f >= T.nbIn && (
           <div style={{ opacity: pop(f, T.nbIn) }}>
-            <Bystander {...NB} label="隔壁的小灰" face={f >= T.a6[1] ? "(＾▽＾)" : "(・_・?)"} />
+            <Bystander {...NB} label="隔壁的小灰" face={nbFace} />
           </div>
         )}
         {f >= T.fakeIn + 10 && (
-          <div style={{ opacity: pop(f, T.fakeIn + 10) * (1 - fade(f, T.out[0], T.out[1])) }}>
-            <Shop {...FAKE} name="shop.example" />
+          <div style={{ opacity: pop(f, T.fakeIn + 10) * (1 - outT) }}>
+            <Shop {...FAKE} name="shop.example" plate={FAKE_IP} />
             <At x={FAKE.x} y={FAKE.y + 110}>
               <MonoLabel size={22} color={COLORS.muted}>
                 假的
@@ -351,6 +444,8 @@ const Stage: React.FC = () => {
             </At>
           </div>
         )}
+
+        {r(T.addrIn, T.addrOut[1]) && <AddressSplit f={f} />}
 
         <Hero {...HERO} face={heroFace} squash={heroSquash} tilt={heroFace === "(・_・?)" ? 8 : 0} />
 
@@ -368,17 +463,41 @@ const Stage: React.FC = () => {
           </At>
         )}
 
-        {/* router doesn't understand names */}
+        {/* the router only reads house numbers */}
         {r(T.routerAsk, T.back[0] + 10) && (
           <At x={ROUTER.x + 230} y={ROUTER.y - 40} scale={pop(f, T.routerAsk)} opacity={1 - fade(f, T.back[0], T.back[0] + 10)}>
             <Card text="門牌號碼呢？" />
           </At>
         )}
 
-        {/* the letter */}
+        {/* the hero's letter */}
         {letterOn && (
           <At {...letterXY} scale={letterScale * 0.9} opacity={letterOpacity}>
             <Letter ip={letterIp} reveal={letterReveal} ipColor={f >= T.fakeIn ? COLORS.muted : undefined} />
+          </At>
+        )}
+
+        {/* the neighbour's letter bounces: that number is empty now */}
+        {r(T.nbLetterIn, T.nbOut[1]) && (
+          <At
+            x={nbLetterXY.x}
+            y={nbLetterXY.y + fade(f, T.nbOut[0], T.nbOut[1]) * 70}
+            scale={pop(f, T.nbLetterIn) * 0.8}
+            opacity={1 - fade(f, T.nbOut[0], T.nbOut[1])}
+          >
+            <div style={{ position: "relative" }}>
+              <Letter ip={ANSWER} />
+              {f >= T.bounce && (
+                <div style={{ position: "absolute", left: 95, top: 30, transform: `scale(${pop(f, T.bounce)})` }}>
+                  <Cross size={80} color={COLORS.accent} />
+                </div>
+              )}
+            </div>
+          </At>
+        )}
+        {r(T.bounce, T.nbOut[1]) && (
+          <At x={ROUTER.x + 240} y={ROUTER.y - 40} scale={pop(f, T.bounce)} opacity={1 - fade(f, T.nbOut[0], T.nbOut[1])}>
+            <Card text="這個門牌沒有店" />
           </At>
         )}
 
@@ -396,13 +515,23 @@ const Stage: React.FC = () => {
           ) : null,
         )}
 
-        {/* the fake shop's lock: no stamp */}
+        {/* the real shop's lock carries the CA stamp; the fake one doesn't */}
+        {r(T.realSeal, T.out[1]) && (
+          <At x={realXY.x} y={realXY.y} scale={pop(f, T.realSeal)} opacity={(1 - outT) * 0.95}>
+            <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 8 }}>
+              <Padlock size={90} seal />
+              <MonoLabel size={20} color={COLORS.muted}>
+                真的：有印章
+              </MonoLabel>
+            </div>
+          </At>
+        )}
         {r(T.flock[0], T.out[1]) && (
           <At
             x={flockXY.x}
-            y={flockXY.y + fade(f, T.out[0], T.out[1]) * 80}
+            y={flockXY.y + outT * 80}
             scale={pop(f, T.flock[0]) * (1 + Math.sin(fade(f, T.check, T.check + 20) * Math.PI) * 0.15)}
-            opacity={1 - fade(f, T.out[0], T.out[1])}
+            opacity={1 - outT}
           >
             <div style={{ position: "relative" }}>
               <Padlock size={110} open={1} missingSeal />
@@ -424,8 +553,8 @@ const Stage: React.FC = () => {
 const SUMMARY = [
   { n: "1", title: "先翻自己的筆記本", detail: "本機快取" },
   { n: "2", title: "問查號台", detail: "DNS 解析器" },
-  { n: "3", title: "根 → 管理處 → 主人", detail: "一層一層問到門牌" },
-  { n: "4", title: "記下來，附沙漏", detail: "TTL 到了再重問" },
+  { n: "3", title: "根 → 管理處 → 主人", detail: "網址從右邊讀，一層一層問" },
+  { n: "4", title: "記下來，附沙漏", detail: "TTL 漏完再重問（搬家要等）" },
 ];
 
 const Summary: React.FC<{ frame: number }> = ({ frame }) => (
@@ -482,23 +611,28 @@ const Summary: React.FC<{ frame: number }> = ({ frame }) => (
 // ---------------------------------------------------------------------------
 // Build it: the same chain, for real, in dig +trace (trimmed)
 // ---------------------------------------------------------------------------
-const CMD = "$ dig +trace example.com";
+// Build it: real output from a Windows nslookup (the home router's name and
+// address replaced with generic ones), then the same chain in dig +trace.
+const CMD = "$ nslookup example.com";
 const OUTPUT = [
-  ".            518400  IN  NS  a.root-servers.net.",
-  ";; from 本機的 DNS 解析器",
-  "com.         172800  IN  NS  a.gtld-servers.net.",
-  ";; from a.root-servers.net",
-  "example.com. 172800  IN  NS  a.iana-servers.net.",
-  ";; from a.gtld-servers.net",
-  "example.com.   3600  IN  A   (IP 位址)",
-  ";; from a.iana-servers.net",
+  "Server:   router.home",
+  "Address:  192.168.1.1",
+  " ",
+  "Non-authoritative answer:",
+  "Name:     example.com",
+  "Address:  104.20.23.154",
+  " ",
+  "$ dig +trace example.com      # Mac",
+  ".            IN  NS  a.root-servers.net.",
+  "com.         IN  NS  a.gtld-servers.net.",
+  "example.com. IN  A   104.20.23.154",
 ];
 const CALLOUTS = [
-  { line: 0, at: 125, tag: ".", text: "從「根伺服器」開始問" },
-  { line: 2, at: 170, tag: "com.", text: "根說：去問「.com 管理處」" },
-  { line: 4, at: 215, tag: "IN NS", text: "管理處說：去問「主人」" },
-  { line: 6, at: 260, tag: "IN A", text: "主人給出「門牌號碼」" },
-  { line: 6, at: 305, tag: "3600", text: "沙漏：記住「3600 秒」" },
+  { line: 0, at: 150, tag: "Server", text: "你的「查號台」（家裡路由器代問）" },
+  { line: 3, at: 200, tag: "Non-auth", text: "答案來自查號台的「筆記本」" },
+  { line: 5, at: 250, tag: "Address", text: "這就是「門牌號碼」" },
+  { line: 8, at: 320, tag: "NS", text: "一層一層問：根 → com" },
+  { line: 10, at: 375, tag: "IN A", text: "主人給出「門牌號碼」" },
 ];
 
 // ---------------------------------------------------------------------------
@@ -514,6 +648,10 @@ const SFX = [
   { file: "pop.wav", at: S0 + T.heroBook, volume: 0.4 },
   { file: "alert.wav", at: S0 + T.miss, volume: 0.35 }, // cache miss
   { file: "pop.wav", at: S0 + T.resIn, volume: 0.4 },
+  { file: "click.wav", at: S0 + T.addrSplit[0], volume: 0.5 }, // name splits
+  { file: "pop.wav", at: S0 + T.addrLabels[0], volume: 0.3 },
+  { file: "pop.wav", at: S0 + T.addrLabels[1], volume: 0.3 },
+  { file: "pop.wav", at: S0 + T.addrLabels[2], volume: 0.3 },
   { file: "pop.wav", at: S0 + T.rootIn, volume: 0.35 },
   { file: "pop.wav", at: S0 + T.tldIn, volume: 0.35 },
   { file: "pop.wav", at: S0 + T.authIn, volume: 0.35 },
@@ -521,11 +659,14 @@ const SFX = [
   { file: "click.wav", at: S0 + T.write[0], volume: 0.5 }, // written down
   { file: "success.wav", at: S0 + T.fill, volume: 0.4 }, // letter addressed
   { file: "confirm.wav", at: S0 + T.hit, volume: 0.45 }, // instant answer
+  { file: "pop.wav", at: S0 + T.move[0], volume: 0.4 }, // shop moves
+  { file: "alert.wav", at: S0 + T.bounce, volume: 0.4 }, // old number bounces
   { file: "click.wav", at: S0 + T.erase[0], volume: 0.5 }, // TTL expired
+  { file: "confirm.wav", at: S0 + T.reA[1], volume: 0.45 }, // new number
   { file: "alert.wav", at: S0 + T.fakeCard[0], volume: 0.35 }, // fake answer
   { file: "alert.wav", at: S0 + T.cross, volume: 0.4 }, // no stamp
   { file: "success.wav", at: S0 + T.summary + 10, volume: 0.4 },
-  { file: "confirm.wav", at: AT.build + 260, volume: 0.45 },
+  { file: "confirm.wav", at: AT.build + 250, volume: 0.45 },
   { file: "pop.wav", at: AT.end, volume: 0.4 },
 ];
 
@@ -559,11 +700,11 @@ export const DnsShort: React.FC = () => (
           lineHeight: 1.7,
           pad: 26,
           padY: [24, 30],
-          calloutTop: 1040,
-          calloutGap: 20,
-          calloutPadY: 22,
-          tagWidth: 130,
-          dimComments: true,
+          calloutTop: 1090,
+          calloutGap: 16,
+          calloutPadY: 20,
+          tagWidth: 150,
+          dimComments: false,
         }}
       />
     </Sequence>
