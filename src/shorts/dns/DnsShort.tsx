@@ -3,7 +3,7 @@
 // Ask why (a letter with only a name can't be delivered) → Pin it down (own
 // notebook → resolver → root → .example → the owner; the resolver writes it
 // down with an hourglass; a neighbour gets it instantly; the hourglass runs
-// out; a fake answer is caught by #01's certificate stamp) → Build it
+// out; a fake answer is caught because the lock has no certificate stamp) → Build it
 // (dig +trace) → end card. All timing is in frames at 30fps.
 import { AbsoluteFill, interpolate, Sequence, useCurrentFrame } from "remotion";
 import { COLORS, FONTS } from "../../brand/tokens";
@@ -127,7 +127,7 @@ const CAPTIONS: Caption[] = [
   st(2125, T.fakeIn, PIN, "重問一次，拿到新門牌\n所以搬家後要等一下才「找得到」"),
   st(T.fakeIn, 2440, PIN, "要是路上有人「搶先回答」\n給你假門牌呢？"),
   st(2440, T.realSeal - 5, PIN, "照著假門牌\n信送到了「假商店」"),
-  st(T.realSeal - 5, T.summary, PIN, "真商店的鎖有 CA「印章」（#01）\n這把沒有 → 不進去"),
+  st(T.realSeal - 5, T.summary, PIN, "真商店的鎖上有憑證機構的「印章」\n這把沒有 → 不進去"),
   { from: AT.build, to: AT.build + 140, label: "// Build it", text: "故事裡的 shop.example 是範例\n現實拿「example.com」試試" },
   { from: AT.build + 140, to: AT.end, label: "// Build it", text: "Windows 輸入「nslookup」\nMac 輸入「dig +trace」" },
 ];
@@ -406,7 +406,7 @@ const Stage: React.FC = () => {
         </div>
         {f >= T.resIn && (
           <div style={{ opacity: pop(f, T.resIn) }}>
-            <Bystander {...RES} label="查號台（DNS）" face={resFace} tag="DNS" />
+            <Bystander {...RES} label="查號台（解析器）" face={resFace} tag="DNS" />
           </div>
         )}
         {f >= T.write[0] - 10 && (
