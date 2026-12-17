@@ -1,0 +1,50 @@
+// The frame every story Short shares: background, scenes (children),
+// captions, top bar, Ask / Pin / Build progress, tagline, music and SFX.
+import { AbsoluteFill, Html5Audio, Sequence, staticFile, useCurrentFrame } from "remotion";
+import { BrandBackground } from "../brand/BrandBackground";
+import { useFontsSettled } from "../brand/fonts";
+import { StepProgress, TaglineFooter, TopBar } from "../shorts/parts";
+import { fade } from "./anim";
+import { type Caption, StoryCaptions } from "./Captions";
+
+export type Sfx = { file: string; at: number; volume: number };
+
+export const StoryShort: React.FC<{
+  // Frames where each part starts: the story after the opener (hook),
+  // Pin it down, Build it, and the end card.
+  marks: { hook: number; pin: number; build: number; end: number };
+  captions: Caption[];
+  music: string; // file in public/music
+  sfx: Sfx[]; // files in public/sfx
+  children: React.ReactNode;
+}> = ({ marks, captions, music, sfx, children }) => {
+  useFontsSettled();
+  const frame = useCurrentFrame();
+  const chromeOut = Math.min(fade(frame, marks.hook - 6, marks.hook + 6), 1 - fade(frame, marks.end - 10, marks.end));
+  const fills = [
+    fade(frame, marks.hook, marks.pin),
+    fade(frame, marks.pin, marks.build),
+    fade(frame, marks.build, marks.end),
+  ];
+  return (
+    <AbsoluteFill>
+      <BrandBackground />
+
+      {children}
+
+      <StoryCaptions captions={captions} />
+
+      {frame >= marks.hook - 6 && frame < marks.end && <TopBar showClock opacity={chromeOut} />}
+      <StepProgress fills={fills} opacity={chromeOut} />
+      <TaglineFooter opacity={chromeOut} />
+
+      <Html5Audio src={staticFile(`music/${music}`)} volume={1} />
+
+      {sfx.map((s, i) => (
+        <Sequence key={i} from={s.at} durationInFrames={30}>
+          <Html5Audio src={staticFile(`sfx/${s.file}`)} volume={s.volume} />
+        </Sequence>
+      ))}
+    </AbsoluteFill>
+  );
+};
