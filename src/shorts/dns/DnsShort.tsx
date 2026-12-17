@@ -116,8 +116,8 @@ const CAPTIONS: Caption[] = [
   st(T.addrIn, 745, PIN, "網址要「從右邊讀」\n像地址：國家 → 城市 → 門牌"),
   st(745, T.rootIn, PIN, "最右邊藏了一個點「.」\n每次查詢都從「根」開始"),
   st(T.rootIn, T.tldIn, PIN, "「根」只管最右邊：\n.example？去問管理處"),
-  st(T.tldIn, T.authIn, PIN, "「.example 管理處」：\nshop？去問它的主人"),
-  st(T.authIn, 1340, PIN, "「shop 的主人」：\n門牌是 203.0.113.10"),
+  st(T.tldIn, T.authIn, PIN, "「.example 管理處」：\nshop？去問它的 DNS 主機"),
+  st(T.authIn, 1340, PIN, "「shop 的 DNS 主機」：\n門牌是 203.0.113.10"),
   st(1340, 1480, PIN, "查號台把答案抄進「筆記本」\n再回報給小點"),
   st(1480, T.nbIn, PIN, "有了門牌號碼\n信就「送得到」了"),
   st(T.nbIn, 1780, PIN, "隔壁也問 shop.example？\n查號台翻筆記本，「秒回」"),
@@ -237,7 +237,7 @@ const LETTER_ROUTER = { x: ROUTER.x, y: ROUTER.y + 150 };
 
 // "shop.example." read from the right: each part belongs to one server.
 const PARTS = [
-  { text: "shop", owner: "主人", joined: -150, split: -270 },
+  { text: "shop", owner: "DNS 主機", joined: -150, split: -270 },
   { text: ".", owner: "", joined: -40, split: -120 },
   { text: "example", owner: "管理處", joined: 85, split: 60 },
   { text: ".", owner: "根", joined: 210, split: 300 },
@@ -312,35 +312,36 @@ const AddressSplit: React.FC<{ f: number }> = ({ f }) => {
   );
 };
 
-// The three name servers are all DNS too: one dashed group around them.
+// Everything inside the dashed box is DNS: the resolver and the servers it asks.
 const DnsGroup: React.FC<{ f: number }> = ({ f }) => (
   <div
     style={{
       position: "absolute",
-      left: 725,
+      left: 375,
       top: 615,
-      width: 310,
-      height: 855,
-      borderRadius: 28,
-      border: `3px dashed rgba(255,255,255,0.3)`,
-      opacity: fade(f, T.rootIn, T.rootIn + 15),
+      width: 670,
+      height: 845,
+      borderRadius: 32,
+      border: `4px dashed rgba(255,255,255,0.55)`,
+      opacity: fade(f, T.resIn + 15, T.resIn + 30),
     }}
   >
     <div
       style={{
         position: "absolute",
-        bottom: 14,
-        left: 0,
-        right: 0,
-        textAlign: "center",
-        fontFamily: FONTS.body,
+        top: -24,
+        left: 30,
+        padding: "4px 16px",
+        borderRadius: 10,
+        backgroundColor: COLORS.accent,
+        color: COLORS.onAccent,
+        fontFamily: FONTS.mono,
         fontWeight: 700,
-        fontSize: 24,
-        color: COLORS.muted,
+        fontSize: 28,
         whiteSpace: "nowrap",
       }}
     >
-      DNS 伺服器（一層指一層）
+      DNS
     </div>
   </div>
 );
@@ -381,7 +382,7 @@ const Stage: React.FC = () => {
     { span: T.q2, from: res, to: hand(ROOT), text: "shop.example？", arc: 60 },
     { span: T.a2, from: hand(ROOT), to: res, text: "→ 問 .example 管理處", arc: -40 },
     { span: T.q3, from: res, to: hand(TLD), text: "shop.example？", arc: 40 },
-    { span: T.a3, from: hand(TLD), to: res, text: "→ 問 shop 的主人", arc: -40 },
+    { span: T.a3, from: hand(TLD), to: res, text: "→ 問 shop 的 DNS 主機", arc: -40 },
     { span: T.q4, from: res, to: hand(AUTH), text: "shop.example？", arc: 40 },
     { span: T.a4, from: hand(AUTH), to: res, text: ANSWER, accent: true, arc: -40 },
     { span: T.a5, from: res, to: hand(HERO, 120), text: ANSWER, accent: true, arc: 60 },
@@ -480,7 +481,7 @@ const Stage: React.FC = () => {
         )}
         {f >= T.authIn && (
           <div style={{ opacity: pop(f, T.authIn) }}>
-            <Bystander {...AUTH} label="shop 的主人" face={answering(T.a4, T.reA)} tag="shop" />
+            <Bystander {...AUTH} label="shop 的 DNS 主機" face={answering(T.a4, T.reA)} tag="shop" />
           </div>
         )}
         {f >= T.nbIn && (
@@ -500,7 +501,7 @@ const Stage: React.FC = () => {
         )}
 
         {f >= T.addrIn && <AddressSplit f={f} />}
-        {f >= T.rootIn && <DnsGroup f={f} />}
+        {f >= T.resIn + 15 && <DnsGroup f={f} />}
 
         <Hero {...HERO} face={heroFace} squash={heroSquash} tilt={heroFace === "(・_・?)" ? 8 : 0} />
 
@@ -608,7 +609,7 @@ const Stage: React.FC = () => {
 const SUMMARY = [
   { n: "1", title: "先翻自己的筆記本", detail: "本機快取" },
   { n: "2", title: "問查號台", detail: "DNS 解析器" },
-  { n: "3", title: "根 → 管理處 → 主人", detail: "都是 DNS 伺服器，一層指一層" },
+  { n: "3", title: "根 → 管理處 → DNS 主機", detail: "都是 DNS 伺服器，一層指一層" },
   { n: "4", title: "記下來，附沙漏", detail: "TTL 漏完再重問（搬家要等）" },
 ];
 
@@ -687,7 +688,7 @@ const CALLOUTS = [
   { line: 3, at: 200, tag: "Non-auth", text: "答案來自查號台的「筆記本」" },
   { line: 5, at: 250, tag: "Address", text: "這就是「門牌號碼」" },
   { line: 8, at: 320, tag: "NS", text: "一層一層問：根 → com" },
-  { line: 10, at: 375, tag: "IN A", text: "主人給出「門牌號碼」" },
+  { line: 10, at: 375, tag: "IN A", text: "DNS 主機給出「門牌號碼」" },
 ];
 
 // ---------------------------------------------------------------------------
@@ -769,7 +770,7 @@ export const DnsShort: React.FC = () => (
         title="網址要去哪裡？"
         titleSize={84}
         subtitle="DNS = 一層一層把名字換成門牌的系統"
-        chips={["筆記本", "查號台", "根 → 管理處 → 主人"]}
+        chips={["筆記本", "查號台", "根 → 管理處 → DNS 主機"]}
       />
     </Sequence>
   </StoryShort>
