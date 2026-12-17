@@ -6,47 +6,22 @@
 // Nothing slides in as a sticker: every object moves because something in
 // the story sends it somewhere, along the one route between the hero and
 // the shop. All timing is in frames at 30fps.
-import {
-  AbsoluteFill,
-  Easing,
-  Html5Audio,
-  interpolate,
-  Sequence,
-  staticFile,
-  useCurrentFrame,
-} from "remotion";
-import { BrandBackground } from "../../brand/BrandBackground";
-import { useFontsSettled } from "../../brand/fonts";
-import { Logo } from "../../brand/Logo";
+import { AbsoluteFill, Easing, interpolate, Sequence, useCurrentFrame } from "remotion";
 import { COLORS, FONTS } from "../../brand/tokens";
-import {
-  clamp,
-  FlowChips,
-  MonoLabel,
-  Reveal,
-  Scene,
-  StepProgress,
-  TaglineFooter,
-  TopBar,
-} from "../parts";
-import {
-  At,
-  Box,
-  Bystander,
-  Cross,
-  Envelope,
-  Hero,
-  Key,
-  Padlock,
-  Postcard,
-  Shop,
-} from "./props";
+import { MonoLabel, Scene } from "../parts";
+import { clamp, fade, kf, pop, timeline } from "../../story/anim";
+import type { Caption } from "../../story/Captions";
+import { EndCard } from "../../story/EndCard";
+import { EpisodeOpener, OPENER_FRAMES } from "../../story/EpisodeOpener";
+import { StoryShort } from "../../story/StoryShort";
+import { TerminalCallouts } from "../../story/TerminalCallouts";
+import { At, Box, Bystander, Cross, Envelope, Hero, Key, Padlock, Postcard, Shop } from "./props";
 
 export const FPS = 30;
 
 // Scene lengths. Each scene starts where the previous one ends.
 const LEN = {
-  intro: 66, // channel opener: the dot + this episode's question
+  intro: OPENER_FRAMES, // channel opener: the dot + this episode's question
   hook: 270, // the lock in the address bar: what is it locking?
   http: 450, // http = a postcard everyone on the way can read and edit
   pin: 1490, // how https locks it, then the three things the lock means
@@ -55,35 +30,14 @@ const LEN = {
   end: 180,
 };
 const ORDER = ["intro", "hook", "http", "pin", "build", "twist", "end"] as const;
-const AT = Object.fromEntries(
-  ORDER.map((k, i) => [k, ORDER.slice(0, i).reduce((t, j) => t + LEN[j], 0)]),
-) as Record<(typeof ORDER)[number], number>;
-export const HTTPS_LOCK_FRAMES = AT.end + LEN.end;
+const { at: AT, total } = timeline(ORDER, LEN);
+export const HTTPS_LOCK_FRAMES = total;
 
 const XFADE = 10;
-const ease = Easing.inOut(Easing.cubic);
-
-// Keyframes: [[frame, value], ...] with ease-in-out between them.
-const kf = (frame: number, keys: [number, number][]) =>
-  interpolate(
-    frame,
-    keys.map((k) => k[0]),
-    keys.map((k) => k[1]),
-    { ...clamp, easing: ease },
-  );
-const pop = (frame: number, at: number) =>
-  interpolate(frame, [at, at + 10], [0, 1], {
-    ...clamp,
-    easing: Easing.out(Easing.back(2)),
-  });
-const fade = (frame: number, from: number, to: number) =>
-  interpolate(frame, [from, to], [0, 1], clamp);
-
 // ---------------------------------------------------------------------------
 // Captions: one line of story at a time, at the top of the frame.
 // Words in 「」 are the ones to remember, so they are orange.
 // ---------------------------------------------------------------------------
-type Caption = { from: number; to: number; label: string; text: string };
 
 const S = AT.http;
 const P = AT.pin;
@@ -110,62 +64,6 @@ const CAPTIONS: Caption[] = [
   { from: AT.twist, to: AT.twist + 115, label: "// 最後提醒", text: "但注意：\n釣魚網站「一樣有鎖頭」" },
   { from: AT.twist + 115, to: AT.end, label: "// 最後提醒", text: "鎖頭保證「路上安全」\n不保證「對方是好人」" },
 ];
-
-const Highlighted: React.FC<{ text: string }> = ({ text }) => (
-  <>
-    {text.split(/(「[^」]*」)/).map((part, i) =>
-      part.startsWith("「") ? (
-        <span key={i} style={{ color: COLORS.accent }}>
-          {part}
-        </span>
-      ) : (
-        <span key={i}>{part}</span>
-      ),
-    )}
-  </>
-);
-
-const Captions: React.FC = () => {
-  const frame = useCurrentFrame();
-  return (
-    <>
-      {CAPTIONS.map((c) => {
-        const o = Math.min(
-          fade(frame, c.from, c.from + 8),
-          1 - fade(frame, c.to - 8, c.to),
-        );
-        if (o <= 0) return null;
-        return (
-          <div
-            key={c.from}
-            style={{
-              position: "absolute",
-              top: 178,
-              left: 80,
-              right: 80,
-              opacity: o,
-            }}
-          >
-            <MonoLabel size={24}>{c.label}</MonoLabel>
-            <div
-              style={{
-                marginTop: 14,
-                fontFamily: FONTS.body,
-                fontWeight: 700,
-                fontSize: 60,
-                lineHeight: 1.32,
-                color: COLORS.fg,
-                whiteSpace: "pre-line",
-              }}
-            >
-              <Highlighted text={c.text} />
-            </div>
-          </div>
-        );
-      })}
-    </>
-  );
-};
 
 // ---------------------------------------------------------------------------
 // Address bar (hook and twist)
@@ -331,67 +229,6 @@ const Hook: React.FC = () => {
         tilt={wonder && f < HOOK.warn ? 8 : 0}
         squash={fade(f, 82, 86) - fade(f, 86, 94) + fade(f, HOOK.warn, HOOK.warn + 4) - fade(f, HOOK.warn + 4, HOOK.warn + 12)}
       />
-    </Scene>
-  );
-};
-
-// Channel opener: the curiosity dot pops in and asks this episode's question.
-const Intro: React.FC = () => {
-  const f = useCurrentFrame();
-  const dot = pop(f, 4);
-  return (
-    <Scene duration={LEN.intro + XFADE}>
-      <Hero
-        x={540}
-        y={700}
-        size={150}
-        face={f >= 14 ? "(・_・?)" : ""}
-        tilt={f >= 14 ? 8 : 0}
-        squash={fade(f, 4, 8) - fade(f, 8, 16)}
-        opacity={dot}
-      />
-      <div
-        style={{
-          position: "absolute",
-          top: 900,
-          left: 0,
-          right: 0,
-          textAlign: "center",
-          opacity: fade(f, 20, 30),
-        }}
-      >
-        <MonoLabel size={28} style={{ letterSpacing: 8 }}>
-          Ask why #01
-        </MonoLabel>
-        <div
-          style={{
-            marginTop: 26,
-            fontFamily: FONTS.body,
-            fontWeight: 700,
-            fontSize: 88,
-            lineHeight: 1.3,
-            color: COLORS.fg,
-          }}
-        >
-          網址前面的
-          <span style={{ color: COLORS.accent }}>「鎖頭」</span>
-          <br />
-          到底在鎖什麼？
-        </div>
-      </div>
-      <div
-        style={{
-          position: "absolute",
-          top: 1420,
-          left: 0,
-          right: 0,
-          display: "flex",
-          justifyContent: "center",
-          opacity: fade(f, 28, 38),
-        }}
-      >
-        <Logo variant="horizontal" height={64} />
-      </div>
     </Scene>
   );
 };
@@ -916,213 +753,6 @@ const CALLOUTS = [
   { line: 5, at: 260, tag: "verify ok", text: "印章是真的，「不是冒充」" },
 ];
 
-const Build: React.FC = () => {
-  const f = useCurrentFrame();
-  const typed = Math.floor(interpolate(f, [8, 36], [0, CMD.length], clamp));
-  const shown = Math.floor(interpolate(f, [48, 48 + OUTPUT.length * 8], [0, OUTPUT.length], clamp));
-  const current = [...CALLOUTS].reverse().find((c) => f >= c.at);
-  return (
-    <Scene duration={LEN.build + XFADE}>
-      <div
-        style={{
-          position: "absolute",
-          top: 450,
-          left: 50,
-          right: 50,
-          borderRadius: 24,
-          backgroundColor: "#0A1522",
-          border: `2px solid ${COLORS.border}`,
-          overflow: "hidden",
-        }}
-      >
-        <div
-          style={{
-            height: 56,
-            display: "flex",
-            alignItems: "center",
-            gap: 14,
-            padding: "0 26px",
-            backgroundColor: COLORS.surface,
-          }}
-        >
-          {[0, 1, 2].map((i) => (
-            <div
-              key={i}
-              style={{
-                width: 18,
-                height: 18,
-                borderRadius: "50%",
-                backgroundColor: "rgba(255,255,255,0.22)",
-              }}
-            />
-          ))}
-        </div>
-        <div
-          style={{
-            padding: "28px 30px 34px",
-            fontFamily: FONTS.mono,
-            fontSize: 25,
-            lineHeight: 1.75,
-            color: COLORS.muted,
-            whiteSpace: "pre",
-          }}
-        >
-          <div style={{ color: COLORS.fg, fontWeight: 700 }}>
-            {CMD.slice(0, typed)}
-          </div>
-          {OUTPUT.slice(0, shown).map((line, i) => {
-            const lit = current?.line === i;
-            return (
-              <div
-                key={line}
-                style={{
-                  margin: "0 -30px",
-                  padding: "0 30px 0 24px",
-                  borderLeft: `6px solid ${lit ? COLORS.accent : "transparent"}`,
-                  backgroundColor: lit ? "rgba(255,106,0,0.14)" : "transparent",
-                  color: lit ? COLORS.fg : undefined,
-                }}
-              >
-                {line}
-              </div>
-            );
-          })}
-        </div>
-      </div>
-      <div
-        style={{
-          position: "absolute",
-          top: 1140,
-          left: 70,
-          right: 70,
-          display: "flex",
-          flexDirection: "column",
-          gap: 24,
-        }}
-      >
-        {CALLOUTS.map((c) => {
-          const o = fade(f, c.at, c.at + 8);
-          const lit = current === c;
-          return (
-            <div
-              key={c.text}
-              style={{
-                opacity: o * (lit ? 1 : 0.55),
-                display: "flex",
-                alignItems: "center",
-                gap: 26,
-                padding: "26px 34px",
-                borderRadius: 20,
-                backgroundColor: COLORS.surface,
-                border: `2px solid ${lit ? COLORS.accent : COLORS.border}`,
-              }}
-            >
-              <div
-                style={{
-                  fontFamily: FONTS.mono,
-                  fontWeight: 700,
-                  fontSize: 28,
-                  color: COLORS.accent,
-                  minWidth: 206,
-                }}
-              >
-                {c.tag}
-              </div>
-              <div
-                style={{
-                  fontFamily: FONTS.body,
-                  fontWeight: 700,
-                  fontSize: 38,
-                  color: COLORS.fg,
-                }}
-              >
-                <Highlighted text={c.text} />
-              </div>
-            </div>
-          );
-        })}
-      </div>
-    </Scene>
-  );
-};
-
-// ---------------------------------------------------------------------------
-// End card
-// ---------------------------------------------------------------------------
-const End: React.FC = () => (
-  <Scene duration={LEN.end} fadeOut={false}>
-    <Reveal delay={0} style={{ position: "absolute", top: 230, left: 0, right: 0 }}>
-      <Logo variant="stacked" height={260} style={{ margin: "0 auto" }} />
-    </Reveal>
-    <div style={{ position: "absolute", top: 680, left: 0, right: 0, textAlign: "center" }}>
-      <Reveal delay={8}>
-        <div
-          style={{
-            fontFamily: FONTS.body,
-            fontWeight: 700,
-            fontSize: 92,
-            color: COLORS.fg,
-          }}
-        >
-          鎖頭在鎖什麼？
-        </div>
-      </Reveal>
-      <Reveal delay={14}>
-        <div
-          style={{
-            marginTop: 14,
-            fontFamily: FONTS.body,
-            fontSize: 36,
-            color: COLORS.muted,
-          }}
-        >
-          https = 路上的信，只有你和網站看得懂
-        </div>
-      </Reveal>
-    </div>
-    <div style={{ position: "absolute", top: 960, left: 0, right: 0 }}>
-      <FlowChips items={["不被偷看", "不被偷改", "不被冒充"]} delay={20} />
-    </div>
-    <Reveal
-      delay={40}
-      style={{
-        position: "absolute",
-        top: 1180,
-        left: 90,
-        right: 90,
-        padding: "44px 48px",
-        borderRadius: 28,
-        backgroundColor: COLORS.surface,
-        border: `2px solid ${COLORS.border}`,
-      }}
-    >
-      <MonoLabel size={24}>Ask why. Pin it down. Build it.</MonoLabel>
-      <div
-        style={{
-          marginTop: 20,
-          fontFamily: FONTS.body,
-          fontWeight: 700,
-          fontSize: 52,
-          lineHeight: 1.35,
-          color: COLORS.fg,
-        }}
-      >
-        你最近好奇的「為什麼」是什麼？
-      </div>
-      <div
-        style={{
-          marginTop: 14,
-          fontFamily: FONTS.body,
-          fontSize: 32,
-          color: COLORS.muted,
-        }}
-      >
-        留言告訴我，下一集一起把它弄懂
-      </div>
-    </Reveal>
-  </Scene>
-);
-
 // ---------------------------------------------------------------------------
 // Sound: placeholder SFX in public/sfx, each pinned to its story beat.
 // ---------------------------------------------------------------------------
@@ -1149,57 +779,37 @@ const SFX = [
   { file: "pop.wav", at: AT.end, volume: 0.4 }, // end card
 ];
 
-export const HttpsLockShort: React.FC = () => {
-  useFontsSettled();
-  const frame = useCurrentFrame();
-  const chromeOut = Math.min(
-    fade(frame, AT.hook - 6, AT.hook + 6),
-    1 - fade(frame, AT.end - 10, AT.end),
-  );
-  const fills = [
-    fade(frame, AT.hook, AT.pin),
-    fade(frame, AT.pin, AT.build),
-    fade(frame, AT.build, AT.end),
-  ];
-  return (
-    <AbsoluteFill>
-      <BrandBackground />
-
-      <Sequence durationInFrames={LEN.intro + XFADE}>
-        <Intro />
-      </Sequence>
-      <Sequence from={AT.hook} durationInFrames={LEN.hook + XFADE}>
-        <Hook />
-      </Sequence>
-      <Sequence from={AT.http} durationInFrames={LEN.http + LEN.pin + XFADE}>
-        <Scene duration={LEN.http + LEN.pin + XFADE}>
-          <Stage />
-        </Scene>
-      </Sequence>
-      <Sequence from={AT.build} durationInFrames={LEN.build + XFADE}>
-        <Build />
-      </Sequence>
-      <Sequence from={AT.twist} durationInFrames={LEN.twist + XFADE}>
-        <Twist />
-      </Sequence>
-      <Sequence from={AT.end}>
-        <End />
-      </Sequence>
-
-      <Captions />
-
-      {frame >= AT.hook - 6 && frame < AT.end && <TopBar showClock opacity={chromeOut} />}
-      <StepProgress fills={fills} opacity={chromeOut} />
-      <TaglineFooter opacity={chromeOut} />
-
-      {/* Background music: scripts/make-https-lock-bgm.py (synthesized, free to use). */}
-      <Html5Audio src={staticFile("music/https-lock-bgm.wav")} volume={1} />
-
-      {SFX.map((s, i) => (
-        <Sequence key={i} from={s.at} durationInFrames={30}>
-          <Html5Audio src={staticFile(`sfx/${s.file}`)} volume={s.volume} />
-        </Sequence>
-      ))}
-    </AbsoluteFill>
-  );
-};
+export const HttpsLockShort: React.FC = () => (
+  <StoryShort
+    marks={{ hook: AT.hook, pin: AT.pin, build: AT.build, end: AT.end }}
+    captions={CAPTIONS}
+    music="https-lock-bgm.wav" // scripts/make-https-lock-bgm.py (synthesized, free to use)
+    sfx={SFX}
+  >
+    <Sequence durationInFrames={LEN.intro + XFADE}>
+      <EpisodeOpener episode={1} title={"網址前面的「鎖頭」\n到底在鎖什麼？"} duration={LEN.intro + XFADE} />
+    </Sequence>
+    <Sequence from={AT.hook} durationInFrames={LEN.hook + XFADE}>
+      <Hook />
+    </Sequence>
+    <Sequence from={AT.http} durationInFrames={LEN.http + LEN.pin + XFADE}>
+      <Scene duration={LEN.http + LEN.pin + XFADE}>
+        <Stage />
+      </Scene>
+    </Sequence>
+    <Sequence from={AT.build} durationInFrames={LEN.build + XFADE}>
+      <TerminalCallouts duration={LEN.build + XFADE} cmd={CMD} output={OUTPUT} callouts={CALLOUTS} />
+    </Sequence>
+    <Sequence from={AT.twist} durationInFrames={LEN.twist + XFADE}>
+      <Twist />
+    </Sequence>
+    <Sequence from={AT.end}>
+      <EndCard
+        duration={LEN.end}
+        title="鎖頭在鎖什麼？"
+        subtitle="https = 路上的信，只有你和網站看得懂"
+        chips={["不被偷看", "不被偷改", "不被冒充"]}
+      />
+    </Sequence>
+  </StoryShort>
+);

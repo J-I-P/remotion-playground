@@ -5,30 +5,17 @@
 // down with an hourglass; a neighbour gets it instantly; the hourglass runs
 // out; a fake answer is caught by #01's certificate stamp) → Build it
 // (dig +trace) → end card. All timing is in frames at 30fps.
-import {
-  AbsoluteFill,
-  Easing,
-  Html5Audio,
-  interpolate,
-  Sequence,
-  staticFile,
-  useCurrentFrame,
-} from "remotion";
-import { BrandBackground } from "../../brand/BrandBackground";
-import { useFontsSettled } from "../../brand/fonts";
-import { Logo } from "../../brand/Logo";
+import { AbsoluteFill, interpolate, Sequence, useCurrentFrame } from "remotion";
 import { COLORS, FONTS } from "../../brand/tokens";
-import {
-  clamp,
-  FlowChips,
-  MonoLabel,
-  Reveal,
-  Scene,
-  StepProgress,
-  TaglineFooter,
-  TopBar,
-} from "../parts";
-import { At, Bystander, Cross, Hero, Padlock, Shop } from "../https-lock/props";
+import { MonoLabel, Scene } from "../parts";
+import { Cross, Padlock } from "../https-lock/props";
+import { along, clamp, fade, inside, lerp, pop, prog, timeline, type XY } from "../../story/anim";
+import type { Caption } from "../../story/Captions";
+import { At, Bystander, Hero, Shop } from "../../story/cast";
+import { EndCard } from "../../story/EndCard";
+import { EpisodeOpener, OPENER_FRAMES } from "../../story/EpisodeOpener";
+import { StoryShort } from "../../story/StoryShort";
+import { TerminalCallouts } from "../../story/TerminalCallouts";
 import { Card, Letter, Notebook } from "./props";
 
 export const FPS = 30;
@@ -77,47 +64,21 @@ const T = {
 };
 
 const LEN = {
-  intro: 66, // channel opener
+  intro: OPENER_FRAMES, // channel opener
   hook: 210, // address bar: where is shop.example?
   stage: 2330, // the story (ask + pin it down + summary)
   build: 360, // dig +trace
   end: 180,
 };
 const ORDER = ["intro", "hook", "stage", "build", "end"] as const;
-const AT = Object.fromEntries(
-  ORDER.map((k, i) => [k, ORDER.slice(0, i).reduce((t, j) => t + LEN[j], 0)]),
-) as Record<(typeof ORDER)[number], number>;
-export const DNS_FRAMES = AT.end + LEN.end;
+const { at: AT, total } = timeline(ORDER, LEN);
+export const DNS_FRAMES = total;
 
 const XFADE = 10;
-const ease = Easing.inOut(Easing.cubic);
-const pop = (frame: number, at: number) =>
-  interpolate(frame, [at, at + 10], [0, 1], {
-    ...clamp,
-    easing: Easing.out(Easing.back(2)),
-  });
-const fade = (frame: number, from: number, to: number) =>
-  interpolate(frame, [from, to], [0, 1], clamp);
-const prog = (frame: number, span: number[]) =>
-  interpolate(frame, [span[0], span[1]], [0, 1], { ...clamp, easing: ease });
-const inside = (f: number, a: number, b: number) => f >= a && f < b;
-
-type XY = { x: number; y: number };
-const lerp = (p: XY, q: XY, t: number, arc = 0): XY => ({
-  x: p.x + (q.x - p.x) * t,
-  y: p.y + (q.y - p.y) * t - Math.sin(t * Math.PI) * arc,
-});
-// Along a path of points, t 0..1 over the whole path.
-const along = (pts: XY[], t: number): XY => {
-  const n = pts.length - 1;
-  const i = Math.min(n - 1, Math.floor(t * n));
-  return lerp(pts[i], pts[i + 1], t * n - i);
-};
 
 // ---------------------------------------------------------------------------
 // Captions
 // ---------------------------------------------------------------------------
-type Caption = { from: number; to: number; label: string; text: string };
 const H0 = AT.hook;
 const S0 = AT.stage;
 const st = (from: number, to: number, label: string, text: string): Caption => ({
@@ -150,102 +111,9 @@ const CAPTIONS: Caption[] = [
   { from: AT.build, to: AT.end, label: "// Build it", text: "自己查一次：\n終端機輸入 dig +trace" },
 ];
 
-const Highlighted: React.FC<{ text: string }> = ({ text }) => (
-  <>
-    {text.split(/(「[^」]*」)/).map((part, i) =>
-      part.startsWith("「") ? (
-        <span key={i} style={{ color: COLORS.accent }}>
-          {part}
-        </span>
-      ) : (
-        <span key={i}>{part}</span>
-      ),
-    )}
-  </>
-);
-
-const Captions: React.FC = () => {
-  const frame = useCurrentFrame();
-  return (
-    <>
-      {CAPTIONS.map((c) => {
-        const o = Math.min(fade(frame, c.from, c.from + 8), 1 - fade(frame, c.to - 8, c.to));
-        if (o <= 0) return null;
-        return (
-          <div key={c.from} style={{ position: "absolute", top: 178, left: 80, right: 80, opacity: o }}>
-            <MonoLabel size={24}>{c.label}</MonoLabel>
-            <div
-              style={{
-                marginTop: 14,
-                fontFamily: FONTS.body,
-                fontWeight: 700,
-                fontSize: 60,
-                lineHeight: 1.32,
-                color: COLORS.fg,
-                whiteSpace: "pre-line",
-              }}
-            >
-              <Highlighted text={c.text} />
-            </div>
-          </div>
-        );
-      })}
-    </>
-  );
-};
-
 // ---------------------------------------------------------------------------
 // Intro + hook
 // ---------------------------------------------------------------------------
-const Intro: React.FC = () => {
-  const f = useCurrentFrame();
-  return (
-    <Scene duration={LEN.intro + XFADE}>
-      <Hero
-        x={540}
-        y={700}
-        size={150}
-        face={f >= 14 ? "(・_・?)" : ""}
-        tilt={f >= 14 ? 8 : 0}
-        squash={fade(f, 4, 8) - fade(f, 8, 16)}
-        opacity={pop(f, 4)}
-      />
-      <div style={{ position: "absolute", top: 900, left: 0, right: 0, textAlign: "center", opacity: fade(f, 20, 30) }}>
-        <MonoLabel size={28} style={{ letterSpacing: 8 }}>
-          Ask why #02
-        </MonoLabel>
-        <div
-          style={{
-            marginTop: 26,
-            fontFamily: FONTS.body,
-            fontWeight: 700,
-            fontSize: 88,
-            lineHeight: 1.3,
-            color: COLORS.fg,
-          }}
-        >
-          打網址，電腦怎麼知道
-          <br />
-          要去<span style={{ color: COLORS.accent }}>「哪裡」</span>？
-        </div>
-      </div>
-      <div
-        style={{
-          position: "absolute",
-          top: 1420,
-          left: 0,
-          right: 0,
-          display: "flex",
-          justifyContent: "center",
-          opacity: fade(f, 28, 38),
-        }}
-      >
-        <Logo variant="horizontal" height={64} />
-      </div>
-    </Scene>
-  );
-};
-
 const Hook: React.FC = () => {
   const f = useCurrentFrame();
   const url = "https://shop.example";
@@ -633,134 +501,6 @@ const CALLOUTS = [
   { line: 6, at: 305, tag: "3600", text: "沙漏：記住「3600 秒」" },
 ];
 
-const Build: React.FC = () => {
-  const f = useCurrentFrame();
-  const typed = Math.floor(interpolate(f, [8, 36], [0, CMD.length], clamp));
-  const shown = Math.floor(interpolate(f, [48, 48 + OUTPUT.length * 8], [0, OUTPUT.length], clamp));
-  const current = [...CALLOUTS].reverse().find((c) => f >= c.at);
-  return (
-    <Scene duration={LEN.build + XFADE}>
-      <div
-        style={{
-          position: "absolute",
-          top: 450,
-          left: 40,
-          right: 40,
-          borderRadius: 24,
-          backgroundColor: "#0A1522",
-          border: `2px solid ${COLORS.border}`,
-          overflow: "hidden",
-        }}
-      >
-        <div style={{ height: 56, display: "flex", alignItems: "center", gap: 14, padding: "0 26px", backgroundColor: COLORS.surface }}>
-          {[0, 1, 2].map((i) => (
-            <div key={i} style={{ width: 18, height: 18, borderRadius: "50%", backgroundColor: "rgba(255,255,255,0.22)" }} />
-          ))}
-        </div>
-        <div
-          style={{
-            padding: "24px 26px 30px",
-            fontFamily: FONTS.mono,
-            fontSize: 23,
-            lineHeight: 1.7,
-            color: COLORS.muted,
-            whiteSpace: "pre",
-          }}
-        >
-          <div style={{ color: COLORS.fg, fontWeight: 700 }}>{CMD.slice(0, typed)}</div>
-          {OUTPUT.slice(0, shown).map((line, i) => {
-            const lit = current?.line === i;
-            return (
-              <div
-                key={line}
-                style={{
-                  margin: "0 -26px",
-                  padding: "0 26px 0 20px",
-                  borderLeft: `6px solid ${lit ? COLORS.accent : "transparent"}`,
-                  backgroundColor: lit ? "rgba(255,106,0,0.14)" : "transparent",
-                  color: lit ? COLORS.fg : line.startsWith(";;") ? "rgba(255,255,255,0.38)" : undefined,
-                }}
-              >
-                {line}
-              </div>
-            );
-          })}
-        </div>
-      </div>
-      <div style={{ position: "absolute", top: 1040, left: 70, right: 70, display: "flex", flexDirection: "column", gap: 20 }}>
-        {CALLOUTS.map((c) => {
-          const lit = current === c;
-          return (
-            <div
-              key={c.text}
-              style={{
-                opacity: fade(f, c.at, c.at + 8) * (lit ? 1 : 0.55),
-                display: "flex",
-                alignItems: "center",
-                gap: 26,
-                padding: "22px 34px",
-                borderRadius: 20,
-                backgroundColor: COLORS.surface,
-                border: `2px solid ${lit ? COLORS.accent : COLORS.border}`,
-              }}
-            >
-              <div style={{ fontFamily: FONTS.mono, fontWeight: 700, fontSize: 28, color: COLORS.accent, minWidth: 130 }}>{c.tag}</div>
-              <div style={{ fontFamily: FONTS.body, fontWeight: 700, fontSize: 38, color: COLORS.fg }}>
-                <Highlighted text={c.text} />
-              </div>
-            </div>
-          );
-        })}
-      </div>
-    </Scene>
-  );
-};
-
-// ---------------------------------------------------------------------------
-// End card
-// ---------------------------------------------------------------------------
-const End: React.FC = () => (
-  <Scene duration={LEN.end} fadeOut={false}>
-    <Reveal delay={0} style={{ position: "absolute", top: 230, left: 0, right: 0 }}>
-      <Logo variant="stacked" height={260} style={{ margin: "0 auto" }} />
-    </Reveal>
-    <div style={{ position: "absolute", top: 680, left: 0, right: 0, textAlign: "center" }}>
-      <Reveal delay={8}>
-        <div style={{ fontFamily: FONTS.body, fontWeight: 700, fontSize: 84, color: COLORS.fg }}>網址要去哪裡？</div>
-      </Reveal>
-      <Reveal delay={14}>
-        <div style={{ marginTop: 14, fontFamily: FONTS.body, fontSize: 36, color: COLORS.muted }}>
-          DNS = 把名字換成門牌號碼的查號台
-        </div>
-      </Reveal>
-    </div>
-    <div style={{ position: "absolute", top: 960, left: 0, right: 0 }}>
-      <FlowChips items={["筆記本", "查號台", "根 → 管理處 → 主人"]} delay={20} />
-    </div>
-    <Reveal
-      delay={40}
-      style={{
-        position: "absolute",
-        top: 1180,
-        left: 90,
-        right: 90,
-        padding: "44px 48px",
-        borderRadius: 28,
-        backgroundColor: COLORS.surface,
-        border: `2px solid ${COLORS.border}`,
-      }}
-    >
-      <MonoLabel size={24}>Ask why. Pin it down. Build it.</MonoLabel>
-      <div style={{ marginTop: 20, fontFamily: FONTS.body, fontWeight: 700, fontSize: 52, lineHeight: 1.35, color: COLORS.fg }}>
-        你最近好奇的「為什麼」是什麼？
-      </div>
-      <div style={{ marginTop: 14, fontFamily: FONTS.body, fontSize: 32, color: COLORS.muted }}>
-        留言告訴我，下一集一起把它弄懂
-      </div>
-    </Reveal>
-  </Scene>
-);
-
 // ---------------------------------------------------------------------------
 // Sound
 // ---------------------------------------------------------------------------
@@ -789,51 +529,52 @@ const SFX = [
   { file: "pop.wav", at: AT.end, volume: 0.4 },
 ];
 
-export const DnsShort: React.FC = () => {
-  useFontsSettled();
-  const frame = useCurrentFrame();
-  const chromeOut = Math.min(fade(frame, AT.hook - 6, AT.hook + 6), 1 - fade(frame, AT.end - 10, AT.end));
-  const fills = [
-    fade(frame, AT.hook, S0 + T.askEnd),
-    fade(frame, S0 + T.askEnd, AT.build),
-    fade(frame, AT.build, AT.end),
-  ];
-  return (
-    <AbsoluteFill>
-      <BrandBackground />
-
-      <Sequence durationInFrames={LEN.intro + XFADE}>
-        <Intro />
-      </Sequence>
-      <Sequence from={AT.hook} durationInFrames={LEN.hook + XFADE}>
-        <Hook />
-      </Sequence>
-      <Sequence from={AT.stage} durationInFrames={LEN.stage + XFADE}>
-        <Scene duration={LEN.stage + XFADE}>
-          <Stage />
-        </Scene>
-      </Sequence>
-      <Sequence from={AT.build} durationInFrames={LEN.build + XFADE}>
-        <Build />
-      </Sequence>
-      <Sequence from={AT.end}>
-        <End />
-      </Sequence>
-
-      <Captions />
-
-      {frame >= AT.hook - 6 && frame < AT.end && <TopBar showClock opacity={chromeOut} />}
-      <StepProgress fills={fills} opacity={chromeOut} />
-      <TaglineFooter opacity={chromeOut} />
-
-      {/* Background music: scripts/make-dns-bgm.py (synthesized, free to use). */}
-      <Html5Audio src={staticFile("music/dns-bgm.wav")} volume={1} />
-
-      {SFX.map((s, i) => (
-        <Sequence key={i} from={s.at} durationInFrames={30}>
-          <Html5Audio src={staticFile(`sfx/${s.file}`)} volume={s.volume} />
-        </Sequence>
-      ))}
-    </AbsoluteFill>
-  );
-};
+export const DnsShort: React.FC = () => (
+  <StoryShort
+    marks={{ hook: AT.hook, pin: S0 + T.askEnd, build: AT.build, end: AT.end }}
+    captions={CAPTIONS}
+    music="dns-bgm.wav" // scripts/make-dns-bgm.py (synthesized, free to use)
+    sfx={SFX}
+  >
+    <Sequence durationInFrames={LEN.intro + XFADE}>
+      <EpisodeOpener episode={2} title={"打網址，電腦怎麼知道\n要去「哪裡」？"} duration={LEN.intro + XFADE} />
+    </Sequence>
+    <Sequence from={AT.hook} durationInFrames={LEN.hook + XFADE}>
+      <Hook />
+    </Sequence>
+    <Sequence from={AT.stage} durationInFrames={LEN.stage + XFADE}>
+      <Scene duration={LEN.stage + XFADE}>
+        <Stage />
+      </Scene>
+    </Sequence>
+    <Sequence from={AT.build} durationInFrames={LEN.build + XFADE}>
+      <TerminalCallouts
+        duration={LEN.build + XFADE}
+        cmd={CMD}
+        output={OUTPUT}
+        callouts={CALLOUTS}
+        layout={{
+          inset: 40,
+          fontSize: 23,
+          lineHeight: 1.7,
+          pad: 26,
+          padY: [24, 30],
+          calloutTop: 1040,
+          calloutGap: 20,
+          calloutPadY: 22,
+          tagWidth: 130,
+          dimComments: true,
+        }}
+      />
+    </Sequence>
+    <Sequence from={AT.end}>
+      <EndCard
+        duration={LEN.end}
+        title="網址要去哪裡？"
+        titleSize={84}
+        subtitle="DNS = 把名字換成門牌號碼的查號台"
+        chips={["筆記本", "查號台", "根 → 管理處 → 主人"]}
+      />
+    </Sequence>
+  </StoryShort>
+);
