@@ -5,23 +5,19 @@ Same recipe as make-https-lock-bgm.py with this episode's scene timing
 the router is confused, the local notebook misses, the fake lock is caught),
 build, end. There is no twist section, so TWIST == END.
 
-Original notes:
-
 No samples, no downloads: every sound is a sine/noise recipe below, so the
-track is free to use anywhere. Sections follow the video's scene timing
-(src/shorts/https-lock/HttpsLockShort.tsx, 30fps):
+track is free to use anywhere. Sections (30fps, times after the 2.2s opener):
 
   intro  0.0–2.2s   brand sting (channel opener)
-  hook   +0.0–4.3s  lone plucks asking a question  (times below are after the intro)
-  http   5–20s      light lo-fi groove; drops out at the tamper
-  pin   20–70s      warm full groove + pad; brief stops when a tampered
-                    letter and an impostor's lock are rejected
-  build 70–81s      adds a 16th-note arpeggio (the "terminal" feel)
-  twist 81–89s      drums out, held suspense chord
-  end   89–95s      resolves and fades
+  hook    0–7s      lone plucks asking a question
+  stage   7–84.7s   lo-fi groove; warm full groove + pad from Pin it down
+                    (17.3s); stings at the router (10.8s), the cache miss
+                    (20.1s) and the fake lock (76.3s)
+  build  84.7–96.7s adds a 16th-note arpeggio (the "terminal" feel)
+  end    96.7–102.7s resolves and fades
 
-Usage: python3 scripts/make-https-lock-bgm.py public/music/https-lock-bgm.wav
-(then ffmpeg adds a little room reverb, see the bottom of this file).
+Usage: python3 scripts/make-dns-bgm.py public/music/dns-bgm.wav
+(ffmpeg adds a little room reverb, see the bottom of this file).
 """
 import subprocess
 import sys
