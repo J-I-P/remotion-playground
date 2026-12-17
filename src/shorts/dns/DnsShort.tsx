@@ -767,9 +767,9 @@ export const DnsShort: React.FC = () => (
     <Sequence from={AT.end}>
       <EndCard
         duration={LEN.end}
-        title="網址要去哪裡？"
+        title="電腦怎麼找到網站？"
         titleSize={84}
-        subtitle="DNS = 一層一層把名字換成門牌的系統"
+        subtitle="問 DNS：一層一層把名字換成門牌號碼"
         chips={["筆記本", "查號台", "一層一層問"]}
       />
     </Sequence>
