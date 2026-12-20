@@ -91,7 +91,7 @@ const PIN = "// Pin it down";
 const CAPTIONS: Caption[] = [
   { from: H0, to: H0 + 105, label: ASK, text: "跑專案時常看到這一行\nlocalhost:3000" },
   { from: H0 + 105, to: S0, label: ASK, text: "冒號後面的「3000」\n到底是什麼？" },
-  st(0, T.stuck, ASK, "上一集查到了門牌號碼\n小點把信寄到 shop.example"),
+  st(0, T.stuck, ASK, "小點寫信給 shop.example\n信上寫好了「門牌號碼」（IP 位址）"),
   st(T.stuck, T.askEnd, ASK, "可是門牌只帶你到「這棟樓」\n樓裡有好幾個「窗口」"),
   st(T.askEnd, 440, PIN, "每個窗口有編號，叫「port」\n寫在門牌後面，用「冒號」隔開"),
   st(440, 560, PIN, "443 號窗口坐著「網頁程式」\n收到信，就回網頁給你"),
@@ -517,7 +517,7 @@ const Stage: React.FC = () => {
 };
 
 const SUMMARY = [
-  { n: "1", title: "門牌（IP）→ 哪台電腦", detail: "上一集的 DNS 幫你查" },
+  { n: "1", title: "門牌（IP）→ 哪台電腦", detail: "像地址，只帶你到這棟樓" },
   { n: "2", title: "窗口（port）→ 哪個程式", detail: "https 443、http 80 自動填" },
   { n: "3", title: "窗口要有程式在「監聽」", detail: "沒人顧 → 拒絕連線；一個窗口只坐一個" },
   { n: "4", title: "localhost = 自己這台電腦", detail: "127.0.0.1，別人連不到" },
