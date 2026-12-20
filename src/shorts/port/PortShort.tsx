@@ -300,7 +300,7 @@ const Stage: React.FC = () => {
   const bump = fade(f, T.bump, T.bump + 4) - fade(f, T.bump + 4, T.bump + 14);
 
   // --- the gray friend's letter ---
-  const grayLetterXY = lerp({ x: GRAY.x - 230, y: GRAY.y + 70 }, { x: GRAY_HOME.x - GRAY_HOME.width / 2 - 70, y: GW3000.y - 20 }, prog(f, T.graySend), 30);
+  const grayLetterXY = lerp({ x: GRAY.x - 230, y: GRAY.y + 70 }, { x: GRAY_HOME.x - GRAY_HOME.width / 2 - 110, y: GW3000.y - 20 }, prog(f, T.graySend), 30);
 
   // --- faces ---
   const heroFace =
@@ -467,7 +467,7 @@ const Stage: React.FC = () => {
           </At>
         )}
         {r(T.lhSend[0] + 10, T.lhReply[1]) && (
-          <At x={ROUTER.x + 40} y={ROUTER.y + 200} scale={pop(f, T.lhSend[0] + 10)} opacity={1 - fade(f, T.lhReply[1] - 10, T.lhReply[1])}>
+          <At x={ROUTER.x} y={ROUTER.y - 175} scale={pop(f, T.lhSend[0] + 10)} opacity={1 - fade(f, T.lhReply[1] - 10, T.lhReply[1])}>
             <Card text="不用經過我？" />
           </At>
         )}
@@ -491,7 +491,7 @@ const Stage: React.FC = () => {
           </At>
         )}
         {r(T.grayBounce, T.summary) && (
-          <At x={GRAY_HOME.x - GRAY_HOME.width / 2 - 70} y={GRAY_HOME.y + 130} scale={pop(f, T.grayBounce)}>
+          <At x={GRAY_HOME.x - GRAY_HOME.width / 2 - 110} y={GRAY_HOME.y + 130} scale={pop(f, T.grayBounce)}>
             <Card text="拒絕連線" accent />
           </At>
         )}
