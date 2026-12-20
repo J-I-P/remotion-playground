@@ -3,6 +3,7 @@ import { FPS as SHORT_FPS, shortDuration, StepShort } from "./shorts/StepShort";
 import { autoBookkeeping } from "./shorts/episodes/auto-bookkeeping";
 import { HTTPS_LOCK_FRAMES, HttpsLockShort } from "./shorts/https-lock/HttpsLockShort";
 import { DNS_FRAMES, DnsShort } from "./shorts/dns/DnsShort";
+import { PORT_FRAMES, PortShort } from "./shorts/port/PortShort";
 import { YPinLabBoot, TOTAL_FRAMES, FPS } from "./YPinLabBoot/YPinLabBoot";
 
 // Episode data holds React components (the phone screens), which can't go
@@ -45,6 +46,15 @@ export const RemotionRoot: React.FC = () => {
         id="DnsShort"
         component={DnsShort}
         durationInFrames={DNS_FRAMES}
+        fps={SHORT_FPS}
+        width={1080}
+        height={1920}
+      />
+      {/* Story Short #03: what is the :3000 after a URL? (ports, localhost) */}
+      <Composition
+        id="PortShort"
+        component={PortShort}
+        durationInFrames={PORT_FRAMES}
         fps={SHORT_FPS}
         width={1080}
         height={1920}
