@@ -1,0 +1,50 @@
+name: Clean published video previews
+
+on:
+  pull_request_target:
+    types: [labeled]
+
+# Only run trusted base workflow code. Never check out or execute PR content.
+permissions:
+  actions: write
+  pull-requests: read
+
+jobs:
+  cleanup:
+    if: >-
+      github.event.label.name == 'published' &&
+      github.event.pull_request.head.repo.id == github.event.repository.id
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const {pull_request: pr, repository, label} = context.payload;
+            if (label.name !== 'published' || pr.head.repo?.id !== repository.id) return;
+            const repo = context.repo;
+            const api = github.rest.actions;
+            // Snapshot all pages before deleting so pagination cannot skip entries.
+            const artifacts = await github.paginate(api.listArtifactsForRepo, {...repo, per_page: 100});
+            const targets = [];
+            for (const item of artifacts) {
+              const runId = item.workflow_run?.id;
+              if (!runId || item.expired) continue;
+              const prefix = 'video-review-pr-' + pr.number + '-' + runId + '-';
+              if (!item.name.startsWith(prefix) || !/^[1-9][0-9]*$/.test(item.name.slice(prefix.length))) continue;
+              const {data: run} = await api.getWorkflowRun({...repo, run_id: runId});
+              if (run.path === '.github/workflows/claude.yml' && run.repository.id === repository.id &&
+                  run.head_repository?.id === repository.id) targets.push(item);
+            }
+            const {data: current} = await github.rest.pulls.get({...repo, pull_number: pr.number});
+            if (!current.labels.some(l => l.name === 'published')) return;
+            let deleted = 0;
+            for (const item of targets) {
+              try {
+                await api.deleteArtifact({...repo, artifact_id: item.id});
+                core.info('Deleted ' + item.name + ' (artifact ' + item.id + ')');
+                deleted++;
+              } catch (error) {
+                if (error.status !== 404) throw error;
+              }
+            }
+            core.notice('PR #' + pr.number + ' deleted preview artifacts: ' + deleted);

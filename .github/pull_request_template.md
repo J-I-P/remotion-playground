@@ -12,6 +12,7 @@
 
 ## 驗證紀錄
 - 受測 commit、型別檢查結果
+- 待審 MP4 檔名、對應 SHA 與 Actions 執行連結（未產生請註明原因）
 - 預覽或渲染範圍、畫面與聲音檢查、暫存證據位置及有效期限
 - 未驗證部分與原因
 
@@ -19,7 +20,9 @@
 逐項填寫問題編號、修正時間碼與驗證結果。由作者留言啟動審核，見 docs/video-review.md。
 
 <!-- 作者在 PR 對話另發一則新留言，每次選一項。影片索引見 docs/episodes.md。
-@codex 影片初審，依 AGENTS.md 查核最新 PR 整集並抽幀，回報時間碼與證據，不改檔。
+@codex 影片初審，使用 $video-review，依 AGENTS.md 查核最新 PR 整集並抽幀，回報時間碼與證據，不改檔。
 @claude 修正必修項目，沿用本 PR，逐項附驗證結果。
-@codex 影片複審，依 AGENTS.md 對照前次報告與最新提交，抽幀並逐項回報，不改檔。
+@codex 影片複審，使用 $video-recheck，依 AGENTS.md 對照前次報告與最新提交，抽幀並逐項回報，不改檔。
 -->
+
+<!-- 作者在 Labels 手動切換 ready-for-review → approved → published。確認已上傳社群並備份後才加 published，會清除此 PR 所有待審 MP4 附件。 -->
