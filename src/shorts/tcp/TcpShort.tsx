@@ -77,7 +77,7 @@ const LEN = {
 };
 // Build it, one screen per step: [name, length in frames]. Offsets are cumulative.
 const BUILD = [
-  ["check", 110], // port 3000 is free
+  ["check", 110], // check 3000 (a hint only; server start-up is what counts)
   ["serve", 140], // terminal A: start the server
   ["dump", 140], // terminal B: start tcpdump
   ["curl", 110], // terminal C: curl
@@ -133,7 +133,7 @@ function BUILD_CAPTIONS(): Caption[] {
     text,
   });
   return [
-    b("check", 110, "示範前提：用三個終端機\n先確認本機 3000 沒人用"),
+    b("check", 110, "先檢查 3000：沒查到監聽程式\n仍以伺服器啟動成功為準"),
     b("serve", 140, "終端機 A：在空目錄\n啟動本機的小伺服器"),
     b("dump", 140, "終端機 B：先開始抓封包\nLinux lo、macOS lo0"),
     b("curl", 110, "終端機 C：用 curl\n向本機服務要網頁"),
@@ -536,11 +536,11 @@ type Step = {
 };
 const STEPS: Record<(typeof BUILD)[number][0], Step> = {
   check: {
-    cmd: "$ lsof -i :3000",
-    output: ["# no output = nothing is using port 3000"],
+    cmd: "$ lsof -nP -iTCP:3000 -sTCP:LISTEN",
+    output: ["# no output: no listener seen,", "# but start-up success is what counts"],
     callouts: [
-      { line: 0, at: 50, tag: "check", text: "本機 3000 沒有被占用" },
-      { line: 0, at: 80, tag: "A B C", text: "準備三個終端機" },
+      { line: 0, at: 50, tag: "check", text: "先檢查 3000 有沒有監聽" },
+      { line: 1, at: 80, tag: "hint", text: "沒查到只是參考，權限會影響" },
     ],
   },
   serve: {
