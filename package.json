@@ -5,7 +5,6 @@
   "description": "Small Remotion motion-design experiments",
   "scripts": {
     "dev": "remotion studio",
-    "render:boot": "remotion render YPinLabBoot out/ypinlab-boot.mp4",
     "render:auto-bookkeeping": "remotion render AutoBookkeepingShort out/auto-bookkeeping.mp4",
     "render:https-lock": "remotion render HttpsLockShort out/https-lock.mp4",
     "render:dns": "remotion render DnsShort out/dns.mp4",

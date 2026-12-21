@@ -4,8 +4,8 @@ import "@fontsource/noto-sans-jp/400.css";
 import { BRAND, COLORS, FONTS } from "../brand/tokens";
 export const KAOMOJI_FONT = "'Noto Sans JP', 'Noto Sans TC', sans-serif";
 
-// The brand mascot: the curiosity dot from the boot intro, with a kaomoji
-// face floating above it (same construction as YPinLabBoot's Mascot).
+// The brand mascot: the orange curiosity dot, with a kaomoji face floating
+// above it.
 export const Hero: React.FC<{
   x: number;
   y: number;
