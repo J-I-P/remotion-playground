@@ -201,10 +201,12 @@ export const Padlock: React.FC<{
   </svg>
 );
 
-// The session key: the one orange object besides the hero.
-export const Key: React.FC<{ size?: number; glow?: number }> = ({
+// The session key: the one orange object besides the hero. The shop's own
+// private key is drawn in another color so the two are never confused.
+export const Key: React.FC<{ size?: number; glow?: number; color?: string }> = ({
   size = 110,
   glow = 0,
+  color = COLORS.accent,
 }) => (
   <svg
     width={size}
@@ -219,19 +221,41 @@ export const Key: React.FC<{ size?: number; glow?: number }> = ({
       cy={30}
       r={18}
       fill="none"
-      stroke={COLORS.accent}
+      stroke={color}
       strokeWidth={10}
     />
     <path
       d="M42 30 H112 M92 30 V46 M106 30 V42"
-      stroke={COLORS.accent}
+      stroke={color}
       strokeWidth={10}
       strokeLinecap="round"
     />
   </svg>
 );
 
-// A plain box the key travels in.
+// The random secret the hero makes and sends in the box (in TLS 1.2 terms,
+// the pre-master secret). It is not the session key: each side turns it
+// into the session key on its own.
+export const Secret: React.FC = () => (
+  <div
+    style={{
+      padding: "10px 22px",
+      borderRadius: 12,
+      backgroundColor: BRAND.paper,
+      border: `3px dashed ${BRAND.orangeInk}`,
+      boxShadow: "0 8px 20px rgba(0,0,0,0.3)",
+      fontFamily: FONTS.body,
+      fontWeight: 700,
+      fontSize: 32,
+      color: BRAND.orangeInk,
+      whiteSpace: "nowrap",
+    }}
+  >
+    秘密
+  </div>
+);
+
+// A plain box the secret travels in.
 export const Box: React.FC = () => (
   <div
     style={{

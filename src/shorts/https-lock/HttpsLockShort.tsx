@@ -1,7 +1,8 @@
 // "為什麼網址前面有 https，鎖頭到底在鎖什麼？" — a story Short.
-// Ask why (the lock, then http as a postcard) → Pin it down (how the lock
-// is made: open padlock, shared key, sealed letters, certificate) → Build it
-// (see it yourself with curl -v) → one warning → end card.
+// Ask why (the lock, then http as a postcard) → Pin it down (the classic
+// TLS 1.2 RSA key exchange as a story: certificate, a secret sent in a locked
+// box, both sides turning it into the session key, sealed letters) → Build it
+// (look at a real connection with curl -v) → one warning → end card.
 //
 // Nothing slides in as a sticker: every object moves because something in
 // the story sends it somewhere, along the one route between the hero and
@@ -15,7 +16,7 @@ import { EndCard } from "../../story/EndCard";
 import { EpisodeOpener, OPENER_FRAMES } from "../../story/EpisodeOpener";
 import { StoryShort } from "../../story/StoryShort";
 import { TerminalCallouts } from "../../story/TerminalCallouts";
-import { At, Box, Bystander, Cross, Envelope, Hero, Key, Padlock, Postcard, Shop } from "./props";
+import { At, Box, Bystander, Cross, Envelope, Hero, Key, Padlock, Postcard, Secret, Shop } from "./props";
 
 export const FPS = 30;
 
@@ -24,7 +25,7 @@ const LEN = {
   intro: OPENER_FRAMES, // channel opener: the dot + this episode's question
   hook: 270, // the lock in the address bar: what is it locking?
   http: 450, // http = a postcard everyone on the way can read and edit
-  pin: 1490, // how https locks it, then the three things the lock means
+  pin: 1580, // how https locks it, then the three things the lock means
   build: 330, // curl -v: the same steps, for real
   twist: 240, // phishing sites have the lock too
   end: 180,
@@ -41,6 +42,8 @@ const XFADE = 10;
 
 const S = AT.http;
 const P = AT.pin;
+// The key-exchange story is the classic TLS 1.2 RSA one; say so on screen.
+const RSA = "// 經典示例｜TLS 1.2 的 RSA 金鑰交換";
 const CAPTIONS: Caption[] = [
   { from: AT.hook, to: AT.hook + 125, label: "// Ask why", text: "每天都看到它\n但它到底在保護什麼？" },
   { from: AT.hook + 125, to: AT.hook + 190, label: "// Ask why", text: "https 的「s」\n就是 Secure：有上鎖" },
@@ -48,21 +51,23 @@ const CAPTIONS: Caption[] = [
   { from: S, to: S + 110, label: "// Ask why · 先看沒有鎖的 http", text: "沒有鎖的 http\n就像寄一張「明信片」" },
   { from: S + 110, to: S + 280, label: "// Ask why · 先看沒有鎖的 http", text: "路上經過的每一站\n都看得到內容" },
   { from: S + 280, to: P, label: "// Ask why · 先看沒有鎖的 http", text: "甚至可以\n偷偷「改掉」再送出去" },
-  { from: P, to: P + 120, label: "// Pin it down", text: "那就上鎖吧。\n可是，鑰匙要怎麼交給對方？" },
-  { from: P + 120, to: P + 215, label: "// Pin it down", text: "商店先把自己的鎖，拿去給\n「憑證機構」蓋章" },
-  { from: P + 215, to: P + 330, label: "// Pin it down", text: "這把蓋了章的鎖，就叫「憑證」\n印章是憑證機構的「簽名」" },
-  { from: P + 330, to: P + 420, label: "// Pin it down", text: "打開的鎖寄到了。\n小點先看印章：是本人，沒錯" },
-  { from: P + 420, to: P + 525, label: "// Pin it down", text: "小點做一把「這次專用的鑰匙」\n放進盒子，用商店的鎖扣上" },
-  { from: P + 525, to: P + 640, label: "// Pin it down", text: "盒子寄回去。這把鎖誰都能扣上\n但只有商店打得開" },
-  { from: P + 640, to: P + 765, label: "// Pin it down", text: "商店打開盒子\n現在只有你們倆有「同一把鑰匙」" },
-  { from: P + 765, to: P + 900, label: "// Pin it down", text: "之後每封信都用它鎖起來、封好\n路上只看到「亂碼」" },
-  { from: P + 900, to: P + 1000, label: "// Pin it down", text: "如果路由器\n偷改這封信呢？" },
-  { from: P + 1000, to: P + 1085, label: "// Pin it down", text: "信被動過，封口就裂開\n商店一看就知道「被改過」，丟掉" },
-  { from: P + 1085, to: P + 1170, label: "// Pin it down", text: "那如果有人假冒商店\n寄自己的鎖來？" },
-  { from: P + 1170, to: P + 1260, label: "// Pin it down", text: "鎖上沒有憑證機構的「印章」\n小點就不收" },
-  { from: AT.build, to: AT.twist, label: "// Build it", text: "自己看一次：\n終端機輸入 curl -v" },
+  { from: P, to: P + 120, label: RSA, text: "那就上鎖吧。\n可是，鑰匙要怎麼交給對方？" },
+  { from: P + 120, to: P + 215, label: RSA, text: "商店先把自己的鎖，拿去給\n「憑證機構」蓋章" },
+  { from: P + 215, to: P + 330, label: RSA, text: "這把蓋了章的鎖，就叫「憑證」\n印章是憑證機構的「簽名」" },
+  { from: P + 330, to: P + 420, label: RSA, text: "鎖寄到了，小點檢查憑證\n看網址上的「網域」對不對" },
+  { from: P + 420, to: P + 525, label: RSA, text: "小點準備一個「隨機秘密」\n放進盒子，用商店的鎖扣上" },
+  { from: P + 525, to: P + 640, label: RSA, text: "盒子寄回去：這把鎖誰都能扣上\n但「只有商店」有鑰匙打開" },
+  { from: P + 640, to: P + 765, label: RSA, text: "商店打開盒子，拿到同一份秘密\n雙方用它各自產生「通訊金鑰」" },
+  { from: P + 765, to: P + 855, label: "// 補充 · 以上是 TLS 1.2 的經典做法", text: "現在常用的 TLS 1.3\n已改用「其他方式」建立共同秘密" },
+  { from: P + 855, to: P + 990, label: "// Pin it down", text: "之後每封信都用它鎖起來、封好\n路上只看到「亂碼」" },
+  { from: P + 990, to: P + 1090, label: "// Pin it down", text: "如果路由器\n偷改這封信呢？" },
+  { from: P + 1090, to: P + 1175, label: "// Pin it down", text: "信被動過，封口就裂開\n商店一看就知道「被改過」，丟掉" },
+  { from: P + 1175, to: P + 1260, label: "// Pin it down", text: "那如果有人假冒商店\n寄自己的鎖來？" },
+  { from: P + 1260, to: P + 1350, label: "// Pin it down", text: "鎖上沒有憑證機構的「印章」\n小點就不收" },
+  { from: AT.build, to: AT.build + 130, label: "// Build it", text: "自己試試，在終端機輸入\ncurl -v https://example.com" },
+  { from: AT.build + 130, to: AT.twist, label: "// Build it", text: "看這次連線用哪個「TLS 版本」\n憑證有沒有「驗證通過」" },
   { from: AT.twist, to: AT.twist + 115, label: "// 最後提醒", text: "但注意：\n釣魚網站「一樣有鎖頭」" },
-  { from: AT.twist + 115, to: AT.end, label: "// 最後提醒", text: "鎖頭保證「路上安全」\n不保證「對方是好人」" },
+  { from: AT.twist + 115, to: AT.end, label: "// 最後提醒", text: "鎖頭不保證「對方是好人」\n點進去前，先核對「網域」" },
 ];
 
 // ---------------------------------------------------------------------------
@@ -299,26 +304,28 @@ const B = {
   stamp: 190, // CA stamps it: that stamp is the certificate
   fromCA: [215, 240], // back onto the route
   lockTravel: [245, 330], // shop sends the open padlock up
-  check: [340, 390], // hero checks the stamp before using it
+  check: [340, 390], // hero checks the stamp (the domain) before using it
   lockAside: [400, 412],
   boxIn: 415,
-  keyIn: 430, // hero makes the session key
-  keyCopy: [465, 490], // a copy goes into the box
+  secretIn: 430, // hero makes a random secret
+  secretCopy: [465, 490], // a copy goes into the box
   lockOnBox: [500, 515],
   snap: 518, // padlock clicks shut
-  boxTravel: [530, 630],
-  open: [640, 652], // shop opens it with its own key
-  keysGlow: [655, 760],
-  env: [775, 875], // a sealed letter, readable to nobody
-  tamperIn: 900,
-  tamperTo: [905, 955], // second letter reaches the router
-  tamper: [965, 995], // router fiddles with it: the seal breaks
-  tamperOn: [1000, 1030],
-  reject: 1035, // shop sees the broken seal, throws it away
-  tamperOut: [1050, 1068],
-  fakeIn: 1090, fakeTravel: [1100, 1150],
-  fakeCheck: 1160, fakeCross: 1185, fakeOut: [1235, 1250],
-  summary: 1260,
+  boxTravel: [530, 630], // the shop's private key waits at the shop
+  open: [640, 652], // shop opens it with its private key
+  derive: [668, 690], // each side turns the secret into the session key
+  keysGlow: [690, 765],
+  // 765–855: "this was TLS 1.2; TLS 1.3 does it another way"
+  env: [865, 965], // a sealed letter, readable to nobody
+  tamperIn: 990,
+  tamperTo: [995, 1045], // second letter reaches the router
+  tamper: [1055, 1085], // router fiddles with it: the seal breaks
+  tamperOn: [1090, 1120],
+  reject: 1125, // shop sees the broken seal, throws it away
+  tamperOut: [1140, 1158],
+  fakeIn: 1180, fakeTravel: [1190, 1240],
+  fakeCheck: 1250, fakeCross: 1275, fakeOut: [1325, 1340],
+  summary: 1350,
 };
 const CA = { x: 905, y: 1480 };
 
@@ -379,7 +386,7 @@ const Stage: React.FC = () => {
         ? "(°ロ°)!"
         : R < B.check[0]
           ? "(・_・?)"
-          : R < B.keyIn
+          : R < B.secretIn
             ? "(・ω・)"
           : R < B.open[0]
             ? "(・ω・)"
@@ -421,12 +428,16 @@ const Stage: React.FC = () => {
             y: lockSideXY.y + (boxXY.y + 20 - lockSideXY.y) * lockToBox,
           };
 
-  // The key copy: from the hero's key into the box.
-  const keyIntoBox = kf(R, [[B.keyCopy[0], 0], [B.keyCopy[1], 1]]);
+  // The secret: a copy goes from the hero into the box. After the shop opens
+  // the box, each side turns its secret into the session key.
+  const secretIntoBox = kf(R, [[B.secretCopy[0], 0], [B.secretCopy[1], 1]]);
   const heroKey = { x: HERO.x + 170, y: HERO.y - 10 };
-  const keyArcX = heroKey.x + (boxXY.x - heroKey.x) * keyIntoBox;
-  const keyArcY =
-    heroKey.y + (boxXY.y - heroKey.y) * keyIntoBox - Math.sin(keyIntoBox * Math.PI) * 90;
+  const shopKey = { x: SHOP.x - 260, y: SHOP.y };
+  const secretArcX = heroKey.x + (boxXY.x - heroKey.x) * secretIntoBox;
+  const secretArcY =
+    heroKey.y + (boxXY.y - heroKey.y) * secretIntoBox - Math.sin(secretIntoBox * Math.PI) * 90;
+  const secretGone = fade(R, B.derive[0], B.derive[1]);
+  const keyMade = pop(R, B.derive[0] + 8);
   const keysGlow = Math.sin(fade(R, B.keysGlow[0], B.keysGlow[1]) * Math.PI);
 
   const fakeFrom = { x: SPOTS[2].x + 90, y: SPOTS[2].y - 60 };
@@ -535,26 +546,52 @@ const Stage: React.FC = () => {
             </div>
           </At>
         )}
-        {/* the hero's key, and the copy going into the box */}
-        {r(B.keyIn, B.summary) && (
-          <At {...heroKey} scale={pop(R, B.keyIn)}>
-            <Key glow={keysGlow} />
+        {/* the hero's secret, and the copy going into the box */}
+        {r(B.secretIn, B.derive[1]) && (
+          <At {...heroKey} scale={pop(R, B.secretIn) * (1 - secretGone * 0.5)} opacity={1 - secretGone}>
+            <Secret />
           </At>
         )}
-        {r(B.keyCopy[0], B.keyCopy[1] + 1) && (
-          <At x={keyArcX} y={keyArcY} scale={1 - keyIntoBox * 0.4}>
-            <Key />
+        {r(B.secretCopy[0], B.secretCopy[1] + 1) && (
+          <At x={secretArcX} y={secretArcY} scale={1 - secretIntoBox * 0.4}>
+            <Secret />
           </At>
         )}
-        {/* the shop's copy, once it opens the box */}
-        {r(B.open[1], B.summary) && (
+        {/* the shop's private key: it never leaves the shop */}
+        {r(B.boxTravel[0], B.open[1] + 15) && (
           <At
-            x={SHOP.x - 260}
-            y={SHOP.y + interpolate(R, [B.open[1], B.open[1] + 12], [-60, 0], { ...clamp, easing: Easing.out(Easing.cubic) })}
-            scale={pop(R, B.open[1])}
+            x={shopKey.x}
+            y={shopKey.y}
+            scale={pop(R, B.boxTravel[0])}
+            opacity={1 - fade(R, B.open[1], B.open[1] + 15)}
           >
-            <Key glow={keysGlow} />
+            <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 6 }}>
+              <Key color={COLORS.muted} size={90} />
+              <MonoLabel size={22} color={COLORS.muted}>私鑰</MonoLabel>
+            </div>
           </At>
+        )}
+        {/* the shop's copy of the secret, once it opens the box */}
+        {r(B.open[1], B.derive[1]) && (
+          <At
+            x={shopKey.x}
+            y={shopKey.y + interpolate(R, [B.open[1], B.open[1] + 12], [-60, 0], { ...clamp, easing: Easing.out(Easing.cubic) })}
+            scale={pop(R, B.open[1]) * (1 - secretGone * 0.5)}
+            opacity={1 - secretGone}
+          >
+            <Secret />
+          </At>
+        )}
+        {/* each side makes the session key from the secret */}
+        {r(B.derive[0] + 8, B.summary) && (
+          <>
+            <At {...heroKey} scale={keyMade}>
+              <Key glow={keysGlow} />
+            </At>
+            <At {...shopKey} scale={keyMade}>
+              <Key glow={keysGlow} />
+            </At>
+          </>
         )}
 
         {/* sealed letters */}
@@ -629,7 +666,7 @@ const Stage: React.FC = () => {
 const SUMMARY = [
   { title: "不被偷看", detail: "路上只看到亂碼", Prop: () => <Envelope /> },
   { title: "不被偷改", detail: "改過，收件人會發現", Prop: () => <Envelope broken={1} text="x9#Qf2@ZZ!%" /> },
-  { title: "不被冒充", detail: "憑證證明對方是本人", Prop: () => <Padlock size={120} seal /> },
+  { title: "不被冒充", detail: "驗證連線對象符合指定網域", Prop: () => <Padlock size={120} seal /> },
 ];
 
 const Summary: React.FC<{ frame: number }> = ({ frame }) => (
@@ -735,26 +772,56 @@ const Summary: React.FC<{ frame: number }> = ({ frame }) => (
 // ---------------------------------------------------------------------------
 // Build it: the same story in curl -v output
 // ---------------------------------------------------------------------------
-// The story shows the TLS 1.2 RSA key exchange (the session key travels in
-// a box locked with the shop's lock), so the sample is pinned to TLS 1.2.
-// TLS 1.3 instead has both sides compute the key (ECDHE); see EP01.
-const CMD = "$ curl -v --tls-max 1.2 https://example.com";
+// The story above is the classic TLS 1.2 RSA key exchange. This part only
+// looks at a real connection: which TLS version it used and whether the
+// certificate checked out. It does not try to force RSA: --tls-max only caps
+// the version, and nothing in this output (cipher, certificate type, verify
+// ok) tells you which key exchange was used.
+//
+// OUTPUT is trimmed from a real run (curl 8.7.1, macOS 26.7, 2026-12-21);
+// it differs by machine and server, so the scene says so on screen. The
+// "(304)" is how this curl build prints TLS 1.3 (version 0x0304).
+const CMD = "$ curl -v https://example.com";
 const OUTPUT = [
-  "* Connected to example.com port 443",
-  "* TLSv1.2 (OUT), TLS handshake, Client hello (1):",
-  "* TLSv1.2 (IN), TLS handshake, Server hello (2):",
-  "* TLSv1.2 (IN), TLS handshake, Certificate (11):",
-  "* SSL connection using TLSv1.2 / AES256-GCM-SHA384",
+  "* Connected to example.com (104.20.23.154) port 443",
+  "* (304) (OUT), TLS handshake, Client hello (1):",
+  "* (304) (IN), TLS handshake, Server hello (2):",
+  "* (304) (IN), TLS handshake, Certificate (11):",
+  "* SSL connection using TLSv1.3 / AEAD-CHACHA20-POLY1305-SHA256",
+  "*  subject: CN=example.com",
+  '*  subjectAltName: host "example.com" matched cert\'s "example.com"',
   "*  SSL certificate verify ok.",
-  "> GET / HTTP/2",
   "< HTTP/2 200",
 ];
+// Smaller type so the longest real line fits without cutting it.
+const TERMINAL_LAYOUT = { fontSize: 22 };
 // Which output line each callout points at, and when it appears.
 const CALLOUTS = [
-  { line: 3, at: 130, tag: "Certificate", text: "商店出示「憑證」：蓋了章的鎖" },
-  { line: 4, at: 195, tag: "AES256-GCM", text: "之後的信都用「共同鑰匙」上鎖" },
-  { line: 5, at: 260, tag: "verify ok", text: "印章是真的，「不是冒充」" },
+  { line: 4, at: 130, tag: "TLSv1.3", text: "這次連線的「版本」與加密套件" },
+  { line: 6, at: 195, tag: "matched", text: "憑證上的網域「對得上」網址" },
+  { line: 7, at: 260, tag: "verify ok", text: "這次連線的憑證「驗證通過」" },
 ];
+
+// Under the terminal: this is one real run, not the only possible output.
+const OutputNote: React.FC = () => {
+  const f = useCurrentFrame();
+  return (
+    <div
+      style={{
+        position: "absolute",
+        top: 1010,
+        left: 70,
+        right: 70,
+        opacity: fade(f, 120, 130) * (1 - fade(f, LEN.build, LEN.build + XFADE)),
+        fontFamily: FONTS.body,
+        fontSize: 28,
+        color: COLORS.muted,
+      }}
+    >
+      ※ 實測輸出節錄，內容依環境而異
+    </div>
+  );
+};
 
 // ---------------------------------------------------------------------------
 // Sound: placeholder SFX in public/sfx, each pinned to its story beat.
@@ -771,13 +838,14 @@ const SFX = [
   { file: "pop.wav", at: AT.pin + B.lockIn, volume: 0.4 }, // shop takes out its lock
   { file: "click.wav", at: AT.pin + B.stamp, volume: 0.6 }, // CA stamps it
   { file: "confirm.wav", at: AT.pin + B.check[0] + 8, volume: 0.4 }, // hero checks the stamp
-  { file: "pop.wav", at: AT.pin + B.keyIn, volume: 0.35 }, // hero makes a key
+  { file: "pop.wav", at: AT.pin + B.secretIn, volume: 0.35 }, // hero makes a secret
   { file: "click.wav", at: AT.pin + B.snap, volume: 0.6 }, // lock snaps shut
   { file: "confirm.wav", at: AT.pin + B.open[0], volume: 0.45 }, // shop opens it
+  { file: "pop.wav", at: AT.pin + B.derive[0] + 8, volume: 0.35 }, // both sides make the key
   { file: "alert.wav", at: AT.pin + B.reject, volume: 0.4 }, // tampered letter rejected
   { file: "alert.wav", at: AT.pin + B.fakeCross, volume: 0.4 }, // impostor rejected
   { file: "success.wav", at: AT.pin + B.summary + 10, volume: 0.4 }, // summary
-  { file: "confirm.wav", at: AT.build + 260, volume: 0.45 }, // verify ok
+  { file: "confirm.wav", at: AT.build + CALLOUTS[2].at, volume: 0.45 }, // verify ok
   { file: "alert.wav", at: AT.twist + 64, volume: 0.4 }, // look-alike URL
   { file: "pop.wav", at: AT.end, volume: 0.4 }, // end card
 ];
@@ -801,7 +869,8 @@ export const HttpsLockShort: React.FC = () => (
       </Scene>
     </Sequence>
     <Sequence from={AT.build} durationInFrames={LEN.build + XFADE}>
-      <TerminalCallouts duration={LEN.build + XFADE} cmd={CMD} output={OUTPUT} callouts={CALLOUTS} />
+      <TerminalCallouts duration={LEN.build + XFADE} cmd={CMD} output={OUTPUT} callouts={CALLOUTS} layout={TERMINAL_LAYOUT} />
+      <OutputNote />
     </Sequence>
     <Sequence from={AT.twist} durationInFrames={LEN.twist + XFADE}>
       <Twist />

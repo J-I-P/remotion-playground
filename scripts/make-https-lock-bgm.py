@@ -7,11 +7,11 @@ track is free to use anywhere. Sections follow the video's scene timing
   intro  0.0–2.2s   brand sting (channel opener)
   hook   +0.0–4.3s  lone plucks asking a question  (times below are after the intro)
   http   5–20s      light lo-fi groove; drops out at the tamper
-  pin   20–70s      warm full groove + pad; brief stops when a tampered
+  pin   20–73s      warm full groove + pad; brief stops when a tampered
                     letter and an impostor's lock are rejected
-  build 70–81s      adds a 16th-note arpeggio (the "terminal" feel)
-  twist 81–89s      drums out, held suspense chord
-  end   89–95s      resolves and fades
+  build 73–84s      adds a 16th-note arpeggio (the "terminal" feel)
+  twist 84–92s      drums out, held suspense chord
+  end   92–98s      resolves and fades
 
 Usage: python3 scripts/make-https-lock-bgm.py public/music/https-lock-bgm.wav
 (then ffmpeg adds a little room reverb, see the bottom of this file).
@@ -34,7 +34,7 @@ rng = np.random.default_rng(7)
 INTRO = 66 / 30
 HOOK = INTRO
 HTTP, TAMPER, PIN, REJECT, FAKE, BUILD, TWIST, END = (
-    INTRO + f / 30 for f in (270, 570, 720, 1755, 1905, 2210, 2540, 2780)
+    INTRO + f / 30 for f in (270, 570, 720, 1845, 1995, 2300, 2630, 2870)
 )
 DUR = END + 180 / 30
 N = int(SR * DUR)
