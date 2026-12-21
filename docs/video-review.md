@@ -86,6 +86,7 @@
 | PR | 影片初審 | [video-review](../.agents/skills/video-review/SKILL.md) |
 | PR | 依報告修正 | [video-revision](../.claude/skills/video-revision/SKILL.md) |
 | PR | 影片複審 | [video-recheck](../.agents/skills/video-recheck/SKILL.md) |
+| PR | 由 Claude 初審或複審 | [video-review（Claude）](../.claude/skills/video-review/SKILL.md)，規則同上兩列 |
 
 Claude Action 保留原始留言並附加選擇 Skill 的提示。Codex 沿用 GitHub 雲端任務，範例以 $ 加上 Skill 名稱明確指定。原本的「影片初審」「影片複審」也可由 AGENTS.md 指引。這些規則在代理接到任務後生效，不會自行建立任務或串接下一個代理。
 
@@ -97,6 +98,13 @@ Claude Action 保留原始留言並附加選擇 Skill 的提示。Codex 沿用 G
 @codex 影片初審，使用 $video-review，依 AGENTS.md 查核最新 PR 整集並抽幀，回報時間碼與證據，不改檔。
 @claude 修正必修項目，沿用本 PR，逐項附驗證結果。
 @codex 影片複審，使用 $video-recheck，依 AGENTS.md 對照前次報告與最新提交，抽幀並逐項回報，不改檔。
+```
+
+也可以改請 Claude 審核，規則與 Codex 相同，只回報不改檔。同一集若由 Claude 製作，建議初審仍交給 Codex，Claude 審核當作第二意見或 Codex 無法使用時的替代。
+
+```text
+@claude 影片初審，依 .claude/skills/video-review 查核最新 PR 整集並抽幀，回報時間碼與證據，不改檔。
+@claude 影片複審，依 .claude/skills/video-review 對照前次報告與最新提交，抽幀並逐項回報，不改檔。
 ```
 
 Claude 接受具寫入權限的真人以小寫標記加空格及指令開頭的新留言、審查或新 Issue 標題及內文。PR 限本庫開啟中的分支。編輯、指派、引用範例不啟動。到 Actions → Claude Code 查看 authorize 與 claude 兩個工作。
