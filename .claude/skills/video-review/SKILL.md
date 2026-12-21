@@ -5,6 +5,8 @@ description: 作者在影片 PR 請 Claude 初審或複審整集內容時使用�
 
 # Claude 影片審核
 
+短影音初審與複審都須依共用規則回報獨立觀看結果，不假設觀眾已看過其他集。
+
 審核規則與 Codex 共用，本檔只補 Claude 的執行方式。判定標準、報告格式和驗收項目以下列檔案為準，無法自動載入時直接讀：
 
 - 初審：[.agents/skills/video-review/SKILL.md](../../../.agents/skills/video-review/SKILL.md)
