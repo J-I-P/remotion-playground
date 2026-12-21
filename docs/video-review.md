@@ -115,6 +115,10 @@ npx --no-install remotion render src/index.ts "$id" "out/review/$id/$id-$(git re
 
 在 GitHub 上，Claude 工作成功結束後，若該目錄有 MP4，工作流程會將其存為本次執行的 Artifact。從 PR 的 Claude 執行連結進入 Actions 摘要，於 Artifacts 下載 video-review 開頭的壓縮檔，解壓後播放。提案不產生影片。附件依 GitHub 儲存庫的存取權限與保留期限管理，可能產生 Actions 儲存用量。勿放入私人或無權分享的素材。下載後核對 SHA，過期可依原提交重新渲染。
 
+## 影片 Release
+
+成片的正式存放處是 GitHub Release，影片不進 git 歷史。到 Actions →「Release review video」→ Run workflow，填 Composition ID 與要渲染的分支或 commit。工作流程會渲染並建立 tag 為 `<Composition ID>-<SHA 前 7 碼>` 的 pre-release，附上 MP4；同一 tag 重跑會覆蓋附件。到 Releases 頁下載。作者發布到社群後，把該 Release 的 pre-release 取消勾選，改為正式版。
+
 ## 發布與清理
 
 由作者在影片 PR 的 Labels 手動切換狀態。每次只保留目前的狀態，避免誤判。
