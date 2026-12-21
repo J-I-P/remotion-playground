@@ -31,8 +31,12 @@ export const COLORS = {
 };
 
 export const FONTS = {
-  // --ypin-font-mono: labels, numbers, "// comments"
-  mono: "'JetBrains Mono', ui-monospace, monospace",
+  // --ypin-font-mono: labels, numbers, "// comments". JetBrains Mono has no
+  // Chinese glyphs, so they fall through to the bundled Noto Sans TC. Without
+  // it they fall to whatever the rendering machine has: fine on a Mac, but
+  // blank boxes on a CI runner with no CJK fonts. (The brand stack leaves
+  // this to the browser; a video has to bring its own.)
+  mono: "'JetBrains Mono', 'Noto Sans TC', ui-monospace, monospace",
   // --ypin-font-display: headings. Chinese glyphs fall through to Noto Sans
   // TC, which the brand fonts do not cover.
   display: "'Space Grotesk', 'Noto Sans TC', sans-serif",
