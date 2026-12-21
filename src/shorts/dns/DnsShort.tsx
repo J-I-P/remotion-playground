@@ -114,7 +114,7 @@ const CAPTIONS: Caption[] = [
   st(T.resIn, T.unsure[0], PIN, "只好打給「查號台」\n（DNS 解析器）"),
   st(T.unsure[0], T.addrIn, PIN, "查號台也不知道\n但它知道怎麼「一層一層」問"),
   st(T.addrIn, 745, PIN, "網址要「從右邊讀」\n像地址：國家 → 城市 → 門牌"),
-  st(745, T.rootIn, PIN, "最右邊藏了一個點「.」\n每次查詢都從「根」開始"),
+  st(745, T.rootIn, PIN, "最右邊藏了一個點「.」\n這次沒有線索，就從「根」開始"),
   st(T.rootIn, T.tldIn, PIN, "「根」只管最右邊：\n.example？去問管理處"),
   st(T.tldIn, T.authIn, PIN, "「.example 管理處」：\nshop？去問它的 DNS 主機"),
   st(T.authIn, 1340, PIN, "「shop 的 DNS 主機」：\n門牌是 203.0.113.10"),
@@ -127,7 +127,7 @@ const CAPTIONS: Caption[] = [
   st(2125, T.fakeIn, PIN, "重問一次，拿到新門牌\n所以搬家後要等一下才「找得到」"),
   st(T.fakeIn, 2440, PIN, "要是路上有人「搶先回答」\n給你假門牌呢？"),
   st(2440, T.realSeal - 5, PIN, "照著假門牌\n信送到了「假商店」"),
-  st(T.realSeal - 5, T.summary, PIN, "真商店的鎖上有憑證機構的「印章」\n這把沒有 → 不進去"),
+  st(T.realSeal - 5, T.summary, PIN, "真商店有憑證「印章」\n這把鎖沒有，先別進去"),
   { from: AT.build, to: AT.build + 140, label: "// Build it", text: "故事裡的 shop.example 是範例\n現實拿「example.com」試試" },
   { from: AT.build + 140, to: AT.end, label: "// Build it", text: "Windows 輸入「nslookup」\nMac 輸入「dig +trace」" },
 ];
@@ -685,7 +685,7 @@ const OUTPUT = [
 ];
 const CALLOUTS = [
   { line: 0, at: 150, tag: "Server", text: "你的「查號台」（家裡路由器代問）" },
-  { line: 3, at: 200, tag: "Non-auth", text: "答案來自查號台的「筆記本」" },
+  { line: 3, at: 200, tag: "Non-auth", text: "由查號台代答（剛查的或筆記本）" },
   { line: 5, at: 250, tag: "Address", text: "這就是「門牌號碼」" },
   { line: 8, at: 320, tag: "NS", text: "一層一層問：根 → com" },
   { line: 10, at: 375, tag: "IN A", text: "DNS 主機給出「門牌號碼」" },
@@ -752,8 +752,8 @@ export const DnsShort: React.FC = () => (
         callouts={CALLOUTS}
         layout={{
           inset: 40,
-          fontSize: 23,
-          lineHeight: 1.7,
+          fontSize: 27,
+          lineHeight: 1.55,
           pad: 26,
           padY: [24, 30],
           calloutTop: 1090,
