@@ -10,4 +10,4 @@ labels: ["video-proposal"]
 
 建立後另留言，請複製 docs/video-review.md 的提案指令。
 
-選定一題後沿用這張 Issue，將 video-proposal 換成 video，更新標題並補上本集資料。其他候選題目等確定製作時再另開。
+選定一題後沿用這張 Issue，更新標題並補上本集資料。用 `@claude video-production 我選第 2 題，請開始製作`（替換編號）自動轉換標籤，或手動將 video-proposal 換成 video。其他候選題目等確定製作時再另開。

@@ -1,4 +1,8 @@
 <!-- 單集影片請填下列項目。其他 PR 可刪除此範本。 -->
+<!-- 影片 PR 請將下面兩行換成實際編號與 ID，維護 PR 刪除這兩行。 -->
+Refs #編號
+Video: <CompositionID>
+
 ## 本集
 關聯 Issue（Refs #編號，合併後保留影片 Issue）、Composition、片長、觀眾應帶走的結論
 

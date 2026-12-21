@@ -39,6 +39,7 @@ function prepare(event, sha) {
   if (skill !== 'general') paths.push('.claude/skills/' + skill + '/SKILL.md');
   if (skill === 'video-recheck') paths.push('.claude/skills/video-review/SKILL.md', '.agents/skills/video-recheck/SKILL.md');
   if (['video-review', 'video-recheck'].includes(skill)) paths.push('.agents/skills/video-review/SKILL.md');
+  if (skill !== 'general' && skill !== 'video-publish') paths.push('docs/video-agents.md');
   const docs = paths.map(path => {
     const content = fs.readFileSync(path, 'utf8').trim();
     if (!content) throw Error('Empty policy file ' + path);
