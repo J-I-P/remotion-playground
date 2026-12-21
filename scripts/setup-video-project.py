@@ -1,4 +1,5 @@
 """Provision a user-owned GitHub Project using the user's local gh session."""
+import argparse
 import json
 import subprocess
 import sys
@@ -21,7 +22,7 @@ def gql(query, **variables):
     return json.loads(result.stdout)["data"]
 
 
-def mutate(name, selection, **values):
+def mutate(name, selection, /, **values):
     kind = name[0].upper() + name[1:] + "Input"
     return gql(f"mutation($input:{kind}!){{{name}(input:$input){{{selection}}}}}",
                input=values)[name]
@@ -33,10 +34,10 @@ def options(names):
                  description=name) for name in names]
 
 
-def project():
+def project(resume=None):
     data = gql('''{viewer{login} repository(owner:"J-I-P",name:"remotion-playground"){id}
       user(login:"J-I-P"){id projectsV2(first:100){pageInfo{hasNextPage}
-        nodes{id title closed repositories(first:100){nodes{id}}}}}}''')
+        nodes{id number title closed repositories(first:100){nodes{id}}}}}}''')
     if data["viewer"]["login"].lower() != "j-i-p":
         sys.exit("請使用 J-I-P 帳號。")
     repo = data["repository"]["id"]
@@ -45,6 +46,8 @@ def project():
     matches = [p for p in listing["nodes"] if p["title"] == TITLE]
     if listing["pageInfo"]["hasNextPage"] or len(matches) > 1:
         sys.exit("無法唯一識別 Project，請檢查同名項目或分頁。")
+    if resume is not None and (not matches or matches[0]["number"] != resume):
+        sys.exit("指定看板與現有名稱不符，未建立或修改任何 Project。")
     if not matches:
         return mutate("createProjectV2", "projectV2{id}", title=TITLE,
                       ownerId=user["id"], repositoryId=repo)["projectV2"]["id"]
@@ -100,7 +103,9 @@ def configure(pid, state, verify=False):
 
 if __name__ == "__main__":
     try:
-        pid = project()
+        parser = argparse.ArgumentParser()
+        parser.add_argument("--resume", type=int, help="只繼續指定編號的既有 Project")
+        pid = project(parser.parse_args().resume)
         state = inspect(pid)
         print(state["url"])
         configure(pid, state)

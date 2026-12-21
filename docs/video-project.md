@@ -12,6 +12,8 @@ gh auth refresh -h github.com -s project
 py -3 scripts/setup-video-project.py
 ```
 
+若設定中斷，使用 `py -3 scripts/setup-video-project.py --resume 8`，將 8 換成網址末尾的 Project 編號。此模式不建立新看板。
+
 工具建立並關聯個人 Project，輸出網址，保留預設視圖。重跑沿用同名且只關聯本 repo 的看板，不刪卡片。只在空看板上調整預設 Status。若已有自訂欄位或篩選衝突會停止，請檢查後再執行。
 
 | 視圖 | 用法 |
