@@ -7,4 +7,4 @@ title: "［選題］下一支 YPinLab 影片"
 請 Claude 接續同系列前集，自主規劃下一集，先提案，等我選定後再製作。
 偏好或想避開的題材（可留白）：
 
-建立後另留言 `@claude 請依 CLAUDE.md 自行提案，等我選題。`
+建立後另留言，請複製 docs/video-review.md 的提案指令。
