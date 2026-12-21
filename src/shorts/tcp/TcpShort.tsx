@@ -72,9 +72,23 @@ const LEN = {
   intro: OPENER_FRAMES, // channel opener
   hook: 180, // the letter flies off before the other side is ready
   stage: 1700, // the story (ask + pin it down + summary)
-  build: 500, // tcpdump + curl
+  build: 970, // the demo, split over seven screens (see BUILD below)
   end: 180,
 };
+// Build it, one screen per step: [name, length in frames]. Offsets are cumulative.
+const BUILD = [
+  ["check", 110], // port 3000 is free
+  ["serve", 140], // terminal A: start the server
+  ["dump", 140], // terminal B: start tcpdump
+  ["curl", 110], // terminal C: curl
+  ["packets", 200], // terminal B: the three packets
+  ["stop", 90], // terminal A: stop the server
+  ["refused", 180], // terminal C: curl again, refused
+] as const;
+const BUILD_AT = BUILD.reduce<Record<string, number>>((acc, [name, len], i) => {
+  acc[name] = i === 0 ? 0 : acc[BUILD[i - 1][0]] + BUILD[i - 1][1];
+  return acc;
+}, {});
 const ORDER = ["intro", "hook", "stage", "build", "end"] as const;
 const { at: AT, total } = timeline(ORDER, LEN);
 export const TCP_FRAMES = total;
@@ -97,20 +111,38 @@ const PIN = "// Pin it down";
 const CAPTIONS: Caption[] = [
   { from: H0, to: H0 + 90, label: ASK, text: "你按下「送出」\n資料立刻飛出去" },
   { from: H0 + 90, to: S0, label: ASK, text: "對方還沒準備好\n會怎麼樣？" },
-  st(0, T.letterIn, ASK, "上一集：「門牌」（IP）找到這台電腦\n「窗口」（port）找到哪個程式"),
-  st(T.letterIn, T.askEnd, ASK, "信送到窗口了\n可是窗口後面的人「準備好」了嗎？"),
-  st(T.askEnd, T.m1[0], PIN, "所以資料送出前，先「打招呼」\n這叫「三次握手」：一共三個訊息"),
+  st(0, T.letterIn, ASK, "「IP」找到這台電腦\n「Port」找到哪個程式"),
+  st(T.letterIn, T.askEnd, ASK, "信送到窗口了\n但對方準備好了嗎？"),
+  st(T.askEnd, T.m1[0], PIN, "TCP 用三個訊息建立連線\n這叫做「三次握手」"),
   st(T.m1[0], T.m2[0], PIN, "①「小點」先說：SYN\n意思是「我想連線，你在嗎？」"),
   st(T.m2[0], T.m3[0], PIN, "②「窗口」回：SYN-ACK\n意思是「聽到了，我也準備好了」"),
   st(T.m3[0], T.done, PIN, "③「小點」再回：ACK\n意思是「收到，那我開始了」"),
   st(T.done, T.data[0], PIN, "三個訊息交換完\n「連線建立」"),
   st(T.data[0], T.why, PIN, "這時候，信才真的遞進窗口"),
-  st(T.why, T.refuseIn, PIN, "第③個訊息很重要\n窗口要確定「小點也聽得到它」"),
-  st(T.refuseIn, T.refuse, PIN, "要是窗口沒人顧呢？\n（沒有程式在「監聽」）"),
-  st(T.refuse, T.summary, PIN, "連第一個 SYN 都沒人接\n握不成手 →「拒絕連線」"),
-  { from: AT.build, to: AT.build + 170, label: "// Build it", text: "打開終端機試試看\n用 tcpdump 看真的封包" },
-  { from: AT.build + 170, to: AT.end, label: "// Build it", text: "Linux 網卡用「lo」\nmacOS 用「lo0」" },
+  st(T.why, T.refuseIn, PIN, "第③個訊息很重要\n窗口要確認小點也聽得到"),
+  st(T.refuseIn, T.refuse, PIN, "再試一次：這次\n服務已經停止了"),
+  st(T.refuse, T.summary, PIN, "沒有程式接這個 SYN\n握不成手 →「拒絕連線」"),
+  ...BUILD_CAPTIONS(),
 ];
+
+function BUILD_CAPTIONS(): Caption[] {
+  const b = (name: string, len: number, text: string, off = 0, to = len): Caption => ({
+    from: AT.build + BUILD_AT[name] + off,
+    to: AT.build + BUILD_AT[name] + to,
+    label: "// Build it",
+    text,
+  });
+  return [
+    b("check", 110, "示範前提：用三個終端機\n先確認本機 3000 沒人用"),
+    b("serve", 140, "終端機 A：在空目錄\n啟動本機的小伺服器"),
+    b("dump", 140, "終端機 B：先開始抓封包\nLinux lo、macOS lo0"),
+    b("curl", 110, "終端機 C：用 curl\n向本機服務要網頁"),
+    b("packets", 200, "回到終端機 B\n抓到了三個封包"),
+    b("stop", 90, "成功之後\n先停掉服務"),
+    b("refused", 180, "停掉服務再試一次\n這次連線被拒", 0, 90),
+    b("refused", 180, "curl (7) 只表示失敗\n不能單憑它判斷原因", 90, 180),
+  ];
+}
 
 // ---------------------------------------------------------------------------
 // Hook: the letter flies at a window that isn't ready
@@ -251,7 +283,7 @@ const Stage: React.FC = () => {
         {/* recap: the house number brought us here, the window is next */}
         {r(T.recapGlow[0], T.letterIn) && (
           <At x={SHOP.x + 10} y={SHOP.y + 290} scale={pop(f, T.recapGlow[0] + 10)} opacity={1 - fade(f, T.letterIn - 12, T.letterIn)}>
-            <Tag text="門牌找到電腦 → 窗口找到程式" />
+            <Tag text="IP 找到電腦 → Port 找到程式" />
           </At>
         )}
 
@@ -391,7 +423,7 @@ const Stage: React.FC = () => {
         {/* second try: empty window */}
         {r(T.refuseIn, T.summary) && (
           <At x={SHOP.x} y={SHOP.y + 540} scale={pop(f, T.refuseIn)} opacity={1 - fade(f, T.refuse + 80, T.refuse + 100)}>
-            <Tag text="窗口沒人顧" />
+            <Tag text="服務已停止" />
           </At>
         )}
         {r(T.refuseSend[0] - 8, T.refuse + 100) && (
@@ -428,8 +460,8 @@ const Stage: React.FC = () => {
 const SUMMARY = [
   { n: "1", title: "傳資料前，先「握手」", detail: "確認雙方都準備好了" },
   { n: "2", title: "三個訊息：SYN → SYN-ACK → ACK", detail: "小點→窗口、窗口→小點、小點→窗口" },
-  { n: "3", title: "沒人在聽 →「拒絕連線」", detail: "窗口沒程式，連第一步都握不成" },
-  { n: "4", title: "HTTPS 的鎖頭在握手之後", detail: "先連上線，再談加密（EP01）" },
+  { n: "3", title: "服務停了 →「拒絕連線」", detail: "這次沒有程式接 SYN，本機連線被拒" },
+  { n: "4", title: "使用 TCP 的 HTTPS", detail: "先建立 TCP 連線，再協商加密" },
 ];
 
 const Summary: React.FC<{ frame: number }> = ({ frame }) => (
@@ -474,7 +506,7 @@ const Summary: React.FC<{ frame: number }> = ({ frame }) => (
             {row.n}
           </div>
           <div>
-            <div style={{ fontFamily: FONTS.body, fontWeight: 700, fontSize: i === 1 ? 40 : 48, color: COLORS.fg }}>
+            <div style={{ fontFamily: FONTS.body, fontWeight: 700, fontSize: i === 1 ? 40 : i === 2 ? 44 : 48, color: COLORS.fg }}>
               <Highlighted text={row.title} />
             </div>
             <div style={{ marginTop: 6, fontFamily: FONTS.body, fontSize: 30, color: COLORS.muted }}>{row.detail}</div>
@@ -486,29 +518,83 @@ const Summary: React.FC<{ frame: number }> = ({ frame }) => (
 );
 
 // ---------------------------------------------------------------------------
-// Build it. These lines are real: captured on Linux loopback with
+// Build it. The three packet lines and the curl (7) line were captured on Linux
+// loopback (previous revision e5ce817) with
 //   sudo tcpdump -i lo -n -c 3 'tcp port 3000'
 // while `curl http://127.0.0.1:3000` talked to `python3 -m http.server 3000`,
-// then curl again after the server was stopped. Shown trimmed: timestamps,
+// then curl again after the server was stopped. The extra setup lines (lsof,
+// bind flag, "Serving..." / "Keyboard interrupt" messages) were NOT re-run in
+// revision 2 (no shell access); see the PR. Shown trimmed: timestamps,
 // IP prefixes and TCP options are dropped; `ack 1` is tcpdump's relative number.
 // ---------------------------------------------------------------------------
-const CMD = "$ sudo tcpdump -i lo -n -c 3 'tcp port 3000'";
-const OUTPUT = [
-  "# in another terminal: curl http://127.0.0.1:3000",
-  "44840 > 3000: Flags [S], seq 370682858",
-  "3000 > 44840: Flags [S.], seq 1591878715, ack 370682859",
-  "44840 > 3000: Flags [.], ack 1",
-  " ",
-  "$ curl http://127.0.0.1:3000   # server stopped",
-  "curl: (7) Failed to connect to 127.0.0.1 port 3000",
-  "      after 0 ms: Could not connect to server",
-];
-const CALLOUTS = [
-  { line: 1, at: 150, tag: "[S]", text: "第①個：小點 → 窗口，「SYN」" },
-  { line: 2, at: 230, tag: "[S.]", text: "第②個：窗口 → 小點，「SYN-ACK」" },
-  { line: 3, at: 310, tag: "[.]", text: "第③個：小點 → 窗口，只有「ACK」" },
-  { line: 6, at: 390, tag: "(7)", text: "沒人在聽，握不成手 →「拒絕連線」" },
-];
+// The demo runs in three terminals (A: server, B: tcpdump, C: curl). Terminal
+// text is ASCII only: the mono font has no Chinese glyphs.
+type Step = {
+  cmd: string;
+  output: string[];
+  callouts: { line: number; at: number; tag: string; text: string }[];
+};
+const STEPS: Record<(typeof BUILD)[number][0], Step> = {
+  check: {
+    cmd: "$ lsof -i :3000",
+    output: ["# no output = nothing is using port 3000"],
+    callouts: [
+      { line: 0, at: 50, tag: "check", text: "本機 3000 沒有被占用" },
+      { line: 0, at: 80, tag: "A B C", text: "準備三個終端機" },
+    ],
+  },
+  serve: {
+    cmd: "$ mkdir demo && cd demo",
+    output: ["$ python3 -m http.server 3000 --bind 127.0.0.1", "Serving HTTP on 127.0.0.1 port 3000 ..."],
+    callouts: [
+      { line: 0, at: 60, tag: "Term A", text: "在空目錄啟動服務" },
+      { line: 1, at: 90, tag: "3000", text: "只綁本機，窗口 3000" },
+    ],
+  },
+  dump: {
+    cmd: "$ sudo tcpdump -i lo -n -c 3 'tcp port 3000'",
+    output: ["# Linux: -i lo      macOS: -i lo0", "listening on lo ..."],
+    callouts: [
+      { line: 0, at: 60, tag: "Term B", text: "先開始抓封包" },
+      { line: 0, at: 90, tag: "lo/lo0", text: "Linux 用 lo，macOS 用 lo0" },
+    ],
+  },
+  curl: {
+    cmd: "$ curl http://127.0.0.1:3000",
+    output: ["<!DOCTYPE HTML>", "<html lang=\"en\"> ... (page trimmed)"],
+    callouts: [
+      { line: 0, at: 60, tag: "Term C", text: "第三個終端機發出請求" },
+      { line: 1, at: 90, tag: "OK", text: "拿到網頁，連線成功" },
+    ],
+  },
+  packets: {
+    cmd: "$ sudo tcpdump -i lo -n -c 3 'tcp port 3000'",
+    output: [
+      "# Term B: captured while curl ran in Term C",
+      "44840 > 3000: Flags [S], seq 370682858",
+      "3000 > 44840: Flags [S.], seq 1591878715, ack 370682859",
+      "44840 > 3000: Flags [.], ack 1",
+    ],
+    callouts: [
+      { line: 1, at: 70, tag: "[S]", text: "第①個：小點 → 窗口，「SYN」" },
+      { line: 2, at: 115, tag: "[S.]", text: "第②個：窗口 → 小點，「SYN-ACK」" },
+      { line: 3, at: 160, tag: "[.]", text: "第③個：小點 → 窗口，「ACK」" },
+    ],
+  },
+  stop: {
+    cmd: "$ ^C    # Term A",
+    output: ["Keyboard interrupt received, exiting."],
+    callouts: [{ line: 0, at: 50, tag: "Term A", text: "Ctrl+C 停掉服務" }],
+  },
+  refused: {
+    cmd: "$ curl http://127.0.0.1:3000    # Term C, again",
+    output: ["curl: (7) Failed to connect to 127.0.0.1 port 3000", "      after 0 ms: Could not connect to server"],
+    callouts: [
+      { line: 0, at: 60, tag: "stopped", text: "服務已停，本機連線被拒" },
+      { line: 0, at: 100, tag: "(7)", text: "只表示連線失敗" },
+    ],
+  },
+};
 
 // ---------------------------------------------------------------------------
 // Sound (existing sound effects and the #03 track; no new audio assets)
@@ -533,7 +619,8 @@ const SFX = [
   { file: "pop.wav", at: S0 + T.refuseIn, volume: 0.4 },
   { file: "alert.wav", at: S0 + T.refuse, volume: 0.4 }, // refused
   { file: "success.wav", at: S0 + T.summary + 10, volume: 0.4 },
-  { file: "confirm.wav", at: AT.build + 150, volume: 0.45 },
+  { file: "confirm.wav", at: AT.build + BUILD_AT.packets + 70, volume: 0.45 },
+  { file: "alert.wav", at: AT.build + BUILD_AT.refused + 60, volume: 0.4 },
   { file: "pop.wav", at: AT.end, volume: 0.4 },
 ];
 
@@ -555,32 +642,34 @@ export const TcpShort: React.FC = () => (
         <Stage />
       </Scene>
     </Sequence>
-    <Sequence from={AT.build} durationInFrames={LEN.build + XFADE}>
-      <TerminalCallouts
-        duration={LEN.build + XFADE}
-        cmd={CMD}
-        output={OUTPUT}
-        callouts={CALLOUTS}
-        layout={{
-          inset: 40,
-          fontSize: 23,
-          lineHeight: 1.7,
-          pad: 26,
-          padY: [24, 30],
-          calloutTop: 1150,
-          calloutGap: 18,
-          calloutPadY: 22,
-          tagWidth: 150,
-          dimComments: false,
-        }}
-      />
-    </Sequence>
+    {BUILD.map(([name, len]) => (
+      <Sequence key={name} from={AT.build + BUILD_AT[name]} durationInFrames={len + XFADE}>
+        <TerminalCallouts
+          duration={len + XFADE}
+          cmd={STEPS[name].cmd}
+          output={STEPS[name].output}
+          callouts={STEPS[name].callouts}
+          layout={{
+            inset: 40,
+            fontSize: 23,
+            lineHeight: 1.7,
+            pad: 26,
+            padY: [24, 30],
+            calloutTop: 1150,
+            calloutGap: 18,
+            calloutPadY: 22,
+            tagWidth: 150,
+            dimComments: false,
+          }}
+        />
+      </Sequence>
+    ))}
     <Sequence from={AT.end}>
       <EndCard
         duration={LEN.end}
         title="傳資料前，先握手"
         titleSize={80}
-        subtitle="SYN → SYN-ACK → ACK。下一問：信掉了怎麼辦？"
+        subtitle="SYN → SYN-ACK → ACK。如果資料在路上掉了，怎麼辦？"
         chips={["SYN", "SYN-ACK", "ACK"]}
       />
     </Sequence>
