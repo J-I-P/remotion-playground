@@ -9,6 +9,7 @@
 | Issue 提案、換一批 | [.claude/skills/video-proposal/SKILL.md](.claude/skills/video-proposal/SKILL.md) |
 | Issue 選定單題並要求製作，或直接指定單題製作 | [.claude/skills/video-production/SKILL.md](.claude/skills/video-production/SKILL.md) |
 | 影片 PR 修正或補證據 | [.claude/skills/video-revision/SKILL.md](.claude/skills/video-revision/SKILL.md) |
+| 影片 PR 初審或複審（只回報） | [.claude/skills/video-review/SKILL.md](.claude/skills/video-review/SKILL.md) |
 
 依完整語意判斷，引用的範例不算指令。無法自動載入時直接讀表中檔案。舊分支缺檔時讀 main 對應文件，保留原 PR 工作分支。無關任務不套用影片流程。
 
