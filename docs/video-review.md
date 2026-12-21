@@ -95,7 +95,7 @@
 | PR | 影片初審 | [video-review](../.agents/skills/video-review/SKILL.md) |
 | PR | 依報告修正 | [video-revision](../.claude/skills/video-revision/SKILL.md) |
 | PR | 影片複審 | [video-recheck](../.agents/skills/video-recheck/SKILL.md) |
-| PR | 由 Claude 初審或複審 | [video-review（Claude）](../.claude/skills/video-review/SKILL.md)，規則同上兩列 |
+| PR | 由 Claude 初審或複審 | [video-review](../.claude/skills/video-review/SKILL.md) 或 [video-recheck](../.claude/skills/video-recheck/SKILL.md)，規則同上兩列 |
 
 Claude Action 保留原始留言並附加選擇 Skill 的提示。Codex 沿用 GitHub 雲端任務，範例以 $ 加上 Skill 名稱明確指定。原本的「影片初審」「影片複審」也可由 AGENTS.md 指引。這些規則在代理接到任務後生效，不會自行建立任務或串接下一個代理。
 
@@ -151,3 +151,21 @@ npx --no-install remotion render src/index.ts "$id" "out/review/$id/$id-$(git re
 每次渲染只在 out/review/ 下放一個 Composition/Composition-SHA.mp4，SHA 必須對應已推送的 PR 最新提交。從 Issue 啟動時會比對同庫開啟中的 PR，無唯一對應會停止上傳。從 PR 啟動時只比對當前 PR。已標記 published 時略過上傳。
 
 清理只處理 Claude 工作流程產生的 `video-review-pr-<PR編號>-<執行ID>-<嘗試次數>`，保留其他 PR、無編號舊附件、原始碼、本機檔案和社群貼文。到 Actions 的 Clean published video previews 查刪除紀錄。若上傳與清理同時發生或清理失敗，確認仍有 published 標籤後重新執行清理工作即可。
+
+### Claude Action 的任務與驗證紀錄
+
+自然語言會依留言關鍵字分流。建議以明確指令開頭，再寫範圍，避免混合要求被誤判。
+
+| 位置 | 留言範例 |
+| --- | --- |
+| Issue | `@claude video-proposal 請提三個主題，等我選` |
+| Issue | `@claude video-production 製作第 2 題，開草稿 PR` |
+| PR | `@claude video-review 初審整集，只回報` |
+| PR | `@claude video-recheck 依前次報告逐項複審，只回報` |
+| PR | `@claude video-revision 請只修正 TCP-7` |
+
+Action 在切換工作分支前讀取 main 的規則，將內容放入 Claude 的系統提示。Summary 列出階段、規則版本、實際讀入的檔案及執行結果。此紀錄可驗證規則載入，無法證明模型逐條遵守。一般任務顯示 general。
+
+製作與修正推送後，Claude 須依提示寫出未追蹤的 `out/review/target.json`，例如
+`{"pr":21,"sha":"0123456789abcdef0123456789abcdef01234567","composition":"TcpShort"}`。
+缺檔或版本不符會失敗。獨立工作從同倉庫 PR head 安裝依賴、檢查型別、完整渲染並驗證 artifact 上傳。已 published 跳過上傳。預覽 artifact 與手動 Release 是不同交付管道。
