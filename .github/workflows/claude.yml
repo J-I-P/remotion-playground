@@ -73,10 +73,41 @@ jobs:
           additional_permissions: |
             actions: read
 
-      - name: Save review MP4 for this run
-        if: success()
+      - name: Identify the video PR by its rendered commit
+        id: preview
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('node:fs');
+            const dir = 'out/review';
+            if (!fs.existsSync(dir)) return;
+            const files = fs.readdirSync(dir).filter(f => f.endsWith('.mp4'));
+            if (!files.length) return;
+            const match = files[0].match(/^[A-Za-z0-9_-]+-([a-f0-9]{7,40})[.]mp4$/);
+            if (files.length !== 1 || !match) throw Error('Expected one Composition-SHA.mp4');
+            const file = dir + '/' + files[0];
+            if (!fs.lstatSync(file).isFile() || fs.realpathSync(file) !== process.cwd() + '/' + file)
+              throw Error('Expected a regular file inside out/review');
+            const {issue, pull_request, repository} = context.payload;
+            const number = pull_request?.number ?? (issue?.pull_request ? issue.number : null);
+            const prs = number
+              ? [(await github.rest.pulls.get({...context.repo, pull_number: number})).data]
+              : await github.paginate(github.rest.pulls.list, {...context.repo, state: 'open', per_page: 100});
+            const candidates = prs.filter(pr => pr.head.repo?.id === repository.id &&
+              pr.state === 'open' && pr.head.sha.startsWith(match[1]));
+            if (candidates.length !== 1) throw Error('Cannot identify a unique video PR for this commit');
+            const pr = candidates[0];
+            if (pr.labels.some(label => label.name === 'published')) {
+              core.notice('Already published. Skipping preview upload.');
+              return;
+            }
+            core.setOutput('pr', String(pr.number));
+            core.setOutput('file', file);
+
+      - name: Save one review MP4 for this PR
+        if: steps.preview.outputs.pr != ''
         uses: actions/upload-artifact@v4
         with:
-          name: video-review-${{ github.run_id }}-${{ github.run_attempt }}
-          path: out/review/*.mp4
-          if-no-files-found: ignore
+          name: video-review-pr-${{ steps.preview.outputs.pr }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ steps.preview.outputs.file }}
+          if-no-files-found: error

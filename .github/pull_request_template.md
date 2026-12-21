@@ -24,3 +24,5 @@
 @claude 修正必修項目，沿用本 PR，逐項附驗證結果。
 @codex 影片複審，使用 $video-recheck，依 AGENTS.md 對照前次報告與最新提交，抽幀並逐項回報，不改檔。
 -->
+
+<!-- 作者在 Labels 手動切換 ready-for-review → approved → published。確認已上傳社群並備份後才加 published，會清除此 PR 所有待審 MP4 附件。 -->
