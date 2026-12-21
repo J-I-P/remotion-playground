@@ -1,10 +1,10 @@
 name: Clean published video previews
 
 on:
-  pull_request_target:
+  pull_request:
     types: [labeled]
 
-# Only run trusted base workflow code. Never check out or execute PR content.
+# Isolated test on this PR only.
 permissions:
   actions: write
   pull-requests: read
