@@ -9,3 +9,5 @@ description: 為 YouTube、Instagram Reels、Threads 準備影片發布資料，
 3. YouTube 給標題（100 字內）、說明及可見性建議，提醒作者確認兒童內容設定。Instagram Reels 用第一句勾起好奇，附精簡說明及相關標籤（共 2200 字內）。Threads 給獨立短文和自然問題（500 字內）。不要擅自假定公開範圍。
 4. 每個平台列出 release_tag、platform、title、caption、帳號和待確認事項。請作者在 main 手動執行 Publish video，先 preview，核對後再 publish。指引見 docs/video-publish.md。不要要求在對話或 GitHub 留言貼金鑰。
 5. 只有平台回傳的影片或貼文 ID 才能作為已接受證據。查核已發布項目，避免重送。若失敗或未知，先查平台後台。所有指定平台都確認完成後才能提醒作者自行標記 published。
+
+沿用原影片 Issue，庫存或 approved 不代表發布授權，不另開發布 Issue。

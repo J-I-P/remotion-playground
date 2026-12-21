@@ -36,7 +36,7 @@
 不滿意可留言 `@claude 請換一批題目，繼續編號。` 選好後在原 Issue 留言，例如：
 
 ```
-@claude 我選第 2 題，請補齊單集企劃並開始製作，只開這一集的草稿 PR。
+@claude video-production 我選第 2 題，請補齊單集企劃並開始製作，只開這一集的草稿 PR。
 ```
 
 原 Issue 即為該集的製作紀錄。要做其他候選題時，另開單集 Issue 引用原提案。
@@ -46,7 +46,7 @@
 用「新影片製作」範本開 Issue，補齊主題後留言：
 
 ```
-@claude 請依本 Issue 和 CLAUDE.md 製作這一集。先找關聯 PR，沒有才建立獨立分支與草稿 PR。附核心主張的來源、實際檢查結果和時間碼，回貼 PR 連結。不要合併。
+@claude video-production 請依本 Issue 和 CLAUDE.md 製作這一集。先找關聯 PR，沒有才建立獨立分支與草稿 PR。附核心主張的來源、實際檢查結果和時間碼，回貼 PR 連結。不要合併。
 ```
 
 若整合僅回傳建立 PR 的連結，先確認分支與差異，再由作者建立唯一的 PR。
@@ -103,7 +103,7 @@ Claude Action 保留原始留言並附加選擇 Skill 的提示。Codex 沿用 G
 
 ```text
 @claude 提案
-@claude 我選第 2 題，開始製作
+@claude video-production 我選第 2 題，開始製作
 @codex 影片初審，使用 $video-review，依 AGENTS.md 查核最新 PR 整集並抽幀，回報時間碼與證據，不改檔。
 @claude 修正必修項目，沿用本 PR，逐項附驗證結果。
 @codex 影片複審，使用 $video-recheck，依 AGENTS.md 對照前次報告與最新提交，抽幀並逐項回報，不改檔。

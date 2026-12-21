@@ -1,0 +1,53 @@
+name: Video progress
+on:
+  issues:
+    types: [opened, labeled]
+  issue_comment:
+    types: [created, edited]
+  pull_request_target:
+    types: [opened, reopened, edited, synchronize, closed]
+  pull_request_review:
+    types: [submitted]
+permissions:
+  contents: read
+  issues: write
+  pull-requests: read
+jobs:
+  track:
+    if: >-
+      github.repository == 'J-I-P/remotion-playground' &&
+      (github.actor == 'J-I-P' || github.actor == 'claude[bot]' ||
+       github.actor == 'chatgpt-codex-connector[bot]')
+    runs-on: ubuntu-latest
+    steps:
+      # Never run code from the PR or install its dependencies.
+      - uses: actions/checkout@v4
+        with:
+          ref: refs/heads/main
+          persist-credentials: false
+          sparse-checkout: .github/scripts
+      - uses: actions/github-script@v7
+        id: progress
+        with:
+          script: |
+            const {track} = require('./.github/scripts/video-progress.cjs');
+            const result = await track(context, github);
+            if (result) {
+              core.setOutput('record', JSON.stringify(result));
+              await core.summary.addRaw('#' + result.number + ' · ' + result.stage).write();
+            }
+      - name: Sync video Issue to Project 8
+        if: steps.progress.outputs.record != ''
+        uses: actions/github-script@v7
+        env:
+          RECORD: ${{ steps.progress.outputs.record }}
+          PROJECT_TOKEN: ${{ secrets.VIDEO_PROJECT_TOKEN }}
+        with:
+          github-token: ${{ secrets.VIDEO_PROJECT_TOKEN || github.token }}
+          script: |
+            if (!process.env.PROJECT_TOKEN) {
+              core.warning('Issue recorded. Project sync disabled without VIDEO_PROJECT_TOKEN.');
+              return;
+            }
+            const {sync} = require('./.github/scripts/video-progress.cjs');
+            await sync(github.graphql, JSON.parse(process.env.RECORD));

@@ -14,3 +14,5 @@
 整集查核須附 SHA、時間碼、證據、渲染範圍和限制。回覆到獲授權的任務管道。一般程式碼 review 保留原用途，影片 PR 優先指出變更造成的知識錯誤，合理的科普簡化不列缺陷。
 
 影片發布準備請讀 [.agents/skills/video-publish/SKILL.md](.agents/skills/video-publish/SKILL.md)。實際發布由作者在 GitHub Actions 手動確認。
+
+影片初審和複審先讀 [影片 Issue 協作規則](docs/video-agents.md)。GitHub PR 整集報告附 Video-Review 結論及受測 SHA。由 Actions 回填原 Issue，Codex 不寫入看板。

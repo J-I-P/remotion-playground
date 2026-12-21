@@ -44,3 +44,5 @@ description: 作者在影片 PR 請 Claude 初審或複審整集內容時使用�
 - 開頭列出 Composition、受測 SHA、實際檢視的時間範圍和方式（腳本、抽幀、完整播放）。
 - 問題編號沿用前次報告；新問題以集數縮寫加流水號（例如 PORT-3）。
 - 結尾列出必修數、待驗證項目和發布建議。送出前再確認 PR head SHA，若已更新，重查受影響範圍或註明報告只適用舊版。
+
+依 [影片協作規則](../../../docs/video-agents.md)，核對關聯影片 Issue。GitHub PR 整集報告末行依規則標記 Video-Review 結論和完整 SHA，僅由 Actions 回填。

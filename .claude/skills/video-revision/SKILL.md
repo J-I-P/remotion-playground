@@ -16,3 +16,5 @@ description: 作者在影片 PR 要求修正審核發現、處理必修或補驗
 ## 交付待審影片
 
 完成本集變更及提交後，依 docs/video-review.md「待審影片」用本集 Composition 渲染完整 MP4 到本集資料夾 out/review/<Composition ID>/，檔名為 <Composition ID>-<SHA>.mp4。out/review/ 底下只放這次受測版本，其他集或舊版本先移出。確認影片能播放、片長與音軌符合預期。推送後到 Actions 執行「Release review video」，填入本集 Composition ID 和 PR head 分支，產生 tag 為 <Composition ID>-<SHA 前 7 碼> 的 pre-release，回覆附 Release 連結。無法觸發時請作者執行並說明。回覆時附檔名、影片版本 SHA 和 Release 連結。若缺少渲染或寫入權限，明列原因與實際完成的檢查，不宣稱已交付。不提交或自行刪除影片。
+
+依 [影片協作規則](../../../docs/video-agents.md)，先核對 Refs 與 Video 對應同集，只推回原 PR，報告附修正證據與最新 SHA。
