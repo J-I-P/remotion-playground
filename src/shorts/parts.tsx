@@ -516,9 +516,19 @@ export const Tap: React.FC<{ x: number; y: number; at: number }> = ({
 // ---------------------------------------------------------------------------
 // End card
 // ---------------------------------------------------------------------------
-export const FlowChips: React.FC<{ items: string[]; delay: number }> = ({
+// Rough width of a chip row at full size: CJK ≈ 1em, other ≈ 0.6em.
+const chipRowWidth = (items: string[]) =>
+  items.reduce((w, t) => {
+    const text = [...t].reduce((a, ch) => a + (ch.charCodeAt(0) > 0x2e7f ? 38 : 23), 0);
+    return w + text + 86; // padding + border
+  }, 0) + (items.length - 1) * (44 + 40); // gaps + ">>"
+
+// A row of chips joined by >>. It never wraps: a row wider than the frame
+// is scaled down to fit.
+export const FlowChips: React.FC<{ items: string[]; delay: number; maxWidth?: number }> = ({
   items,
   delay,
+  maxWidth = 960,
 }) => (
   <div
     style={{
@@ -526,6 +536,8 @@ export const FlowChips: React.FC<{ items: string[]; delay: number }> = ({
       justifyContent: "center",
       alignItems: "center",
       gap: 22,
+      whiteSpace: "nowrap",
+      transform: `scale(${Math.min(1, maxWidth / chipRowWidth(items))})`,
     }}
   >
     {items.map((item, i) => {
