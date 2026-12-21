@@ -2,6 +2,7 @@
 name: 新影片製作
 about: 一張 Issue 只規劃一支 YPinLab 影片
 title: "［新片］"
+labels: ["video"]
 ---
 
 ## 本集問題與觀眾
@@ -15,3 +16,19 @@ title: "［新片］"
 - 可使用的品牌素材及限制
 
 填好後由作者另留製作指令，見 docs/video-review.md。
+
+## 製作與審核
+<!-- 逐步補齊。PR 引用 Refs #編號，避免合併時關閉這張 Issue。 -->
+- 系列／Composition ID
+- 製作 PR
+- 審核報告、修正與複審連結
+- 確認版本 SHA／預覽或 Release 連結
+
+## 發布紀錄
+<!-- 本單為公開資訊，請勿貼上憑證。確認製作完成後可以先保留在庫存。 -->
+- 預計日期（台灣時間）與目標平台
+- 已確認文案連結
+- YouTube
+- Instagram
+- Threads
+- 異常與後續處理
