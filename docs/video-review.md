@@ -105,12 +105,12 @@ Codex 使用既有 GitHub 整合，短句是任務提示。若只收到程式碼
 
 ## 待審影片
 
-本機直接開啟 `out/review/`。此目錄受 .gitignore 排除，每個版本按 Composition ID 與受測提交 SHA 命名。請從已提交且乾淨的工作目錄執行，將範例 ID 換成本集。修正後重新渲染並標明新版本。
+本機直接開啟 `out/review/<Composition ID>/`，每集一個資料夾，例如 `out/review/DnsShort/`。製作中的預覽片段放 `out/review/<Composition ID>/preview/`，不會被上傳。此目錄受 .gitignore 排除，每個版本按 Composition ID 與受測提交 SHA 命名。請從已提交且乾淨的工作目錄執行，將範例 ID 換成本集。修正後重新渲染並標明新版本。
 
 ```sh
-mkdir -p out/review
 id=DnsShort
-npx --no-install remotion render src/index.ts "$id" "out/review/$id-$(git rev-parse HEAD).mp4" --codec=h264
+mkdir -p "out/review/$id"
+npx --no-install remotion render src/index.ts "$id" "out/review/$id/$id-$(git rev-parse HEAD).mp4" --codec=h264
 ```
 
 在 GitHub 上，Claude 工作成功結束後，若該目錄有 MP4，工作流程會將其存為本次執行的 Artifact。從 PR 的 Claude 執行連結進入 Actions 摘要，於 Artifacts 下載 video-review 開頭的壓縮檔，解壓後播放。提案不產生影片。附件依 GitHub 儲存庫的存取權限與保留期限管理，可能產生 Actions 儲存用量。勿放入私人或無權分享的素材。下載後核對 SHA，過期可依原提交重新渲染。
@@ -127,6 +127,6 @@ npx --no-install remotion render src/index.ts "$id" "out/review/$id-$(git rev-pa
 
 先等渲染和上傳完成，記下社群連結與發布 SHA，需要留存時自行備份。加入 published 會立即觸發不可復原的清理，移除標籤無法還原。合併或 GitHub Approve 本身不會觸發。只對 PR 生效，請勿在 Issue 操作。
 
-每次渲染只放一個 Composition-SHA.mp4，SHA 必須對應已推送的 PR 最新提交。從 Issue 啟動時會比對同庫開啟中的 PR，無唯一對應會停止上傳。從 PR 啟動時只比對當前 PR。已標記 published 時略過上傳。
+每次渲染只在 out/review/ 下放一個 Composition/Composition-SHA.mp4，SHA 必須對應已推送的 PR 最新提交。從 Issue 啟動時會比對同庫開啟中的 PR，無唯一對應會停止上傳。從 PR 啟動時只比對當前 PR。已標記 published 時略過上傳。
 
 清理只處理 Claude 工作流程產生的 `video-review-pr-<PR編號>-<執行ID>-<嘗試次數>`，保留其他 PR、無編號舊附件、原始碼、本機檔案和社群貼文。到 Actions 的 Clean published video previews 查刪除紀錄。若上傳與清理同時發生或清理失敗，確認仍有 published 標籤後重新執行清理工作即可。
