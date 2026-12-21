@@ -8,13 +8,13 @@ build, end. There is no twist section, so TWIST == END.
 No samples, no downloads: every sound is a sine/noise recipe below, so the
 track is free to use anywhere. Sections (30fps, times after the 2.2s opener):
 
-  intro  0.0–2.2s   brand sting (channel opener)
-  hook    0–7s      lone plucks asking a question
-  stage   7–84.7s   lo-fi groove; warm full groove + pad from Pin it down
-                    (17.3s); stings at the router (10.8s), the cache miss
-                    (20.1s) and the fake lock (76.3s)
-  build  84.7–96.7s adds a 16th-note arpeggio (the "terminal" feel)
-  end    96.7–102.7s resolves and fades
+  intro  0.0–2.2s    brand sting (channel opener)
+  hook    0–7s       lone plucks asking a question
+  stage   7–103.3s   lo-fi groove; warm full groove + pad from Pin it down
+                     (17.3s); stings at the router (10.8s), the cache miss
+                     (20.1s) and the fake lock (94.5s)
+  build  103.3–118.3s adds a 16th-note arpeggio (the "terminal" feel)
+  end    118.3–124.3s resolves and fades
 
 Usage: python3 scripts/make-dns-bgm.py public/music/dns-bgm.wav
 (ffmpeg adds a little room reverb, see the bottom of this file).
@@ -37,7 +37,7 @@ rng = np.random.default_rng(7)
 INTRO = 66 / 30
 HOOK = INTRO
 HTTP, TAMPER, PIN, REJECT, FAKE, BUILD, TWIST, END = (
-    INTRO + f / 30 for f in (210, 325, 520, 602, 2288, 2540, 2900, 2900)
+    INTRO + f / 30 for f in (210, 325, 520, 602, 2835, 3100, 3550, 3550)
 )
 DUR = END + 180 / 30
 N = int(SR * DUR)
