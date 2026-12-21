@@ -4,6 +4,7 @@ import { autoBookkeeping } from "./shorts/episodes/auto-bookkeeping";
 import { HTTPS_LOCK_FRAMES, HttpsLockShort } from "./shorts/https-lock/HttpsLockShort";
 import { DNS_FRAMES, DnsShort } from "./shorts/dns/DnsShort";
 import { PORT_FRAMES, PortShort } from "./shorts/port/PortShort";
+import { TCP_FRAMES, TcpShort } from "./shorts/tcp/TcpShort";
 
 // Episode data holds React components (the phone screens), which can't go
 // through Composition props, so each episode gets a tiny wrapper.
@@ -46,6 +47,15 @@ export const RemotionRoot: React.FC = () => {
         id="PortShort"
         component={PortShort}
         durationInFrames={PORT_FRAMES}
+        fps={SHORT_FPS}
+        width={1080}
+        height={1920}
+      />
+      {/* Story Short #04: why shake hands before sending data? (TCP three-way handshake) */}
+      <Composition
+        id="TcpShort"
+        component={TcpShort}
+        durationInFrames={TCP_FRAMES}
         fps={SHORT_FPS}
         width={1080}
         height={1920}
