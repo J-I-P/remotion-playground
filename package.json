@@ -7,6 +7,7 @@
     "dev": "remotion studio",
     "render:auto-bookkeeping": "remotion render AutoBookkeepingShort out/auto-bookkeeping.mp4",
     "render:https-lock": "remotion render HttpsLockShort out/https-lock.mp4",
+    "render:tcp": "remotion render TcpShort out/tcp.mp4",
     "render:dns": "remotion render DnsShort out/dns.mp4",
     "typecheck": "tsc --noEmit"
   },
