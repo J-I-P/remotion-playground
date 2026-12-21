@@ -98,16 +98,16 @@ const CAPTIONS: Caption[] = [
   st(560, T.swapHttp, PIN, "那平常網址怎麼沒寫？\nhttps 預設走「443」"),
   st(T.swapHttp, 830, PIN, "http 預設走「80」\n瀏覽器自動幫你填好"),
   st(830, T.bounce, PIN, "如果寄到「8080」呢？"),
-  st(T.bounce, 1050, PIN, "窗口沒人顧，沒有程式在「監聽」\n信被退回：拒絕連線"),
-  st(1050, 1205, PIN, "回到小點「自己的電腦」\n打 npm run dev……"),
-  st(1205, T.lhIn, PIN, "等於請一個程式\n坐到「3000 號窗口」等信"),
-  st(T.lhIn, 1440, PIN, "「localhost」就是「自己這台電腦」\n門牌固定是 127.0.0.1"),
+  st(T.bounce, 1050, PIN, "這個窗口沒有程式「監聽」\n信被退回，連線失敗"),
+  st(1050, 1205, PIN, "回到小點「自己的電腦」\n啟動一個開發專案……"),
+  st(1205, T.lhIn, PIN, "這個專案設定坐「3000 號窗口」\n程式就在那裡等信"),
+  st(T.lhIn, 1440, PIN, "「localhost」指自己這台電腦\n常見門牌是 127.0.0.1"),
   st(1440, 1630, PIN, "信不出門、不經過路由器\n直接送到「自己的窗口」"),
-  st(1630, T.bump, PIN, "再開一個專案\n也想坐 3000？"),
-  st(T.bump, 1890, PIN, "窗口「已被占用」\n只好換到 3001"),
+  st(1630, T.bump, PIN, "再開一個專案\n也設定要坐 3000？"),
+  st(T.bump, 1890, PIN, "這個工具發現 3000 被占用\n改試 3001 號窗口"),
   st(1890, 2060, PIN, "小點把「localhost:3000」\n傳給隔壁的小灰"),
   st(2060, T.summary, PIN, "小灰的 localhost\n是「小灰自己的電腦」\n那裡沒人顧 → 連不到"),
-  { from: AT.build, to: AT.build + 150, label: "// Build it", text: "打開終端機試試看" },
+  { from: AT.build, to: AT.build + 150, label: "// Build it", text: "打開終端機試試看\n（先確認 3000 沒被占用）" },
   { from: AT.build + 150, to: AT.end, label: "// Build it", text: "Windows PowerShell\n請打「curl.exe」" },
 ];
 
@@ -519,8 +519,8 @@ const Stage: React.FC = () => {
 const SUMMARY = [
   { n: "1", title: "門牌（IP）→ 哪台電腦", detail: "像地址，只帶你到這棟樓" },
   { n: "2", title: "窗口（port）→ 哪個程式", detail: "https 443、http 80 自動填" },
-  { n: "3", title: "窗口要有程式在「監聽」", detail: "沒人顧 → 拒絕連線；一個窗口只坐一個" },
-  { n: "4", title: "localhost = 自己這台電腦", detail: "127.0.0.1，別人連不到" },
+  { n: "3", title: "窗口要有程式在「監聽」", detail: "沒人顧可能連不上，同一窗口通常不能重複占用" },
+  { n: "4", title: "localhost = 自己這台電腦", detail: "常見門牌 127.0.0.1，別人連不到" },
 ];
 
 const Summary: React.FC<{ frame: number }> = ({ frame }) => (
@@ -589,16 +589,16 @@ const OUTPUT = [
   "curl: (7) Failed to connect to localhost port 3000",
   "      after 0 ms: Couldn't connect to server",
   " ",
-  "$ npm run dev",
+  "$ npm run dev            # sample: Next.js-style",
   "  - Local:   http://localhost:3000",
-  "$ npm run dev            # 另一個專案",
+  "$ npm run dev            # sample: 2nd project",
   "  ⚠ Port 3000 is in use, trying 3001 instead.",
 ];
 const CALLOUTS = [
   { line: 1, at: 160, tag: "port 443", text: "沒寫 port，https 自動走「443」" },
-  { line: 4, at: 230, tag: "(7)", text: "3000 沒人顧 →「拒絕連線」" },
-  { line: 8, at: 300, tag: "Local", text: "程式坐到「3000 號窗口」" },
-  { line: 10, at: 370, tag: "in use", text: "窗口「已被占用」，換 3001" },
+  { line: 4, at: 230, tag: "(7)", text: "連線失敗，可能沒人在監聽" },
+  { line: 8, at: 300, tag: "Local", text: "示意：這個專案坐 3000 號窗口" },
+  { line: 10, at: 370, tag: "in use", text: "示意：工具發現被占用，改試 3001" },
 ];
 
 // ---------------------------------------------------------------------------
