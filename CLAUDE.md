@@ -8,6 +8,7 @@
 
 | 情境 | 必讀並執行 |
 | --- | --- |
+| 準備發布文案（僅手動發布） | [.claude/skills/video-publish/SKILL.md](.claude/skills/video-publish/SKILL.md) |
 | Issue 提案、換一批 | [.claude/skills/video-proposal/SKILL.md](.claude/skills/video-proposal/SKILL.md) |
 | Issue 選定單題並要求製作，或直接指定單題製作 | [.claude/skills/video-production/SKILL.md](.claude/skills/video-production/SKILL.md) |
 | 影片 PR 修正或補證據 | [.claude/skills/video-revision/SKILL.md](.claude/skills/video-revision/SKILL.md) |
