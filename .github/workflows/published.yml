@@ -1,10 +1,10 @@
 name: Clean published video previews
 
 on:
-  pull_request_target:
+  pull_request:
     types: [labeled]
 
-# Only run trusted base workflow code. Never check out or execute PR content.
+# No checkout. Skip forks and verify the current label before deleting artifacts.
 permissions:
   actions: write
   pull-requests: read
