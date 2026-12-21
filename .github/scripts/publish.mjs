@@ -45,7 +45,7 @@ export function plan(input, asset, account, repo) {
   return {code, url};
 }
 
-export async function youtube(input, video, account, credentials) {
+export async function youtubeAuth(account, credentials) {
   const {CLIENT_ID, CLIENT_SECRET, REFRESH_TOKEN} = credentials;
   check(CLIENT_ID && CLIENT_SECRET && REFRESH_TOKEN, 'Missing YouTube credentials');
   const {access_token} = await json('https://oauth2.googleapis.com/token', {
@@ -56,7 +56,12 @@ export async function youtube(input, video, account, credentials) {
   const headers = bearer(access_token);
   const channel = await json('https://www.googleapis.com/youtube/v3/channels?part=id&mine=true', {headers});
   check(channel.items?.length === 1 && channel.items[0].id === account, 'Wrong YouTube channel');
-  const session = await request('https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status', {
+  return headers;
+}
+
+export async function youtube(input, video, account, credentials) {
+  const headers = await youtubeAuth(account, credentials);
+  const session = await request('https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status&notifySubscribers=false', {
     method:'POST', headers:{...headers, 'Content-Type':'application/json',
       'X-Upload-Content-Type':'video/mp4', 'X-Upload-Content-Length':String(video.length)},
     body:JSON.stringify({snippet:{title:input.title, description:input.caption}, status:{
@@ -66,7 +71,23 @@ export async function youtube(input, video, account, credentials) {
   check(dest.protocol === 'https:' && dest.hostname.endsWith('.googleapis.com'), 'Invalid upload host');
   const result = await json(dest, {method:'PUT', headers:{...headers,'Content-Type':'video/mp4'}, body:video});
   check(/^[\w-]+$/.test(result.id || ''), 'Missing YouTube receipt');
-  return 'https://youtu.be/' + result.id + ' · ' + result.status?.privacyStatus + ' · ' + result.status?.uploadStatus;
+  const link = 'https://youtu.be/' + result.id;
+  if (env.GITHUB_STEP_SUMMARY) summary('YouTube 已收到影片 ' + link + '。若後續檢查中斷，請先到 Studio 查看，避免重複上傳。');
+  return verifyYoutube(result.id, input.visibility, headers);
+}
+
+export async function verifyYoutube(id, visibility, headers, pause = wait) {
+  for (let attempt = 0; attempt < 30; attempt++) {
+    const info = await json('https://www.googleapis.com/youtube/v3/videos?part=status&id=' + id, {headers});
+    const status = info.items?.[0]?.status;
+    if (status) {
+      check(status.privacyStatus === visibility, 'Unexpected visibility. Check YouTube Studio before retrying');
+      if (status.uploadStatus === 'processed') return 'https://youtu.be/' + id + ' · ' + visibility + ' · processed';
+      check(status.uploadStatus === 'uploaded', 'Processing failed. Check YouTube Studio before retrying');
+    }
+    await pause(15000);
+  }
+  throw new Error('Processing still unconfirmed. Check YouTube Studio before retrying');
 }
 
 export async function meta(input, url, account, token, pause = wait) {
@@ -105,6 +126,12 @@ async function main(stage) {
   const api = 'https://api.github.com/repos/' + repo;
   const account = env.ACCOUNT_ID;
   const file = env.RUNNER_TEMP + '/social-asset.json';
+  if (stage === 'youtube-check') {
+    check(platform === 'youtube' && mode === 'preview', 'Only for YouTube preview');
+    await youtubeAuth(account, env);
+    summary('YouTube OAuth 與目標頻道核對成功，未上傳。');
+    return;
+  }
   if (stage === 'plan') {
     const headers = bearer(env.GH_TOKEN);
     const release = await json(api + '/releases/tags/' + tag, {headers});

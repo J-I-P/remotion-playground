@@ -50,6 +50,14 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Check YouTube credentials and channel without uploading
+        if: inputs.platform == 'youtube' && inputs.mode == 'preview'
+        env:
+          ACCOUNT_ID: ${{ vars.ACCOUNT_ID }}
+          CLIENT_ID: ${{ secrets.CLIENT_ID }}
+          CLIENT_SECRET: ${{ secrets.CLIENT_SECRET }}
+          REFRESH_TOKEN: ${{ secrets.REFRESH_TOKEN }}
+        run: node .github/scripts/publish.mjs youtube-check
       - name: Validate release and prepare confirmation
         id: plan
         env:

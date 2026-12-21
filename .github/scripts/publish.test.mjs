@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {plan,meta,youtube} from './publish.mjs';
+import {plan,meta,youtube,youtubeAuth,verifyYoutube} from './publish.mjs';
 
 const input = {mode:'preview', platform:'youtube', title:'DNS', caption:'測試', visibility:'private',
   audience:'general', release_tag:'DnsShort-abcdef0'};
@@ -52,7 +52,8 @@ for (const platform of ['threads','instagram']) {
 test('YouTube sends approved metadata and media', async t => {
   const calls = mock(t,[{access_token:'fake'}, {items:[{id:'123'}]},
     new Response(null,{headers:{location:'https://www.googleapis.com/session'}}),
-    {id:'example',status:{privacyStatus:'private',uploadStatus:'uploaded'}}]);
+    {id:'example',status:{privacyStatus:'private',uploadStatus:'uploaded'}},
+    {items:[{status:{privacyStatus:'private',uploadStatus:'processed'}}]}]);
   const receipt = await youtube(input,Buffer.from('mp4'),'123',{CLIENT_ID:'a',CLIENT_SECRET:'b',REFRESH_TOKEN:'c'});
   assert.match(receipt,/private/);
   assert.equal(JSON.parse(calls[2].body).status.selfDeclaredMadeForKids,false);
@@ -63,3 +64,24 @@ test('Wrong Meta account stops before container creation',async t=>{
   await assert.rejects(meta({platform:'threads'},'url','123','fake'),/Wrong/);
   assert.equal(calls.length,1);
 });
+test('YouTube preview refreshes credentials and checks channel without creating a video', async t => {
+  const requests = mock(t,[{access_token:'fake'}, {items:[{id:'123'}]}]);
+  await youtubeAuth('123',{CLIENT_ID:'a',CLIENT_SECRET:'b',REFRESH_TOKEN:'c'});
+  assert.equal(requests.length,2);
+  assert.match(requests[1].url,/channels.*mine=true/);
+});
+test('YouTube blocks mismatched channels before upload',async t => {
+  const requests = mock(t,[{access_token:'fake'},{items:[{id:'456'}]}]);
+  await assert.rejects(youtube(input,Buffer.alloc(0),'123',{CLIENT_ID:'a',CLIENT_SECRET:'b',REFRESH_TOKEN:'c'}),/Wrong/);
+  assert.equal(requests.length,2);
+});
+test('YouTube waits for processing without resending the MP4',async t=>{
+  mock(t,['uploaded','processed'].map(uploadStatus=>({items:[{status:{privacyStatus:'private',uploadStatus}}]})));
+  assert.match(await verifyYoutube('abc','private',{},async()=>{}),/processed/);
+});
+for (const [privacyStatus,uploadStatus] of [['private','rejected'],['public','processed']]) {
+  test('YouTube fails on '+privacyStatus+' '+uploadStatus, async t=>{
+    mock(t,[{items:[{status:{privacyStatus,uploadStatus}}]}]);
+    await assert.rejects(verifyYoutube('abc','private',{}),/Studio/);
+  });
+}
