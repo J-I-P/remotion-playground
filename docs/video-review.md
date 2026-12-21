@@ -169,3 +169,7 @@ Action 在切換工作分支前讀取 main 的規則，將內容放入 Claude �
 製作與修正推送後，Claude 須依提示寫出未追蹤的 `out/review/target.json`，例如
 `{"pr":21,"sha":"0123456789abcdef0123456789abcdef01234567","composition":"TcpShort"}`。
 缺檔或版本不符會失敗。獨立工作從同倉庫 PR head 安裝依賴、檢查型別、完整渲染並驗證 artifact 上傳。已 published 跳過上傳。預覽 artifact 與手動 Release 是不同交付管道。
+
+## 社群發布
+
+以 `@claude video-publish` 準備文案，再依[手動發布指南](video-publish.md)選擇平台與確認上傳。

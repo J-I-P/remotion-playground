@@ -7,8 +7,9 @@ function route(event) {
     (issue.title.startsWith('@claude ') ? issue.title : issue.body);
   const request = body.split('\n').filter(line => !line.trimStart().startsWith('>')).join(' ')
     .replace(/^@claude +/, '').trim();
-  const explicit = request.match(/^\/?video-(proposal|production|revision|review|recheck)(?=\s|$)/);
+  const explicit = request.match(/^\/?video-(proposal|production|revision|review|recheck|publish)(?=\s|$)/);
   if (explicit) {
+    if (explicit[1] === "publish") return "video-publish";
     if (pr !== ['revision', 'review', 'recheck'].includes(explicit[1]))
       throw Error('Use an Issue for proposal/production and a PR for revision/review/recheck');
     return 'video-' + explicit[1];

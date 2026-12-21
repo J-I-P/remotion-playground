@@ -3,6 +3,8 @@ const assert = require('node:assert/strict');
 const {prepare} = require('./claude.cjs');
 
 for (const [pr, request, expected] of [
+  [false, 'video-publish 準備三平台文案', 'video-publish'],
+  [true, 'video-publish YouTube', 'video-publish'],
   [false, '請提出 3 個題目，等我選定再做', 'video-proposal'],
   [false, '我選第 2 題，請開始製作', 'video-production'],
   [true, '請依審核結果修正 TCP-7', 'video-revision'],

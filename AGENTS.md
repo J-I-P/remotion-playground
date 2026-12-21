@@ -12,3 +12,5 @@
 先判斷是否為複審。無法自動載入時直接讀對應檔案。舊分支可從 main 取得規則，影片仍以 PR head 為準。每次讀 docs/episodes.md、docs/video-review.md 及作者最後決定。無法取得的資料列為缺口。
 
 整集查核須附 SHA、時間碼、證據、渲染範圍和限制。回覆到獲授權的任務管道。一般程式碼 review 保留原用途，影片 PR 優先指出變更造成的知識錯誤，合理的科普簡化不列缺陷。
+
+影片發布準備請讀 [.agents/skills/video-publish/SKILL.md](.agents/skills/video-publish/SKILL.md)。實際發布由作者在 GitHub Actions 手動確認。

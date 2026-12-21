@@ -1,0 +1,75 @@
+name: Publish video
+run-name: ${{ inputs.mode }} · ${{ inputs.platform }} · ${{ inputs.release_tag }}
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: 已審核的 Release tag，例如 DnsShort-d8a6555
+        required: true
+      platform:
+        type: choice
+        options: [youtube, instagram, threads]
+        required: true
+      title:
+        description: YouTube 標題（其他平台留空）
+      caption:
+        description: 說明或貼文
+        required: true
+      visibility:
+        description: YouTube 可見性（Meta 依帳號設定）
+        type: choice
+        options: [private, unlisted, public]
+      audience:
+        description: YouTube 兒童內容設定
+        type: choice
+        options: [unspecified, general, made-for-kids]
+      mode:
+        type: choice
+        options: [preview, publish]
+        default: preview
+        required: true
+      confirmation:
+        description: 預覽留空。發布時填入預覽確認碼
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: social-${{ inputs.platform }}-${{ inputs.release_tag }}
+  cancel-in-progress: false
+jobs:
+  upload:
+    if: github.ref == 'refs/heads/main'
+    environment: social-${{ inputs.platform }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: .github/scripts
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check YouTube credentials and channel without uploading
+        if: inputs.platform == 'youtube' && inputs.mode == 'preview'
+        env:
+          ACCOUNT_ID: ${{ vars.ACCOUNT_ID }}
+          CLIENT_ID: ${{ secrets.CLIENT_ID }}
+          CLIENT_SECRET: ${{ secrets.CLIENT_SECRET }}
+          REFRESH_TOKEN: ${{ secrets.REFRESH_TOKEN }}
+        run: node .github/scripts/publish.mjs youtube-check
+      - name: Validate release and prepare confirmation
+        id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ACCOUNT_ID: ${{ vars.ACCOUNT_ID }}
+        run: node .github/scripts/publish.mjs plan
+      - name: Send confirmed video
+        if: inputs.mode == 'publish' && steps.plan.outputs.confirmed == 'true'
+        env:
+          ACCOUNT_ID: ${{ vars.ACCOUNT_ID }}
+          ACCESS_TOKEN: ${{ secrets.ACCESS_TOKEN }}
+          CLIENT_ID: ${{ secrets.CLIENT_ID }}
+          CLIENT_SECRET: ${{ secrets.CLIENT_SECRET }}
+          REFRESH_TOKEN: ${{ secrets.REFRESH_TOKEN }}
+        run: node .github/scripts/publish.mjs send
