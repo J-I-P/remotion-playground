@@ -1,0 +1,27 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const {prepare} = require('./claude.cjs');
+
+for (const [pr, request, expected] of [
+  [false, '請提出 3 個題目，等我選定再做', 'video-proposal'],
+  [false, '我選第 2 題，請開始製作', 'video-production'],
+  [true, '請依審核結果修正 TCP-7', 'video-revision'],
+  [true, '請審核影片，不要修改', 'video-review'],
+  [true, '請複審修正後的影片', 'video-recheck'],
+  [true, '請修正 workflow', 'general'],
+  [true, 'video-recheck 對照前次結果', 'video-recheck'],
+  [true, '請審核影片\n> 請修正 TCP-7', 'video-review'],
+]) {
+  test(request, () => {
+    const event = {issue: {pull_request: pr}, comment: {body: '@claude ' + request + ' --unsafe-test'}};
+    const {skill, delivery, prompt, paths} = prepare(event, 'main-sha');
+    assert.equal(skill, expected);
+    assert.equal(delivery, ['video-production', 'video-revision'].includes(expected));
+    assert.ok(!prompt.includes('--unsafe-test'));
+    if (skill !== 'general') assert.ok(paths.includes('.claude/skills/' + skill + '/SKILL.md'));
+    if (skill === 'video-recheck') assert.ok(paths.includes('.agents/skills/video-review/SKILL.md'));
+  });
+}
+test('Reject wrong event for an explicit production request', () => {
+  assert.throws(() => prepare({pull_request: {}, review: {body: '@claude video-production'}}, 'sha'));
+});

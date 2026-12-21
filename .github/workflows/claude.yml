@@ -44,6 +44,10 @@ jobs:
             return current.state === 'open' && current.head.repo?.id === context.payload.repository.id;
 
   claude:
+    outputs:
+      pr: ${{ steps.target.outputs.pr }}
+      sha: ${{ steps.target.outputs.sha }}
+      composition: ${{ steps.target.outputs.composition }}
     needs: authorize
     if: needs.authorize.outputs.allowed == 'true'
     runs-on: ubuntu-latest
@@ -57,7 +61,20 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
-          fetch-depth: 1
+          ref: refs/heads/main
+          persist-credentials: false
+
+      - name: Load workflow rules from main before Claude switches branches
+        id: rules
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const sha = (await exec.getExecOutput('git', ['rev-parse', 'HEAD'])).stdout.trim();
+            const rules = require('./.github/scripts/claude.cjs').prepare(context.payload, sha);
+            core.setOutput('delivery', rules.delivery);
+            core.setOutput('args', "--append-system-prompt '" + rules.prompt.replaceAll("'", "’") + "'");
+            await core.summary.addHeading(rules.skill, 3).addRaw('Loaded from main @ ' + sha)
+              .addList(rules.paths).write();
 
       - name: Run Claude Code
         id: claude
@@ -66,50 +83,103 @@ jobs:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
 
           # Keep mention mode and the original author request. Never interpolate event text here.
-          claude_args: >-
-            --append-system-prompt "影片任務請先依 CLAUDE.md 選擇並讀取對應 SKILL.md。Issue 提案用 video-proposal，明確選定並要求製作用 video-production，PR 修正用 video-revision，PR 初審或複審用 video-review 且只回報。只執行作者本次授權的階段。"
-
+          claude_args: ${{ steps.rules.outputs.args }}
           # This is an optional setting that allows Claude to read CI results on PRs
           additional_permissions: |
             actions: read
 
-      - name: Identify the video PR by its rendered commit
-        id: preview
+      - name: Record Claude result
+        if: always()
+        run: echo "Claude Code — ${{ steps.claude.outcome }}" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Require a matching open PR and full head SHA
+        id: target
+        if: steps.rules.outputs.delivery == 'true'
         uses: actions/github-script@v7
         with:
           script: |
             const fs = require('node:fs');
-            const dir = 'out/review';
-            if (!fs.existsSync(dir)) return;
-            const files = fs.readdirSync(dir, {recursive: true})
-              .filter(f => /^[^/]+\/[^/]+[.]mp4$/.test(f));
-            if (!files.length) return;
-            const match = files[0].match(/^([A-Za-z0-9_-]+)\/\1-([a-f0-9]{7,40})[.]mp4$/);
-            if (files.length !== 1 || !match)
-              throw Error('Expected one Composition/Composition-SHA.mp4');
-            const file = dir + '/' + files[0];
-            if (!fs.lstatSync(file).isFile() || fs.realpathSync(file) !== process.cwd() + '/' + file)
-              throw Error('Expected a regular file inside out/review');
+            const path = 'out/review/target.json';
+            if (!fs.existsSync(path) || fs.realpathSync(path) !== process.cwd() + '/' + path ||
+                !fs.statSync(path).isFile() || fs.statSync(path).size > 1024)
+              throw Error('Missing or invalid delivery manifest ' + path);
+            const {pr, sha, composition} = JSON.parse(fs.readFileSync(path, 'utf8'));
             const {issue, pull_request, repository} = context.payload;
-            const number = pull_request?.number ?? (issue?.pull_request ? issue.number : null);
-            const prs = number
-              ? [(await github.rest.pulls.get({...context.repo, pull_number: number})).data]
-              : await github.paginate(github.rest.pulls.list, {...context.repo, state: 'open', per_page: 100});
-            const candidates = prs.filter(pr => pr.head.repo?.id === repository.id &&
-              pr.state === 'open' && pr.head.sha.startsWith(match[2]));
-            if (candidates.length !== 1) throw Error('Cannot identify a unique video PR for this commit');
-            const pr = candidates[0];
-            if (pr.labels.some(label => label.name === 'published')) {
-              core.notice('Already published. Skipping preview upload.');
+            const source = pull_request?.number ?? (issue?.pull_request && issue.number);
+            if (!Number.isSafeInteger(pr) || pr < 1 || (source && pr !== source) ||
+                typeof sha !== 'string' || !/^[a-f0-9]{40}$/.test(sha) ||
+                typeof composition !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9_-]{0,99}$/.test(composition))
+              throw Error('Invalid PR, SHA or composition');
+            const {data} = await github.rest.pulls.get({...context.repo, pull_number: pr});
+            if (data.state !== 'open' || data.head.repo?.id !== repository.id || data.head.sha !== sha)
+              throw Error('Expected current same-repository PR head');
+            if (data.labels.some(l => l.name === 'published')) {
+              await core.summary.addRaw('Already published, skipping preview.').write();
               return;
             }
-            core.setOutput('pr', String(pr.number));
-            core.setOutput('file', file);
+            core.setOutput('pr', pr);
+            core.setOutput('sha', sha);
+            core.setOutput('composition', composition);
+            await core.summary.addRaw('PR #' + pr + ' · ' + composition + ' @ ' + sha).write();
 
+  verify:
+    needs: claude
+    if: needs.claude.outputs.pr != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      pull-requests: read
+      actions: read
+    env:
+      SHA: ${{ needs.claude.outputs.sha }}
+      ID: ${{ needs.claude.outputs.composition }}
+      PR: ${{ needs.claude.outputs.pr }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.claude.outputs.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --no-audit --no-fund
+      - id: types
+        run: npm run typecheck
+      - id: render
+        run: |
+          file="$RUNNER_TEMP/$ID-$SHA.mp4"
+          npx --no-install remotion render src/index.ts "$ID" "$file" --codec=h264
+          test -s "$file" && test ! -L "$file" || exit 1
+          echo "file=$file" >> "$GITHUB_OUTPUT"
+      - name: Check head and publication status again
+        id: current
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const {data} = await github.rest.pulls.get({...context.repo, pull_number: Number(process.env.PR)});
+            if (data.state !== 'open' || data.head.sha !== process.env.SHA) throw Error('Stale preview');
+            core.setOutput('published', data.labels.some(l => l.name === 'published'));
       - name: Save one review MP4 for this PR
-        if: steps.preview.outputs.pr != ''
+        id: upload
+        if: steps.current.outputs.published == 'false'
         uses: actions/upload-artifact@v4
         with:
-          name: video-review-pr-${{ steps.preview.outputs.pr }}-${{ github.run_id }}-${{ github.run_attempt }}
-          path: ${{ steps.preview.outputs.file }}
+          name: video-review-pr-${{ needs.claude.outputs.pr }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ steps.render.outputs.file }}
           if-no-files-found: error
+      - name: Verify uploaded artifact
+        id: receipt
+        if: steps.upload.outcome == 'success'
+        uses: actions/github-script@v7
+        env:
+          ARTIFACT_ID: ${{ steps.upload.outputs.artifact-id }}
+        with:
+          script: |
+            const {data} = await github.rest.actions.getArtifact({...context.repo, artifact_id: Number(process.env.ARTIFACT_ID)});
+            if (data.expired || !data.size_in_bytes || data.workflow_run?.id !== context.runId)
+              throw Error('Missing or invalid artifact receipt');
+      - if: always()
+        run: |
+          echo "PR #$PR · $ID @ $SHA" >> "$GITHUB_STEP_SUMMARY"
+          echo "Typecheck ${{ steps.types.outcome }} · Render ${{ steps.render.outcome }} · Upload ${{ steps.upload.outcome }} · Receipt ${{ steps.receipt.outcome }}" >> "$GITHUB_STEP_SUMMARY"
