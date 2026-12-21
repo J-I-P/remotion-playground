@@ -79,16 +79,40 @@
 
 ## 觸發與排查
 
+| 作者留言位置 | 任務 | 執行規範 |
+| --- | --- | --- |
+| Issue | 提案、換一批 | [video-proposal](../.claude/skills/video-proposal/SKILL.md) |
+| Issue | 選題並開始製作 | [video-production](../.claude/skills/video-production/SKILL.md) |
+| PR | 影片初審 | [video-review](../.agents/skills/video-review/SKILL.md) |
+| PR | 依報告修正 | [video-revision](../.claude/skills/video-revision/SKILL.md) |
+| PR | 影片複審 | [video-recheck](../.agents/skills/video-recheck/SKILL.md) |
+
+Claude Action 保留原始留言並附加選擇 Skill 的提示。Codex 沿用 GitHub 雲端任務，範例以 $ 加上 Skill 名稱明確指定。原本的「影片初審」「影片複審」也可由 AGENTS.md 指引。這些規則在代理接到任務後生效，不會自行建立任務或串接下一個代理。
+
 先看[影片主題索引](episodes.md)。以下各行分別由作者發送。提案、選題在 Issue，初審、修正、複審在 PR 對話。
 
 ```text
 @claude 提案
 @claude 我選第 2 題，開始製作
-@codex 影片初審，依 AGENTS.md 查核最新 PR 整集並抽幀，回報時間碼與證據，不改檔。
+@codex 影片初審，使用 $video-review，依 AGENTS.md 查核最新 PR 整集並抽幀，回報時間碼與證據，不改檔。
 @claude 修正必修項目，沿用本 PR，逐項附驗證結果。
-@codex 影片複審，依 AGENTS.md 對照前次報告與最新提交，抽幀並逐項回報，不改檔。
+@codex 影片複審，使用 $video-recheck，依 AGENTS.md 對照前次報告與最新提交，抽幀並逐項回報，不改檔。
 ```
 
 Claude 接受具寫入權限的真人以小寫標記加空格及指令開頭的新留言、審查或新 Issue 標題及內文。PR 限本庫開啟中的分支。編輯、指派、引用範例不啟動。到 Actions → Claude Code 查看 authorize 與 claude 兩個工作。
 
 Codex 使用既有 GitHub 整合，短句是任務提示。若只收到程式碼審查或沒有雲端任務，直接在 Codex 雲端貼上 PR 連結、最新 SHA 和上方完整審核要求。只有附時間碼與證據的報告才算完成。若報告只出現在任務頁，請將報告貼回 PR 再要求修正。
+
+## 待審影片
+
+本機直接開啟 `out/review/`。此目錄受 .gitignore 排除，每個版本按 Composition ID 與受測提交短 SHA 命名。請從已提交且乾淨的工作目錄執行，將範例 ID 換成本集。修正後重新渲染並標明新版本。
+
+```sh
+mkdir -p out/review
+id=DnsShort
+npx --no-install remotion render src/index.ts "$id" "out/review/$id-$(git rev-parse --short HEAD).mp4" --codec=h264
+```
+
+在 GitHub 上，Claude 工作成功結束後，若該目錄有 MP4，工作流程會將其存為本次執行的 Artifact。從 PR 的 Claude 執行連結進入 Actions 摘要，於 Artifacts 下載 video-review 開頭的壓縮檔，解壓後播放。提案不產生影片。附件依 GitHub 儲存庫的存取權限與保留期限管理，可能產生 Actions 儲存用量。勿放入私人或無權分享的素材。下載後核對 SHA，過期可依原提交重新渲染。
+
+審核通過只代表內容確認。社群發布後另記錄發布連結與版本。目前沒有依 PR 合併、審核狀態或發布狀態自動刪檔的機制。

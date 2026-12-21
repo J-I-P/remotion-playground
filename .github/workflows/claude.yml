@@ -65,6 +65,18 @@ jobs:
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
 
+          # Keep mention mode and the original author request. Never interpolate event text here.
+          claude_args: >-
+            --append-system-prompt "影片任務請先依 CLAUDE.md 選擇並讀取對應 SKILL.md。Issue 提案用 video-proposal，明確選定並要求製作用 video-production，PR 修正用 video-revision。只執行作者本次授權的階段。"
+
           # This is an optional setting that allows Claude to read CI results on PRs
           additional_permissions: |
             actions: read
+
+      - name: Save review MP4 for this run
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: video-review-${{ github.run_id }}-${{ github.run_attempt }}
+          path: out/review/*.mp4
+          if-no-files-found: ignore
