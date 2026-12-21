@@ -81,10 +81,12 @@ jobs:
             const fs = require('node:fs');
             const dir = 'out/review';
             if (!fs.existsSync(dir)) return;
-            const files = fs.readdirSync(dir).filter(f => f.endsWith('.mp4'));
+            const files = fs.readdirSync(dir, {recursive: true})
+              .filter(f => /^[^/]+\/[^/]+[.]mp4$/.test(f));
             if (!files.length) return;
-            const match = files[0].match(/^[A-Za-z0-9_-]+-([a-f0-9]{7,40})[.]mp4$/);
-            if (files.length !== 1 || !match) throw Error('Expected one Composition-SHA.mp4');
+            const match = files[0].match(/^([A-Za-z0-9_-]+)\/\1-([a-f0-9]{7,40})[.]mp4$/);
+            if (files.length !== 1 || !match)
+              throw Error('Expected one Composition/Composition-SHA.mp4');
             const file = dir + '/' + files[0];
             if (!fs.lstatSync(file).isFile() || fs.realpathSync(file) !== process.cwd() + '/' + file)
               throw Error('Expected a regular file inside out/review');
@@ -94,7 +96,7 @@ jobs:
               ? [(await github.rest.pulls.get({...context.repo, pull_number: number})).data]
               : await github.paginate(github.rest.pulls.list, {...context.repo, state: 'open', per_page: 100});
             const candidates = prs.filter(pr => pr.head.repo?.id === repository.id &&
-              pr.state === 'open' && pr.head.sha.startsWith(match[1]));
+              pr.state === 'open' && pr.head.sha.startsWith(match[2]));
             if (candidates.length !== 1) throw Error('Cannot identify a unique video PR for this commit');
             const pr = candidates[0];
             if (pr.labels.some(label => label.name === 'published')) {
