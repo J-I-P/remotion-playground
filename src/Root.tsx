@@ -3,7 +3,6 @@ import { FPS as SHORT_FPS, shortDuration, StepShort } from "./shorts/StepShort";
 import { autoBookkeeping } from "./shorts/episodes/auto-bookkeeping";
 import { HTTPS_LOCK_FRAMES, HttpsLockShort } from "./shorts/https-lock/HttpsLockShort";
 import { DNS_FRAMES, DnsShort } from "./shorts/dns/DnsShort";
-import { YPinLabBoot, TOTAL_FRAMES, FPS } from "./YPinLabBoot/YPinLabBoot";
 
 // Episode data holds React components (the phone screens), which can't go
 // through Composition props, so each episode gets a tiny wrapper.
@@ -14,14 +13,6 @@ const AutoBookkeepingShort: React.FC = () => (
 export const RemotionRoot: React.FC = () => {
   return (
     <>
-      <Composition
-        id="YPinLabBoot"
-        component={YPinLabBoot}
-        durationInFrames={TOTAL_FRAMES}
-        fps={FPS}
-        width={1080}
-        height={1920}
-      />
       {/* Step-by-step Short template; one Composition per episode. */}
       <Composition
         id="AutoBookkeepingShort"
