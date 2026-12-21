@@ -98,7 +98,7 @@ const CAPTIONS: Caption[] = [
   st(560, T.swapHttp, PIN, "那平常網址怎麼沒寫？\nhttps 預設走「443」"),
   st(T.swapHttp, 830, PIN, "http 預設走「80」\n瀏覽器自動幫你填好"),
   st(830, T.bounce, PIN, "如果寄到「8080」呢？"),
-  st(T.bounce, 1050, PIN, "窗口沒人顧，可能沒有程式在「監聽」\n信被退回：連線失敗"),
+  st(T.bounce, 1050, PIN, "這個窗口沒有程式「監聽」\n信被退回，連線失敗"),
   st(1050, 1205, PIN, "回到小點「自己的電腦」\n啟動一個開發專案……"),
   st(1205, T.lhIn, PIN, "這個專案設定坐「3000 號窗口」\n程式就在那裡等信"),
   st(T.lhIn, 1440, PIN, "「localhost」指自己這台電腦\n常見門牌是 127.0.0.1"),
@@ -519,7 +519,7 @@ const Stage: React.FC = () => {
 const SUMMARY = [
   { n: "1", title: "門牌（IP）→ 哪台電腦", detail: "像地址，只帶你到這棟樓" },
   { n: "2", title: "窗口（port）→ 哪個程式", detail: "https 443、http 80 自動填" },
-  { n: "3", title: "窗口要有程式在「監聽」", detail: "沒人顧 → 拒絕連線；一個窗口只坐一個" },
+  { n: "3", title: "窗口要有程式在「監聽」", detail: "沒人顧可能連不上，同一窗口通常不能重複占用" },
   { n: "4", title: "localhost = 自己這台電腦", detail: "常見門牌 127.0.0.1，別人連不到" },
 ];
 
