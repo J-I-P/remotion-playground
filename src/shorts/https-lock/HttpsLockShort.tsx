@@ -66,8 +66,8 @@ const CAPTIONS: Caption[] = [
   { from: P + 1260, to: P + 1350, label: "// Pin it down", text: "鎖上沒有憑證機構的「印章」\n小點就不收" },
   { from: AT.build, to: AT.build + 130, label: "// Build it", text: "自己試試，在終端機輸入\ncurl -v https://example.com" },
   { from: AT.build + 130, to: AT.twist, label: "// Build it", text: "看這次連線用哪個「TLS 版本」\n憑證有沒有「驗證通過」" },
-  { from: AT.twist, to: AT.twist + 115, label: "// 最後提醒", text: "但注意：\n釣魚網站「一樣有鎖頭」" },
-  { from: AT.twist + 115, to: AT.end, label: "// 最後提醒", text: "鎖頭不保證「對方是好人」\n點進去前，先核對「網域」" },
+  { from: AT.twist, to: AT.twist + 115, label: "// 最後提醒 · 網址為示意", text: "但注意：\n釣魚網站「一樣有鎖頭」" },
+  { from: AT.twist + 115, to: AT.end, label: "// 最後提醒 · 網址為示意", text: "鎖頭不保證「對方是好人」\n點進去前，先核對「網域」" },
 ];
 
 // ---------------------------------------------------------------------------
@@ -79,13 +79,14 @@ const AddressBar: React.FC<{
   lockPulse: number; // 0..1
   mark?: { start: number; end: number; t: number }; // underline a typo
   insecure?: boolean; // http: no lock, the browser's "不安全" warning instead
-}> = ({ url, typed, lockPulse, mark, insecure = false }) => (
+  top?: number;
+}> = ({ url, typed, lockPulse, mark, insecure = false, top = 780 }) => (
   <div
     style={{
       position: "absolute",
       left: 70,
       right: 70,
-      top: 780,
+      top,
       height: 140,
       borderRadius: 70,
       backgroundColor: COLORS.surface,
@@ -238,22 +239,63 @@ const Hook: React.FC = () => {
   );
 };
 
+// Twist: the real shop and a look-alike side by side. The pair is made up
+// for the video (marked 示意) and differs in exactly one character, o → 0,
+// with the same suffix, so the highlight points at the whole difference.
+const REAL_URL = "https://shop.example";
+const FAKE_URL = "https://sh0p.example";
+const DIFF_AT = 10; // the o / 0
+const TWIST = { realType: [4, 24], fakeType: [34, 54], fakePulse: [54, 72], mark: 80 };
+const TWIST_BARS = [
+  { url: REAL_URL, top: 600, label: "原本的網站", type: TWIST.realType, pulse: null },
+  { url: FAKE_URL, top: 900, label: "釣魚網站（示意）", type: TWIST.fakeType, pulse: TWIST.fakePulse },
+] as const;
+
 const Twist: React.FC = () => {
   const f = useCurrentFrame();
-  const url = "https://shop-examp1e.com";
+  const marked = f >= TWIST.mark;
   return (
     <Scene duration={LEN.twist + XFADE}>
-      <AddressBar
-        url={url}
-        typed={Math.floor(interpolate(f, [4, 30], [0, url.length], clamp))}
-        lockPulse={Math.sin(fade(f, 30, 50) * Math.PI)}
-        mark={{ start: 18, end: 19, t: fade(f, 64, 68) }}
-      />
+      {TWIST_BARS.map((bar) => (
+        <div key={bar.url} style={{ opacity: fade(f, bar.type[0] - 4, bar.type[0]) }}>
+          <div style={{ position: "absolute", left: 110, top: bar.top - 52 }}>
+            <MonoLabel size={26} color={COLORS.muted}>{bar.label}</MonoLabel>
+          </div>
+          <AddressBar
+            top={bar.top}
+            url={bar.url}
+            typed={Math.floor(interpolate(f, [bar.type[0], bar.type[1]], [0, bar.url.length], clamp))}
+            lockPulse={bar.pulse ? Math.sin(fade(f, bar.pulse[0], bar.pulse[1]) * Math.PI) : 0}
+            mark={{ start: DIFF_AT, end: DIFF_AT + 1, t: fade(f, TWIST.mark, TWIST.mark + 4) }}
+          />
+        </div>
+      ))}
+      {marked && (
+        <div
+          style={{
+            position: "absolute",
+            top: 1080,
+            left: 0,
+            right: 0,
+            textAlign: "center",
+            opacity: pop(f, TWIST.mark + 6),
+            fontFamily: FONTS.body,
+            fontWeight: 700,
+            fontSize: 40,
+            color: COLORS.fg,
+          }}
+        >
+          只差一個字：<span style={{ fontFamily: FONTS.mono, color: COLORS.accent }}>o</span>
+          {" → "}
+          <span style={{ fontFamily: FONTS.mono, color: COLORS.accent }}>0</span>
+          ，兩邊都有鎖頭
+        </div>
+      )}
       <Hero
         x={540}
-        y={1240}
-        face={f >= 64 ? "(°ロ°)!" : "(・ω・)"}
-        squash={fade(f, 64, 68) - fade(f, 68, 78)}
+        y={1360}
+        face={marked ? "(°ロ°)!" : "(・ω・)"}
+        squash={fade(f, TWIST.mark, TWIST.mark + 4) - fade(f, TWIST.mark + 4, TWIST.mark + 14)}
       />
     </Scene>
   );
@@ -782,24 +824,26 @@ const Summary: React.FC<{ frame: number }> = ({ frame }) => (
 // it differs by machine and server, so the scene says so on screen. The
 // "(304)" is how this curl build prints TLS 1.3 (version 0x0304).
 const CMD = "$ curl -v https://example.com";
+// The handshake lines in between are left out ("* …") so the rest can be
+// set larger on a phone.
 const OUTPUT = [
   "* Connected to example.com (104.20.23.154) port 443",
-  "* (304) (OUT), TLS handshake, Client hello (1):",
-  "* (304) (IN), TLS handshake, Server hello (2):",
-  "* (304) (IN), TLS handshake, Certificate (11):",
+  "* …",
   "* SSL connection using TLSv1.3 / AEAD-CHACHA20-POLY1305-SHA256",
   "*  subject: CN=example.com",
   '*  subjectAltName: host "example.com" matched cert\'s "example.com"',
   "*  SSL certificate verify ok.",
   "< HTTP/2 200",
 ];
-// Smaller type so the longest real line fits without cutting it.
-const TERMINAL_LAYOUT = { fontSize: 22 };
+// The longest line (64 characters) fits at 24px with a little room:
+// 64 × 14.4px = 922px of the 972px inside the terminal. Below it, the highlighted line again at a
+// size a phone can read (LineLoupe), then the note and the callouts.
+const TERMINAL_LAYOUT = { fontSize: 24, lineHeight: 1.6, inset: 30, pad: 24, calloutTop: 1100 };
 // Which output line each callout points at, and when it appears.
 const CALLOUTS = [
-  { line: 4, at: 130, tag: "TLSv1.3", text: "這次連線的「版本」與加密套件" },
-  { line: 6, at: 195, tag: "matched", text: "憑證上的網域「對得上」網址" },
-  { line: 7, at: 260, tag: "verify ok", text: "這次連線的憑證「驗證通過」" },
+  { line: 2, at: 130, tag: "TLSv1.3", text: "這次連線的「版本」與加密套件" },
+  { line: 4, at: 195, tag: "matched", text: "憑證上的網域「對得上」網址" },
+  { line: 5, at: 260, tag: "verify ok", text: "這次連線的憑證「驗證通過」" },
 ];
 
 // Under the terminal: this is one real run, not the only possible output.
@@ -809,7 +853,7 @@ const OutputNote: React.FC = () => {
     <div
       style={{
         position: "absolute",
-        top: 1010,
+        top: 1040,
         left: 70,
         right: 70,
         opacity: fade(f, 120, 130) * (1 - fade(f, LEN.build, LEN.build + XFADE)),
@@ -819,6 +863,39 @@ const OutputNote: React.FC = () => {
       }}
     >
       ※ 實測輸出節錄，內容依環境而異
+    </div>
+  );
+};
+
+// The line the current callout points at, repeated large enough to read on
+// a phone. Wraps instead of cutting the line off.
+const LineLoupe: React.FC = () => {
+  const f = useCurrentFrame();
+  const current = [...CALLOUTS].reverse().find((c) => f >= c.at);
+  if (!current) return null;
+  const sinceSwitch = f - current.at;
+  return (
+    <div
+      style={{
+        position: "absolute",
+        top: 905,
+        left: 30,
+        right: 30,
+        opacity: Math.min(fade(sinceSwitch, 0, 8), 1 - fade(f, LEN.build, LEN.build + XFADE)),
+        padding: "16px 24px 16px 18px",
+        borderLeft: `6px solid ${COLORS.accent}`,
+        borderRadius: 12,
+        backgroundColor: "rgba(255,106,0,0.14)",
+        fontFamily: FONTS.mono,
+        fontWeight: 700,
+        fontSize: 30,
+        lineHeight: 1.4,
+        color: COLORS.fg,
+        whiteSpace: "pre-wrap",
+        overflowWrap: "anywhere",
+      }}
+    >
+      {OUTPUT[current.line]}
     </div>
   );
 };
@@ -846,7 +923,7 @@ const SFX = [
   { file: "alert.wav", at: AT.pin + B.fakeCross, volume: 0.4 }, // impostor rejected
   { file: "success.wav", at: AT.pin + B.summary + 10, volume: 0.4 }, // summary
   { file: "confirm.wav", at: AT.build + CALLOUTS[2].at, volume: 0.45 }, // verify ok
-  { file: "alert.wav", at: AT.twist + 64, volume: 0.4 }, // look-alike URL
+  { file: "alert.wav", at: AT.twist + TWIST.mark, volume: 0.4 }, // look-alike URL
   { file: "pop.wav", at: AT.end, volume: 0.4 }, // end card
 ];
 
@@ -871,6 +948,7 @@ export const HttpsLockShort: React.FC = () => (
     <Sequence from={AT.build} durationInFrames={LEN.build + XFADE}>
       <TerminalCallouts duration={LEN.build + XFADE} cmd={CMD} output={OUTPUT} callouts={CALLOUTS} layout={TERMINAL_LAYOUT} />
       <OutputNote />
+      <LineLoupe />
     </Sequence>
     <Sequence from={AT.twist} durationInFrames={LEN.twist + XFADE}>
       <Twist />
