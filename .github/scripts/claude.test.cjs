@@ -34,3 +34,14 @@ test('proposal issue template triggers video-proposal on open', () => {
   assert.ok(body.startsWith('@claude '));
   assert.equal(route({issue: {title: '［選題］', body}}), 'video-proposal');
 });
+
+test('only production and revision get extra Bash tools', () => {
+  const run = (pr, request) => prepare({
+    issue: {title: 't', body: '', ...(pr ? {pull_request: {}} : {})},
+    comment: {body: '@claude ' + request}
+  }, 'sha').tools;
+  assert.match(run(true, 'video-revision 修正'), /sudo python3/);
+  assert.match(run(false, 'video-production 第 1 題'), /remotion/);
+  assert.equal(run(true, 'video-review 初審'), '');
+  assert.equal(run(false, 'video-proposal'), '');
+});

@@ -72,7 +72,8 @@ jobs:
             const sha = (await exec.getExecOutput('git', ['rev-parse', 'HEAD'])).stdout.trim();
             const rules = require('./.github/scripts/claude.cjs').prepare(context.payload, sha);
             core.setOutput('delivery', rules.delivery);
-            core.setOutput('args', "--append-system-prompt '" + rules.prompt.replaceAll("'", "’") + "'");
+            const allow = rules.tools ? ' --allowedTools "' + rules.tools + '"' : '';
+            core.setOutput('args', "--append-system-prompt '" + rules.prompt.replaceAll("'", "’") + "'" + allow);
             await core.summary.addHeading(rules.skill, 3).addRaw('Loaded from main @ ' + sha)
               .addList(rules.paths).write();
 

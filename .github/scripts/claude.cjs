@@ -51,6 +51,11 @@ function prepare(event, sha) {
     ...docs,
     delivery ? '本 Action 由 CI 負責完整 MP4 渲染與 artifact 上傳。推送後務必寫入未提交的 out/review/target.json，格式 {"pr":123,"sha":"完整40位PR head SHA","composition":"TcpShort"}，換成實際值。不得將此檔提交。' : ''
   ].join('\n');
-  return {skill, paths, delivery, prompt};
+  // 只有製作與修正需要檢查、渲染與重跑實測。審核等其他流程維持預設權限。
+  const tools = delivery ? [
+    'Bash(npm run:*)', 'Bash(npm ci:*)', 'Bash(npx --no-install remotion:*)',
+    'Bash(python3:*)', 'Bash(sudo python3:*)', 'Bash(sudo iptables:*)', 'Bash(sudo tcpdump:*)'
+  ].join(',') : '';
+  return {skill, paths, delivery, prompt, tools};
 }
 module.exports = {route, prepare};
