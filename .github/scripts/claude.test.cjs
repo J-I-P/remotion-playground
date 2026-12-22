@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const {prepare} = require('./claude.cjs');
+const {prepare, route} = require('./claude.cjs');
 
 for (const [pr, request, expected] of [
   [false, 'video-publish 準備三平台文案', 'video-publish'],
@@ -26,4 +26,11 @@ for (const [pr, request, expected] of [
 }
 test('Reject wrong event for an explicit production request', () => {
   assert.throws(() => prepare({pull_request: {}, review: {body: '@claude video-production'}}, 'sha'));
+});
+
+test('proposal issue template triggers video-proposal on open', () => {
+  const text = require('node:fs').readFileSync('.github/ISSUE_TEMPLATE/topic.md', 'utf8');
+  const body = text.split(/^---$/m)[2].trimStart();
+  assert.ok(body.startsWith('@claude '));
+  assert.equal(route({issue: {title: '［選題］', body}}), 'video-proposal');
 });
