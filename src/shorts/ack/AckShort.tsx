@@ -428,7 +428,10 @@ const Summary: React.FC<{ frame: number }> = ({ frame }) => (
 // send and the retransmission. Shown trimmed: timestamps are relative to the
 // first send, IP prefixes, ports and TCP options are dropped; seq/ack numbers are
 // tcpdump's relative numbers. Raw lines: seq 1:101 at +0.000 s and +0.201 s,
-// then ack 101 at +0.201 s (see the PR).
+// then ack 101 at +0.201 s (see the PR). The video shows a simplified log with
+// the commands left out; the sender/receiver/receipt labels replace the raw
+// tcpdump columns. The rerun with scripts and raw output belongs in
+// docs/evidence/AckShort/ (not yet done, see the PR).
 // Terminal text is ASCII only: the mono font has no Chinese glyphs.
 // ---------------------------------------------------------------------------
 type Step = {
@@ -438,28 +441,28 @@ type Step = {
 };
 const STEPS: Record<(typeof BUILD)[number][0], Step> = {
   drop: {
-    cmd: "$ sudo iptables -I INPUT -i lo -p tcp --dport 4000 \\",
-    output: ["    -m length --length 120: -j DROP", "# Term A (Linux, needs root). Packets that carry", "# data now vanish on arrival, like a lost letter"],
+    cmd: "# Simplified log (commands left out)",
+    output: ["receiver: drop incoming data for a moment", "# like a letter lost on the way"],
     callouts: [
-      { line: 0, at: 60, tag: "Term A", text: "在收信端設一條規則" },
-      { line: 1, at: 90, tag: "DROP", text: "帶資料的封包到了就丟掉" },
+      { line: 0, at: 60, tag: "簡化", text: "實測紀錄，已省略指令" },
+      { line: 1, at: 90, tag: "DROP", text: "收信端先讓資料掉一下" },
     ],
   },
   send: {
-    cmd: "$ python3 client.py   # Term B",
-    output: ["# connect to 127.0.0.1:4000, send 100 bytes,", "# delete the iptables rule 0.1 s later"],
+    cmd: "# Simplified log (commands left out)",
+    output: ["sender: send 100 bytes", "receiver: stop dropping after 0.1 s"],
     callouts: [
-      { line: 0, at: 55, tag: "Term B", text: "連線後寄出 100 位元組" },
-      { line: 1, at: 90, tag: "0.1 s", text: "0.1 秒後把規則拿掉" },
+      { line: 0, at: 55, tag: "簡化", text: "只留下寄出、重寄、回條" },
+      { line: 1, at: 90, tag: "100", text: "寄出 100 位元組" },
     ],
   },
   packets: {
-    cmd: "$ sudo tcpdump -i lo -n -tt 'tcp port 4000'",
+    cmd: "# Simplified log (commands left out)",
     output: [
-      "# Term C, trimmed. Time is relative to the first send",
-      "+0.000 c > s: [P.], seq 1:101, length 100",
-      "+0.201 c > s: [P.], seq 1:101, length 100",
-      "+0.201 s > c: [.], ack 101",
+      "# Trimmed. Time is relative to the first send",
+      "+0.000 send     seq 1:101 (100 bytes)",
+      "+0.201 send     seq 1:101 (100 bytes)",
+      "+0.201 receipt  ack 101",
     ],
     callouts: [
       { line: 1, at: 60, tag: "send", text: "第一次寄出：seq 1:101，掉了" },
@@ -468,8 +471,8 @@ const STEPS: Record<(typeof BUILD)[number][0], Step> = {
     ],
   },
   result: {
-    cmd: "$ python3 server.py   # started first",
-    output: ["server got 100 bytes"],
+    cmd: "# Simplified log (commands left out)",
+    output: ["receiver got 100 bytes"],
     callouts: [{ line: 0, at: 40, tag: "100", text: "100 位元組一個不少" }],
   },
 };
