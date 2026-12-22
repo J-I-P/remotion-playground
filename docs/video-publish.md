@@ -41,3 +41,21 @@ python3 -m venv ~/.venvs/ypinlab-yt
 5. 確認 Summary 的影片連結或貼文 ID，並至平台查看處理結果與可見性。換平台時重做步驟 3–5。所有指定平台確認後，再手動標記 PR 為 published。既有清理只處理對應預覽 artifact，保留 Release。
 
 同一平台與 tag 序列執行，會查詢留存的成功紀錄並拒絕重複發布。不涵蓋手動上傳、已刪除紀錄或平台已接受但工作中斷。失敗時先檢查平台後台，不要直接重試。若 YouTube 已上傳為 private，直接到 Studio 調整可見性。Actions 不會自動刪除已發布貼文。
+
+## 建立 Release 時一併保存 YouTube 文案
+
+每集用一個純文字檔 `docs/copy/<Composition ID>.txt`，與影片一起審閱及提交。範例見 [DNS](copy/DnsShort.txt)。第一行指定影片 Issue，第二行是標題，空一行後開始寫完整描述，包含換行與 Hashtags。
+
+```text
+Issue #40
+輸入網址後，電腦怎麼找到網站？｜DNS
+
+你記得網站名稱，電腦怎麼查到 IP 位址？
+
+#YPinLab #Shorts #DNS
+```
+
+- Issue 必須有 video 標籤。內文獨立一行填 `Composition ID: DnsShort`，或使用已記錄相同 ID 的製作 PR 進度。文案須符合 YouTube 標題與描述限制，請勿放入尖括號、三個連續反引號或機密。
+- 在 main 執行 Release review video，仍填 Composition 和版本。工作讀取該 commit 的文案，先建草稿並附加 MP4，完成後公開 pre-release，再於原 Issue 留下連結。公開儲存庫的文案與影片均可公開讀取。建立 Git tag 本身不會觸發此工作。
+- 若指定的舊 commit 尚無文案檔，請先在含影片的分支補上文案，改選新的 commit。既有 Release 不會被回寫。若上傳中斷，先到 Releases 檢查未完成的草稿。同版本重跑保留現有檔案，內容衝突時停止。
+- Publish video 選 youtube，title 與 caption 同時留空即可沿用 Release 的文案區塊。預覽與正式送出使用相同輸入，修改文案後需重新取得確認碼。舊 Release 或想覆寫時，兩欄都填。Instagram 與 Threads 仍手填貼文。建立 Release 不會上傳社群。

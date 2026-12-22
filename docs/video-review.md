@@ -134,7 +134,7 @@ npx --no-install remotion render src/index.ts "$id" "out/review/$id/$id-$(git re
 
 ## 影片 Release
 
-成片的正式存放處是 GitHub Release，影片不進 git 歷史。到 Actions →「Release review video」→ Run workflow，填 Composition ID 與要渲染的分支或 commit。工作流程會渲染並建立 tag 為 `<Composition ID>-<SHA 前 7 碼>` 的 pre-release，附上 MP4；同一 tag 重跑會覆蓋附件。到 Releases 頁下載。作者發布到社群後，把該 Release 的 pre-release 取消勾選，改為正式版。
+成片的正式存放處是 GitHub Release，影片不進 git 歷史。到 Actions →「Release review video」→ Run workflow，填 Composition ID 與要渲染的分支或 commit。工作流程會渲染並建立 tag 為 `<Composition ID>-<SHA 前 7 碼>` 的 pre-release，附上 MP4；同一 tag 重跑保留附件和文案。建立前依[文案規格](video-publish.md)準備同一版本的文案檔。到 Releases 頁下載。作者發布到社群後，把該 Release 的 pre-release 取消勾選，改為正式版。
 
 ## 發布與清理
 

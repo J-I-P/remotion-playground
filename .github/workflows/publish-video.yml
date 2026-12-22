@@ -11,10 +11,9 @@ on:
         options: [youtube, instagram, threads]
         required: true
       title:
-        description: YouTube 標題（其他平台留空）
+        description: YouTube 標題（與說明同時留空可沿用 Release）
       caption:
-        description: 說明或貼文
-        required: true
+        description: 說明或貼文（Instagram 和 Threads 必填）
       visibility:
         description: YouTube 可見性（Meta 依帳號設定）
         type: choice

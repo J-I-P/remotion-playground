@@ -85,3 +85,15 @@ for (const [privacyStatus,uploadStatus] of [['private','rejected'],['public','pr
     await assert.rejects(verifyYoutube('abc','private',{}),/Studio/);
   });
 }
+
+test('Changing release copy after preview invalidates confirmation', async () => {
+  const {default:copy} = await import('./release-copy.cjs');
+  const resolve = caption => {
+    const args = {...input,title:'',caption:''};
+    const body = copy.notes('DnsShort',asset.name.slice(-44,-4),'Issue #40\nDNS\n\n'+caption);
+    copy.useCopy(args,body,asset);
+    return args;
+  };
+  const confirmation = preview(resolve('第一版')).code;
+  assert.throws(()=>preview({...resolve('第二版'),mode:'publish',confirmation}));
+});
