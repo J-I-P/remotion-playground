@@ -19,7 +19,8 @@ labels: ["video"]
 
 ## 製作與審核
 <!-- 逐步補齊。PR 引用 Refs #編號，避免合併時關閉這張 Issue。 -->
-- 系列／Composition ID
+- 系列
+- Composition ID:
 - 製作 PR
 - 審核報告、修正與複審連結
 - 確認版本 SHA／預覽或 Release 連結

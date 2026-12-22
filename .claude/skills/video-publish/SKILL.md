@@ -11,3 +11,5 @@ description: 為 YouTube、Instagram Reels、Threads 準備影片發布資料，
 5. 只有平台回傳的影片或貼文 ID 才能作為已接受證據。查核已發布項目，避免重送。若失敗或未知，先查平台後台。所有指定平台都確認完成後才能提醒作者自行標記 published。
 
 沿用原影片 Issue，庫存或 approved 不代表發布授權，不另開發布 Issue。
+
+YouTube 優先讀取指定 Release 的文案草稿，核對同版 docs/copy/<Composition ID>.txt。若作者只要求沿用，標題和描述可一起留空，由 Publish video 自動讀取。若要求改寫，回覆完整標題與描述供預覽，不修改既有 Release。

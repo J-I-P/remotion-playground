@@ -1,3 +1,4 @@
+import copy from './release-copy.cjs';
 import {createHash} from 'node:crypto';
 import {appendFileSync, readFileSync} from 'node:fs';
 import {setTimeout as wait} from 'node:timers/promises';
@@ -138,6 +139,7 @@ async function main(stage) {
     const assets = release.assets.filter(a => a.name.endsWith('.mp4'));
     check(!release.draft && assets.length === 1, 'Expected exactly one released MP4');
     const asset = assets[0];
+    copy.useCopy(input,release.body,asset);
     const {code,url} = plan(input, asset, account, repo);
     summary('### ' + platform + ' · ' + account + '\n[MP4](' + url + ') · ' + asset.digest);
     if (platform === 'youtube') summary(input.visibility + ' · ' + input.audience);
@@ -151,12 +153,13 @@ async function main(stage) {
         'Already delivered for this platform and tag');
       if (runs.length < 100) break;
     }
-    appendFileSync(file, JSON.stringify(asset), {flag:'wx'});
+    appendFileSync(file, JSON.stringify({asset,title:input.title,caption:input.caption}), {flag:'wx'});
     appendFileSync(env.GITHUB_OUTPUT, 'confirmed=true\n');
     return;
   }
   check(stage === 'send' && mode === 'publish', 'No publication requested');
-  const asset = JSON.parse(readFileSync(file));
+  const {asset,title,caption} = JSON.parse(readFileSync(file));
+  Object.assign(input,{title,caption});
   const {url} = plan(input, asset, account, repo);
   const response = await request(url, {redirect:'follow'});
   const video = Buffer.from(await response.arrayBuffer());

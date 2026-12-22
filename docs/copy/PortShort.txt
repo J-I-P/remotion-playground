@@ -1,0 +1,8 @@
+Issue #41
+localhost:3000 的 3000 是什麼？｜Port
+
+你在自己的電腦上打得開網站，把同一個 localhost 連結傳給朋友，對方卻連不上。為什麼？
+
+用門牌和窗口認識 IP 與 Port，看看程式如何監聽連接埠，以及開發工具為什麼有時會改用 3001。
+
+#YPinLab #Shorts #Port #localhost #網頁開發

@@ -14,56 +14,82 @@ on:
         default: main
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: video-release-${{ inputs.composition }}-${{ inputs.ref }}
 
 jobs:
-  release:
+  render:
+    if: github.ref == 'refs/heads/main'
+    outputs:
+      sha: ${{ steps.render.outputs.sha }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
         with:
           ref: ${{ inputs.ref }}
-          fetch-depth: 1
+          persist-credentials: false
 
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
 
-      - run: npm ci --no-audit --no-fund
 
       - name: Render
         id: render
         env:
           ID: ${{ inputs.composition }}
         run: |
-          [[ "$ID" =~ ^[A-Za-z0-9_-]+$ ]] || { echo "Invalid Composition ID"; exit 1; }
+          [[ "$ID" =~ ^[A-Za-z0-9][A-Za-z0-9_-]{0,99}$ ]] || { echo "Invalid Composition ID"; exit 1; }
           sha=$(git rev-parse HEAD)
           file="out/review/$ID/$ID-$sha.mp4"
+          git cat-file -e "$sha:docs/copy/$ID.txt" || {
+            echo "Missing docs/copy/$ID.txt in selected commit. See docs/video-publish.md"; exit 1;
+          }
+          npm ci --no-audit --no-fund
           mkdir -p "out/review/$ID"
           npx --no-install remotion render src/index.ts "$ID" "$file" --codec=h264
           echo "file=$file" >> "$GITHUB_OUTPUT"
           echo "sha=$sha" >> "$GITHUB_OUTPUT"
-          echo "tag=$ID-${sha:0:7}" >> "$GITHUB_OUTPUT"
+          test -s "$file"
 
-      - name: Create or update the release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-video-${{ github.run_id }}
+          path: ${{ steps.render.outputs.file }}
+          overwrite: true
+          retention-days: 1
+          if-no-files-found: error
+
+  release:
+    needs: render
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      issues: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          sparse-checkout: .github/scripts
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-video-${{ github.run_id }}
+          path: video-output
+      - name: Attach reviewed version and copy to the same release
+        uses: actions/github-script@v8
         env:
-          GH_TOKEN: ${{ github.token }}
           ID: ${{ inputs.composition }}
-          FILE: ${{ steps.render.outputs.file }}
-          SHA: ${{ steps.render.outputs.sha }}
-          TAG: ${{ steps.render.outputs.tag }}
-        run: |
-          if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" "$FILE" --clobber
-          else
-            gh release create "$TAG" "$FILE" --target "$SHA" --prerelease \
-              --title "$ID · ${SHA:0:7}" \
-              --notes "待審影片。Composition \`$ID\`，渲染自 $SHA。發布到社群後改為正式版。"
-          fi
-          echo "### $TAG" >> "$GITHUB_STEP_SUMMARY"
-          gh release view "$TAG" --json url --jq .url >> "$GITHUB_STEP_SUMMARY"
+          SHA: ${{ needs.render.outputs.sha }}
+        with:
+          script: |
+            const {ID:id,SHA:sha} = process.env;
+            if (!/^[A-Za-z0-9][\w-]{0,99}$/.test(id) || !/^[a-f0-9]{40}$/.test(sha)) throw Error('Invalid version');
+            const {data} = await github.rest.repos.getContent({...context.repo,ref:sha,path:'docs/copy/'+id+'.txt'});
+            const text = Buffer.from(data.content,'base64').toString('utf8');
+            const {release} = require('./.github/scripts/release-copy.cjs');
+            await release({github,context,core},{id,sha,file:id+'-'+sha+'.mp4',text});
