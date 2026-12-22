@@ -4,7 +4,7 @@
 // Ask why (one letter lost on the way — how does the sender know?)
 // → Pin it down (the window stamps a receipt; no receipt before the timer
 //   runs out = send the same letter again)
-// → Build it (a real tcpdump: same seq 1:101 sent twice, then ack 101)
+// → Build it (a Chinese card of a simplified real run: sent, sent again, receipt)
 // → end card. All timing is in frames at 30fps.
 //
 // Simplifications (kept on purpose, see the PR):
@@ -26,7 +26,6 @@ import { At, Hero } from "../../story/cast";
 import { EndCard } from "../../story/EndCard";
 import { EpisodeOpener, OPENER_FRAMES } from "../../story/EpisodeOpener";
 import { StoryShort } from "../../story/StoryShort";
-import { TerminalCallouts } from "../../story/TerminalCallouts";
 
 export const FPS = 30;
 
@@ -77,10 +76,9 @@ const LEN = {
 };
 // Build it, one screen per step: [name, length in frames].
 const BUILD = [
-  ["drop", 150], // terminal A: make arriving data packets vanish for a moment
-  ["send", 130], // terminal B: send 100 bytes
-  ["packets", 230], // terminal C: the same seq twice, then ack 101
-  ["result", 90], // the server got all 100 bytes
+  ["sent", 200], // first send, nobody received it
+  ["again", 190], // about 0.2 s later the same bytes go out again, received
+  ["receipt", 210], // the receipt: please send byte 101 next
 ] as const;
 const BUILD_AT = BUILD.reduce<Record<string, number>>((acc, [name], i) => {
   acc[name] = i === 0 ? 0 : acc[BUILD[i - 1][0]] + BUILD[i - 1][1];
@@ -127,10 +125,9 @@ function BUILD_CAPTIONS(): Caption[] {
     text,
   });
   return [
-    b("drop", 150, "Linux 本機實測\n先讓收到的資料包消失一下"),
-    b("send", 130, "另一個終端機\n寄出 100 位元組的資料"),
-    b("packets", 230, "抓到的封包：同一封信\nseq 1:101 寄了兩次"),
-    b("result", 90, "第二次到了，對方回 ack 101\n資料一個位元組都沒少"),
+    b("sent", 200, "真的做一次\n寄出 100 個位元組，第一次掉了"),
+    b("again", 190, "等不到回條\n同一批資料再寄一次，收到了"),
+    b("receipt", 210, "回條回來了\n資料一個位元組都沒少"),
   ];
 }
 
@@ -425,56 +422,59 @@ const Summary: React.FC<{ frame: number }> = ({ frame }) => (
 //   sudo iptables -I INPUT -i lo -p tcp --dport 4000 -m length --length 120: -j DROP
 // sends 100 bytes, and removes the rule 0.1 s later. tcpdump runs on lo and sees
 // the packet leave (before the INPUT rule drops it), so it shows both the first
-// send and the retransmission. Shown trimmed: timestamps are relative to the
-// first send, IP prefixes, ports and TCP options are dropped; seq/ack numbers are
-// tcpdump's relative numbers. Raw lines: seq 1:101 at +0.000 s and +0.201 s,
-// then ack 101 at +0.201 s (see the PR). The video shows a simplified log with
-// the commands left out; the sender/receiver/receipt labels replace the raw
-// tcpdump columns. The rerun with scripts and raw output belongs in
-// docs/evidence/AckShort/ (not yet done, see the PR).
-// Terminal text is ASCII only: the mono font has no Chinese glyphs.
+// send and the retransmission. The earlier run (PR description) saw seq 1:101 at
+// +0.000 s and +0.201 s, then ack 101. NOT YET RERUN: docs/evidence/AckShort/
+// has the script but no measured output, so "約 0.2 秒" below is unverified.
 // ---------------------------------------------------------------------------
-type Step = {
-  cmd: string;
-  output: string[];
-  callouts: { line: number; at: number; tag: string; text: string }[];
-};
-const STEPS: Record<(typeof BUILD)[number][0], Step> = {
-  drop: {
-    cmd: "# Simplified log (commands left out)",
-    output: ["receiver: drop incoming data for a moment", "# like a letter lost on the way"],
-    callouts: [
-      { line: 0, at: 60, tag: "簡化", text: "實測紀錄，已省略指令" },
-      { line: 1, at: 90, tag: "DROP", text: "收信端先讓資料掉一下" },
-    ],
-  },
-  send: {
-    cmd: "# Simplified log (commands left out)",
-    output: ["sender: send 100 bytes", "receiver: stop dropping after 0.1 s"],
-    callouts: [
-      { line: 0, at: 55, tag: "簡化", text: "只留下寄出、重寄、回條" },
-      { line: 1, at: 90, tag: "100", text: "寄出 100 位元組" },
-    ],
-  },
-  packets: {
-    cmd: "# Simplified log (commands left out)",
-    output: [
-      "# Trimmed. Time is relative to the first send",
-      "+0.000 send     seq 1:101 (100 bytes)",
-      "+0.201 send     seq 1:101 (100 bytes)",
-      "+0.201 receipt  ack 101",
-    ],
-    callouts: [
-      { line: 1, at: 60, tag: "send", text: "第一次寄出：seq 1:101，掉了" },
-      { line: 2, at: 110, tag: "again", text: "約 0.2 秒後同一封再寄，序號不變" },
-      { line: 3, at: 165, tag: "ack 101", text: "對方回條：1 到 100 都收到了" },
-    ],
-  },
-  result: {
-    cmd: "# Simplified log (commands left out)",
-    output: ["receiver got 100 bytes"],
-    callouts: [{ line: 0, at: 40, tag: "100", text: "100 位元組一個不少" }],
-  },
+// The screen is a Chinese card (no commands, no seq/ack, no English log).
+// The numbers on it must come from the rerun in docs/evidence/AckShort/.
+const RECORD = [
+  { tag: "①", text: "寄出第 1～100 個位元組", result: "沒收到", ok: false },
+  { tag: "②", text: "約 0.2 秒後重寄", result: "收到了", ok: true },
+  { tag: "③", text: "回條：下一個請寄第 101 個", result: "", ok: true },
+] as const;
+
+const RecordCard: React.FC<{ upTo: number }> = ({ upTo }) => {
+  const f = useCurrentFrame();
+  return (
+    <Scene duration={LEN.build + XFADE}>
+      <div style={{ position: "absolute", top: 440, left: 60, right: 60 }}>
+        <div style={{ fontFamily: FONTS.body, fontWeight: 700, fontSize: 30, color: COLORS.accent, marginBottom: 22 }}>
+          簡化後的真實紀錄
+        </div>
+        <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
+          {RECORD.map((r, i) => {
+            if (i > upTo) return null;
+            const lit = i === upTo;
+            return (
+              <div
+                key={r.tag}
+                style={{
+                  opacity: fade(f, i === upTo ? 8 : 0, i === upTo ? 20 : 1) * (lit ? 1 : 0.6),
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 24,
+                  padding: "34px 36px",
+                  borderRadius: 24,
+                  backgroundColor: COLORS.surface,
+                  border: `3px solid ${lit ? COLORS.accent : COLORS.border}`,
+                  fontFamily: FONTS.body,
+                  fontWeight: 700,
+                  color: COLORS.fg,
+                }}
+              >
+                <div style={{ fontSize: 46, color: COLORS.accent }}>{r.tag}</div>
+                <div style={{ fontSize: 40, flex: 1 }}>{r.text}</div>
+                {r.result ? (
+                  <div style={{ fontSize: 36, color: r.ok ? COLORS.accent : COLORS.muted }}>{r.result}</div>
+                ) : null}
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </Scene>
+  );
 };
 
 // ---------------------------------------------------------------------------
@@ -497,7 +497,7 @@ const SFX = [
   { file: "pop.wav", at: S0 + T.stamp2, volume: 0.4 },
   { file: "success.wav", at: S0 + T.got2, volume: 0.45 },
   { file: "success.wav", at: S0 + T.summary + 10, volume: 0.4 },
-  { file: "confirm.wav", at: AT.build + BUILD_AT.packets + 110, volume: 0.45 },
+  { file: "confirm.wav", at: AT.build + BUILD_AT.receipt + 20, volume: 0.45 },
   { file: "pop.wav", at: AT.end, volume: 0.4 },
 ];
 
@@ -519,26 +519,9 @@ export const AckShort: React.FC = () => (
         <Stage />
       </Scene>
     </Sequence>
-    {BUILD.map(([name, len]) => (
+    {BUILD.map(([name, len], i) => (
       <Sequence key={name} from={AT.build + BUILD_AT[name]} durationInFrames={len + XFADE}>
-        <TerminalCallouts
-          duration={len + XFADE}
-          cmd={STEPS[name].cmd}
-          output={STEPS[name].output}
-          callouts={STEPS[name].callouts}
-          layout={{
-            inset: 40,
-            fontSize: 23,
-            lineHeight: 1.7,
-            pad: 26,
-            padY: [24, 30],
-            calloutTop: 1150,
-            calloutGap: 18,
-            calloutPadY: 22,
-            tagWidth: 150,
-            dimComments: false,
-          }}
-        />
+        <RecordCard upTo={i} />
       </Sequence>
     ))}
     <Sequence from={AT.end}>
