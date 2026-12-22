@@ -104,7 +104,7 @@ async function sync(graphql, record) {
   const field = name => project.fields.nodes.find(f => f?.name === name);
   const status = field('Status');
   const choice = status?.options.find(o => o.name === record.stage);
-  if (!choice) throw Error('Missing Project status ' + record.stage);
+  if (record.stage && !choice) throw Error('Missing Project status ' + record.stage);
   const {addProjectV2ItemById:{item}} = await graphql(`mutation($project:ID!,$issue:ID!){
     addProjectV2ItemById(input:{projectId:$project,contentId:$issue}){item{id}}
   }`, {project:project.id,issue:record.issueId});
@@ -117,6 +117,11 @@ async function sync(graphql, record) {
     await set('Composition',{text:record.composition});
     await set('製作 PR',{text:'https://github.com/J-I-P/remotion-playground/pull/' + record.prNumber});
   }
-  await set('Status',{singleSelectOptionId:choice.id});
+  if (record.youtube) {
+    const option = field('YouTube')?.options.find(o => o.name === record.youtube);
+    if (!option) throw Error('Missing YouTube option');
+    await set('YouTube',{singleSelectOptionId:option.id});
+  }
+  if (record.stage) await set('Status',{singleSelectOptionId:choice.id});
 }
 module.exports = {link, report, track, sync};
