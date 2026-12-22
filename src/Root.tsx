@@ -5,6 +5,7 @@ import { HTTPS_LOCK_FRAMES, HttpsLockShort } from "./shorts/https-lock/HttpsLock
 import { DNS_FRAMES, DnsShort } from "./shorts/dns/DnsShort";
 import { PORT_FRAMES, PortShort } from "./shorts/port/PortShort";
 import { TCP_FRAMES, TcpShort } from "./shorts/tcp/TcpShort";
+import { ACK_FRAMES, AckShort } from "./shorts/ack/AckShort";
 
 // Episode data holds React components (the phone screens), which can't go
 // through Composition props, so each episode gets a tiny wrapper.
@@ -56,6 +57,15 @@ export const RemotionRoot: React.FC = () => {
         id="TcpShort"
         component={TcpShort}
         durationInFrames={TCP_FRAMES}
+        fps={SHORT_FPS}
+        width={1080}
+        height={1920}
+      />
+      {/* Story Short #05: when a letter is lost, how is it made up? (TCP ACK and retransmission) */}
+      <Composition
+        id="AckShort"
+        component={AckShort}
+        durationInFrames={ACK_FRAMES}
         fps={SHORT_FPS}
         width={1080}
         height={1920}

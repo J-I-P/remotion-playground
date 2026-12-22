@@ -9,6 +9,7 @@
 | Ask why 02・DNS | 輸入網址後，電腦怎麼找到網站的 IP？ | DnsShort | [程式](../src/shorts/dns/DnsShort.tsx) | 待確認 |
 | Ask why 03・Port | 同一個 IP 上，連線怎麼找到對應的服務？ | PortShort | [程式](../src/shorts/port/PortShort.tsx) | 待確認 |
 | Ask why 04・TCP 三次握手 | 傳資料前，為什麼要先「握手」？ | TcpShort | [Issue #16](https://github.com/J-I-P/remotion-playground/issues/16) · [PR #21](https://github.com/J-I-P/remotion-playground/pull/21) | 待確認 |
+| Ask why 05・TCP 回條與重寄 | 網路抖了一下，檔案為什麼沒缺一塊？ | AckShort | [Issue #35](https://github.com/J-I-P/remotion-playground/issues/35) | 待確認 |
 | 橫式寓言 01・燈塔上的抄寫員 | 長期金鑰外洩後，過去的通訊還安全嗎？ | ForwardSecrecyEp01A / B | [分支 commit](https://github.com/J-I-P/remotion-playground/commit/ec3e821) | 待確認 |
 
 本表只記錄做過的題目與來源連結，供去重使用，不寫進度。進度看 Issue 與 PR，排程與發布看 Project。Claude 在製作 PR 中新增或更新本集，附選題 Issue 或來源。只有作者確認或取得公開連結才記為已發布。資料有落差時以實際分支、PR 與作者決定為準。
