@@ -65,6 +65,7 @@ jobs:
           if-no-files-found: error
 
   release:
+    name: release · ${{ inputs.composition }} · ${{ needs.render.outputs.sha }}
     needs: render
     runs-on: ubuntu-latest
     permissions:

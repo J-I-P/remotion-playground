@@ -37,6 +37,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   upload:
+    name: upload · ${{ inputs.visibility }}
     if: github.ref == 'refs/heads/main'
     environment: social-${{ inputs.platform }}
     runs-on: ubuntu-latest

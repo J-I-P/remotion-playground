@@ -1,0 +1,49 @@
+name: Publish progress
+on:
+  workflow_run:
+    workflows: [Release review video, Publish video]
+    branches: [main]
+    types: [completed]
+  push:
+    branches: [main]
+    paths: [.github/preview-backfill.txt]
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: 原始 Release 或 YouTube 工作編號，僅補同步進度
+        required: true
+permissions:
+  contents: read
+  actions: read
+  issues: write
+jobs:
+  sync:
+    if: github.repository == 'J-I-P/remotion-playground' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: refs/heads/main
+          persist-credentials: false
+          sparse-checkout: .github/scripts
+      - uses: actions/github-script@v8
+        id: progress
+        env:
+          RUN_ID: ${{ github.event.workflow_run.id || inputs.run_id }}
+        with:
+          script: |
+            const backfill = context.eventName === 'push';
+            const id = backfill ? require('node:fs').readFileSync('.github/preview-backfill.txt','utf8').trim() : process.env.RUN_ID;
+            const {track} = require('./.github/scripts/publish-progress.cjs');
+            const record = await track(github,context.repo,id,backfill);
+            if (record) core.setOutput('record',JSON.stringify(record));
+      - uses: actions/github-script@v8
+        if: steps.progress.outputs.record != ''
+        env:
+          RECORD: ${{ steps.progress.outputs.record }}
+        with:
+          github-token: ${{ secrets.VIDEO_PROJECT_TOKEN }}
+          script: |
+            const record = JSON.parse(process.env.RECORD);
+            await require('./.github/scripts/video-progress.cjs').sync(github.graphql,record);
+            await core.summary.addRaw('#'+record.number+' · '+(record.stage || record.youtube)).write();
