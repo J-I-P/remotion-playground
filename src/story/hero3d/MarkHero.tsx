@@ -3,8 +3,8 @@
 import { useMemo } from "react";
 import * as THREE from "three";
 import { BRAND } from "../../brand/tokens";
-import { pop } from "../../story/anim";
-import { Hero3DModel, type Mood, type Pose, Stroke, useToon } from "./Hero3D";
+import { pop } from "../anim";
+import { Hero3DModel, type Mood, type Pose, Stroke, useToon } from "./model";
 
 const N = 72;
 
@@ -99,6 +99,7 @@ export const moodAt = (frame: number, beats: readonly (readonly [number, Mood])[
   let i = 0;
   while (i < beats.length - 1 && frame >= beats[i + 1][0]) i++;
   return {
+    since: beats[i][0],
     mood: beats[i][1],
     from: beats[Math.max(0, i - 1)][1],
     turn: i === 0 ? 1 : pop(frame, beats[i][0]),

@@ -1,14 +1,14 @@
 // Expression sheet for the chosen 3D hero: the seven moods the episodes use,
 // one after another, with the kaomoji each one replaces.
 import { AbsoluteFill, useCurrentFrame } from "remotion";
-import { BrandBackground } from "../../brand/BrandBackground";
-import { useFontsSettled } from "../../brand/fonts";
-import { COLORS, FONTS } from "../../brand/tokens";
-import { inside } from "../../story/anim";
-import { KAOMOJI_FONT } from "../../story/cast";
-import { acting } from "./acting";
-import { Hero3DStage, MOODS, type Mood } from "./Hero3D";
-import { MarkHeroModel, moodAt } from "./MarkHero";
+import { BrandBackground } from "../../../brand/BrandBackground";
+import { useFontsSettled } from "../../../brand/fonts";
+import { COLORS, FONTS } from "../../../brand/tokens";
+import { inside } from "../../anim";
+import { KAOMOJI_FONT } from "../../cast";
+import { acting } from "../acting";
+import { Hero3DStage, MOODS, type Mood } from "../model";
+import { MarkHeroModel, moodAt } from "../MarkHero";
 
 const EACH = 44;
 export const MOODS_FRAMES = EACH * MOODS.length;
@@ -37,7 +37,9 @@ export const Hero3DMoods: React.FC = () => {
         <Hero3DStage width={1150} height={1080} size={330}>
           <group position={[0, -0.7, 0]}>
             <MarkHeroModel
-              {...now}
+              mood={now.mood}
+              from={now.from}
+              turn={now.turn}
               {...act}
               yaw={0.22 + act.yaw}
               sway={Math.sin(f / 6) * 0.06}

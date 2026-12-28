@@ -1,12 +1,12 @@
 // The hero's signature trick: the mark above it turns into whatever the
 // story needs, then curls back to rest.
 import { AbsoluteFill, useCurrentFrame } from "remotion";
-import { BrandBackground } from "../../brand/BrandBackground";
-import { useFontsSettled } from "../../brand/fonts";
-import { COLORS, FONTS } from "../../brand/tokens";
-import { fade, pop, prog } from "../../story/anim";
-import { Hero3DStage, type Mood } from "./Hero3D";
-import { MarkHeroModel, type Trick, TRICKS } from "./MarkHero";
+import { BrandBackground } from "../../../brand/BrandBackground";
+import { useFontsSettled } from "../../../brand/fonts";
+import { COLORS, FONTS } from "../../../brand/tokens";
+import { fade, pop, prog } from "../../anim";
+import { Hero3DStage, type Mood } from "../model";
+import { MarkHeroModel, type Trick, TRICKS } from "../MarkHero";
 
 const EACH = 48;
 export const TRICKS_FRAMES = EACH * TRICKS.length;

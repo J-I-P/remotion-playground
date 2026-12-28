@@ -1,12 +1,12 @@
 // One continuous performance: what the body can do on its own.
 import { AbsoluteFill, useCurrentFrame } from "remotion";
-import { BrandBackground } from "../../brand/BrandBackground";
-import { useFontsSettled } from "../../brand/fonts";
-import { COLORS, FONTS } from "../../brand/tokens";
-import { fade, inside, kf, pop } from "../../story/anim";
-import { acting, type Act } from "./acting";
-import { Hero3DStage, type Mood } from "./Hero3D";
-import { MarkHeroModel, moodAt } from "./MarkHero";
+import { BrandBackground } from "../../../brand/BrandBackground";
+import { useFontsSettled } from "../../../brand/fonts";
+import { COLORS, FONTS } from "../../../brand/tokens";
+import { fade, inside, kf, pop } from "../../anim";
+import { acting, type Act } from "../acting";
+import { Hero3DStage, type Mood } from "../model";
+import { MarkHeroModel, moodAt } from "../MarkHero";
 
 const ROLL = 0;
 const ROCK = 46;
@@ -116,7 +116,9 @@ export const Hero3DActs: React.FC = () => {
       <Hero3DStage width={1920} height={1080} size={270}>
         <group position={[0, -0.4, 0]}>
           <MarkHeroModel
-            {...now}
+            mood={now.mood}
+            from={now.from}
+            turn={now.turn}
             {...pose}
             yaw={pose.yaw + 0.15}
             trail={{ x: late.x, hop: late.hop }}

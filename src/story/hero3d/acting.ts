@@ -1,7 +1,7 @@
 // What the body does in each mood. `t` counts frames since the mood began:
 // first a reaction, then something that can loop for as long as it lasts.
-import { fade, kf } from "../../story/anim";
-import type { Mood, Pose } from "./Hero3D";
+import { fade, kf } from "../anim";
+import type { Mood, Pose } from "./model";
 
 export type Act = Required<Omit<Pose, "mood" | "blink">>;
 

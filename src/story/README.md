@@ -12,6 +12,30 @@ stage (characters moving through the story), captions and timing.
 | `TerminalCallouts.tsx` | Build it: typed command, output line by line, callout cards that light up their line. `layout` tweaks spacing. |
 | `EndCard.tsx` | Logo, one-line answer, chips, comment CTA. |
 | `cast.tsx` | Hero (orange dot), Bystander (slate dot), Shop, At (place by center). |
+| `hero3d/` | The 3D hero for new episodes (three.js). See below. |
 | `anim.ts` | `kf`, `pop`, `fade`, `prog`, `lerp`, `along`, `timeline`. |
+
+## 3D hero
+
+`hero3d/Hero3D.tsx` is the hero for new episodes. Its body is the dot of the
+"?" or "!" it carries, and that mark can move to its side or turn into other
+things. Finished episodes keep the 2D `Hero` from `cast.tsx`.
+
+```tsx
+<Hero3D
+  x={240} y={800}
+  beats={[[0, "calm"], [90, "wonder"], [200, "sure"]]}
+  tricks={[[120, 180, "loading"]]}
+/>
+```
+
+- Moods: calm, plain, wonder, worried, alarmed, sure (a "b" at its side), happy.
+- Tricks: search, signal, love, spark, loading. Add a shape to `TRICK` in
+  `MarkHero.tsx` for a new one; it has to be one stroke.
+- `energy` sets how big the body acts. Keep it around 0.5 while captions
+  explain something; save 1 for the opener and scene changes.
+- `<EpisodeOpener hero3d … />` opens with it too.
+- Colors are flat bands, no gradients (brand rule).
+- Reference clips: `npx remotion studio src/story/hero3d/demo/index.tsx`.
 
 Examples: `src/shorts/https-lock` (#01) and `src/shorts/dns` (#02).
