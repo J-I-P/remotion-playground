@@ -67,8 +67,8 @@ const Panel2D: React.FC = () => {
 };
 
 const FLAP = [[-0.55, 0.32], [0, -0.06], [0.55, 0.32]];
-const Letter3D: React.FC<{ x: number; z: number; shown: number }> = ({ x, z, shown }) => (
-  <group position={[x, 1.05, z]} rotation={[0, x * 0.35, 0]} scale={Math.max(0.001, shown)}>
+export const Letter3D: React.FC<{ x: number; y?: number; z: number; shown: number }> = ({ x, y = 1.05, z, shown }) => (
+  <group position={[x, y, z]} rotation={[0, x * 0.35, 0]} scale={Math.max(0.001, shown)}>
     <mesh>
       <boxGeometry args={[1.2, 0.78, 0.07]} />
       <meshBasicMaterial color={BRAND.paper} />

@@ -22,7 +22,7 @@ const FOV = 24;
 
 // Flat bands of color instead of a gradient (brand rule), so the 3D body
 // sits next to the flat cards without looking like another film.
-const useToon = () =>
+export const useToon = () =>
   useMemo(
     () =>
       new THREE.ShaderMaterial({
@@ -64,24 +64,25 @@ const onBody = (az: number, el: number, r = 1) =>
     Math.cos(az) * Math.cos(el) * r,
   );
 
-const Stroke: React.FC<{ points: THREE.Vector3[]; width: number; color: string }> = ({
-  points,
-  width,
-  color,
-}) => {
+export const Stroke: React.FC<{
+  points: THREE.Vector3[];
+  width: number;
+  color?: string;
+  material?: THREE.Material; // instead of a flat color
+}> = ({ points, width, color, material }) => {
   const geometry = useMemo(
     () => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points), 40, width, 10),
     [points, width],
   );
   return (
     <group>
-      <mesh geometry={geometry}>
-        <meshBasicMaterial color={color} />
+      <mesh geometry={geometry} material={material}>
+        {!material && <meshBasicMaterial color={color} />}
       </mesh>
       {[points[0], points[points.length - 1]].map((p, i) => (
-        <mesh key={i} position={p}>
-          <sphereGeometry args={[width, 12, 12]} />
-          <meshBasicMaterial color={color} />
+        <mesh key={i} position={p} material={material}>
+          <sphereGeometry args={[width, 24, 24]} />
+          {!material && <meshBasicMaterial color={color} />}
         </mesh>
       ))}
     </group>
@@ -129,7 +130,16 @@ const Face: React.FC<{ mood: Mood; blink: number }> = ({ mood, blink }) => (
 );
 
 // The body with its face. Stands on y = 0; one unit is the body radius.
-export const Hero3DModel: React.FC<Pose> = ({
+export const Hero3DModel: React.FC<
+  Pose & {
+    worn?: React.ReactNode; // turns and squashes with the body; origin is its middle
+    question?: [number, number] | null; // where the "?" floats while wondering
+    shadow?: boolean;
+  }
+> = ({
+  worn,
+  question = [0.95, 2.15],
+  shadow = true,
   mood,
   yaw = 0,
   pitch = 0,
@@ -142,20 +152,21 @@ export const Hero3DModel: React.FC<Pose> = ({
   const near = 1 / (1 + hop * 0.6);
   return (
     <group>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} scale={[1.02 * near, 0.9 * near, 1]}>
+      {shadow && <mesh rotation={[-Math.PI / 2, 0, 0]} scale={[1.02 * near, 0.9 * near, 1]}>
         <circleGeometry args={[1, 64]} />
         <meshBasicMaterial color="#000000" transparent opacity={0.38 * near} depthWrite={false} />
-      </mesh>
+      </mesh>}
       <group position={[0, hop, 0]} scale={[1 + squash * 0.25, 1 - squash * 0.25, 1 + squash * 0.25]}>
         <group position={[0, 1, 0]} rotation={[pitch, yaw, roll, "ZYX"]}>
           <mesh material={toon}>
             <sphereGeometry args={[1, 96, 96]} />
           </mesh>
           <Face mood={mood} blink={blink} />
+          {worn}
         </group>
       </group>
-      {mood === "wonder" && (
-        <group position={[0.95, 2.15 + hop, 0]} rotation={[0, yaw * 0.6, -0.15]}>
+      {question && mood === "wonder" && (
+        <group position={[question[0], question[1] + hop, 0]} rotation={[0, yaw * 0.6, -0.15]}>
           <Stroke points={QUESTION} width={0.055} color={BRAND.paper} />
           <mesh position={[0, -0.26, 0]}>
             <sphereGeometry args={[0.07, 24, 24]} />
