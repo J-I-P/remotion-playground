@@ -16,7 +16,7 @@ const SHOW: Record<Trick, { name: string; use: string; mood: Mood }> = {
   signal: { name: "電波", use: "連線、收訊息", mood: "calm" },
   love: { name: "愛心", use: "成功、道謝", mood: "happy" },
   spark: { name: "閃電", use: "加速、有靈感", mood: "sure" },
-  dizzy: { name: "漩渦", use: "當機、想不通", mood: "worried" },
+  loading: { name: "轉圈", use: "當機、等待中", mood: "worried" },
 };
 
 export const Hero3DTricks: React.FC = () => {
@@ -41,7 +41,8 @@ export const Hero3DTricks: React.FC = () => {
               yaw={trick === "search" ? 0.22 + Math.sin(fade(at, 12, 40) * Math.PI * 2) * 0.4 : 0.22}
               hop={Math.sin(fade(at, 3, 13) * Math.PI) * 0.2}
               squash={0.5 * (fade(at, 0, 3) - fade(at, 3, 6))}
-              sway={Math.sin(f / 5) * (trick === "dizzy" ? 0.16 : 0.06)}
+              spin={at * 0.2}
+              sway={trick === "loading" ? 0 : Math.sin(f / 5) * 0.06}
             />
           </group>
         </Hero3DStage>

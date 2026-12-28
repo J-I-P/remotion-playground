@@ -37,7 +37,7 @@ const angular = (xy: number[][]) => {
 const turnAround = (n: number, at: (t: number) => number[]) => Array.from({ length: n }, (_, i) => at(i / (n - 1)));
 
 // Things the mark can turn into, each drawn in one stroke from the bottom up.
-export const TRICKS = ["search", "signal", "love", "spark", "dizzy"] as const;
+export const TRICKS = ["search", "signal", "love", "spark", "loading"] as const;
 export type Trick = (typeof TRICKS)[number];
 // Where a mark floats, seen from the middle of the body: angle in degrees
 // (90 = straight above) and distance. It travels around the body, never
@@ -45,6 +45,9 @@ export type Trick = (typeof TRICKS)[number];
 type Spot = { angle: number; far: number };
 const ABOVE: Spot = { angle: 90, far: 1.34 };
 type Shape = { points: THREE.Vector3[]; width: number; spot?: Spot };
+
+const CLOCKWISE = new THREE.Vector3(0, 0, -1);
+const RING = { r: 0.44, y: 0.52 };
 
 const TRICK: Record<Trick, Shape> = {
   search: {
@@ -69,13 +72,13 @@ const TRICK: Record<Trick, Shape> = {
     ),
   },
   spark: { width: 0.12, points: angular([[-0.12, 0], [0.24, 0.62], [-0.24, 0.52], [0.16, 1.2]]) },
-  dizzy: {
-    width: 0.09,
+  // The usual spinner: three quarters of a ring, going round on a track.
+  loading: {
+    width: 0.105,
     points: shape(
-      turnAround(49, (t) => {
-        const a = -Math.PI / 2 + t * Math.PI * 5;
-        const r = 0.56 * (1 - t * 0.92);
-        return [r * Math.cos(a), 0.58 + r * Math.sin(a)];
+      turnAround(33, (t) => {
+        const a = -Math.PI / 2 - t * Math.PI * 1.5;
+        return [RING.r * Math.cos(a), RING.y + RING.r * Math.sin(a)];
       }),
     ),
   },
@@ -120,12 +123,13 @@ export const MarkHeroModel: React.FC<
     from?: Mood; // mood before this one
     trick?: Trick; // the mark turns into this
     morph?: number; // how far, 0..1 (may overshoot)
+    spin?: number; // radians the loading ring has turned, clockwise
     turn?: number; // 0 = still `from`, 1 = fully `mood` (may overshoot)
     sway?: number; // radians
     trail?: { x: number; hop: number }; // where the mark is, if it lags behind
     bare?: boolean; // no face and no mark yet
   }
-> = ({ from, turn = 1, trick, morph = 0, sway = 0, trail, bare = false, ...pose }) => {
+> = ({ from, turn = 1, trick, morph = 0, spin = 0, sway = 0, trail, bare = false, ...pose }) => {
   const { mood, yaw = 0, roll = 0, x = 0, hop = 0, lean = 0, squash = 0 } = pose;
   const toon = useToon();
   const a = MARK[from ?? mood];
@@ -135,9 +139,16 @@ export const MarkHeroModel: React.FC<
     () =>
       a.points.map((p, i) => {
         const q = p.clone().lerp(b.points[i], turn);
-        return c ? q.lerp(c.points[i], morph) : q;
+        if (!c) return q;
+        const to = c.points[i].clone();
+        if (trick === "loading") {
+          to.y -= RING.y;
+          to.applyAxisAngle(CLOCKWISE, spin);
+          to.y += RING.y;
+        }
+        return q.lerp(to, morph);
       }),
-    [a, b, c, turn, morph],
+    [a, b, c, trick, turn, morph, spin],
   );
   const mix = (get: (s: Shape) => number) => {
     const v = get(a) + (get(b) - get(a)) * turn;
@@ -158,6 +169,12 @@ export const MarkHeroModel: React.FC<
             rotation={[0, yaw * 0.4, roll * 0.6 + sway]}
           >
             <Stroke points={points} width={Math.max(0.05, mix((s) => s.width))} material={toon} />
+            {trick === "loading" && morph > 0 && (
+              <mesh position={[0, RING.y, -0.05]} scale={morph}>
+                <torusGeometry args={[RING.r, 0.075, 16, 96]} />
+                <meshBasicMaterial color={BRAND.slate} />
+              </mesh>
+            )}
           </group>
         </group>
       )}

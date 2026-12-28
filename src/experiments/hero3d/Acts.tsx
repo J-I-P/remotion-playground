@@ -19,7 +19,7 @@ export const ACTS_FRAMES = 330;
 
 const LABELS: [number, string][] = [
   [ROLL, "滾進來"], [ROCK, "左右搖擺"], [DASH, "衝刺、煞車"], [SPIN, "跳起來轉圈"],
-  [MELT, "累到融化"], [HOPS, "蹦蹦跳跳"], [SURE, "懂了！"],
+  [MELT, "當機、融化"], [HOPS, "蹦蹦跳跳"], [SURE, "懂了！"],
 ];
 
 const BEATS: [number, Mood][] = [
@@ -109,7 +109,7 @@ export const Hero3DActs: React.FC = () => {
   const now = moodAt(f, BEATS);
   const i = LABELS.reduce((best, [at], n) => (f >= at ? n : best), 0);
   const start = LABELS[i][0];
-  const dizzy = inside(f, MELT, HOPS) ? pop(f, MELT + 8) - fade(f, MELT + 38, MELT + 46) : 0;
+  const stuck = inside(f, MELT, HOPS) ? pop(f, MELT + 8) - fade(f, MELT + 38, MELT + 46) : 0;
   return (
     <AbsoluteFill>
       <BrandBackground />
@@ -120,8 +120,9 @@ export const Hero3DActs: React.FC = () => {
             {...pose}
             yaw={pose.yaw + 0.15}
             trail={{ x: late.x, hop: late.hop }}
-            trick={dizzy ? "dizzy" : undefined}
-            morph={dizzy}
+            trick={stuck ? "loading" : undefined}
+            spin={(f - MELT) * 0.2}
+            morph={stuck}
             blink={Math.max(0, 1 - Math.abs(f - 42) / 3)}
             sway={(pose.x - late.x) * 0.45 + Math.sin(f / 6) * 0.05}
           />
