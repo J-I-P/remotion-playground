@@ -71,6 +71,7 @@ The hero has no name: captions call him 電腦 or 你.
 
 ## Music
 
-`node scripts/make-story-bgm.mjs <episode>` writes one groove that runs through the
-whole episode. Put the episode's frames in its `EPISODES` table, and give it its own `key`, `bpm` and chord order (`loop`). Never restart or
-seek the music at a scene change: it sounds like the track starts over.
+`node scripts/make-story-bgm.mjs <episode>` writes the channel's one track, set to
+that episode's timeline (put its frames in `EPISODES`). Every episode uses the
+same piece: don't change its key, tempo or chords. Never restart or seek it at a
+scene change: it sounds like the track starts over.

@@ -1,7 +1,9 @@
-// Background music for the remade story Shorts, synthesized from scratch: sine
-// waves and noise only, no samples, so it is free to use anywhere. One
-// groove runs from the first scene to the end card. Scene changes never stop
-// it or start it over; parts only add or drop layers on a bar line.
+// Background music for the story Shorts, synthesized from scratch: sine waves
+// and noise only, no samples, so it is free to use anywhere. This is the
+// channel's original track (make-port-bgm.py and its siblings, which needed
+// numpy and ffmpeg), note for note, set to each episode's own timeline. It is
+// one piece from start to end: never cut it or jump in it at a scene change.
+// Needs nothing but Node.
 //
 //   node scripts/make-story-bgm.mjs dns
 //
@@ -9,15 +11,19 @@
 // run it again when that timeline changes.
 import { writeFileSync } from "node:fs";
 
+// hook, stage, pin, build, twist, end: where the parts start. The groove starts
+// at `stage`. `tamper`: the first thing goes wrong, two falling notes and the
+// drums rest. `stings`: short stops with a low note. `twist` (optional): drums
+// out, a held chord.
 const EPISODES = {
+  // src/shorts/https-lock/HttpsLockShort.tsx
+  "https-lock": { hook: 92, stage: 380, tamper: 680, pin: 830, stings: [2055, 2205], build: 2510, twist: 2840, end: 3080, total: 3260, seed: 7 },
   // src/shorts/dns/DnsShort.tsx
-  dns: { hook: 110, stage: 320, pin: 630, stings: [435, 712, 3045], build: 3310, end: 3760, total: 3940, seed: 7 },
+  dns: { hook: 92, stage: 320, tamper: 435, pin: 630, stings: [712, 3045], build: 3310, end: 3760, total: 3940, seed: 7 },
+  // src/shorts/port/PortShort.tsx (port-bgm.wav, set to the earlier cut, is still used by AckShort)
+  "port-short": { hook: 92, stage: 320, tamper: 475, pin: 610, stings: [1238, 2568], build: 3020, end: 3490, total: 3670, seed: 11 },
   // src/shorts/tcp/TcpShort.tsx
-  tcp: { hook: 92, stage: 290, pin: 620, stings: [450, 1625], build: 2090, end: 3060, total: 3240, seed: 11, key: 3, bpm: 100, loop: [2, 3, 0, 1] },
-  // src/shorts/port/PortShort.tsx (port-bgm.wav is the earlier track, still used by AckShort)
-  "port-short": { hook: 92, stage: 320, pin: 610, stings: [475, 1238, 2568], build: 3020, end: 3490, total: 3670, seed: 23, key: -2, bpm: 92, loop: [3, 0, 1, 2] },
-  // src/shorts/https-lock/HttpsLockShort.tsx (the groove starts when the "s" is deleted)
-  "https-lock": { hook: 92, stage: 300, pin: 830, stings: [680, 2055, 2205, 2920], build: 2510, end: 3080, total: 3260, seed: 31, key: 5, bpm: 96, loop: [2, 1, 3, 0] },
+  tcp: { hook: 92, stage: 290, tamper: 450, pin: 620, stings: [1625], build: 2090, end: 3060, total: 3240, seed: 11 },
 };
 const name = process.argv[2];
 const ep = EPISODES[name];
@@ -25,9 +31,9 @@ if (!ep) throw new Error(`Which episode? ${Object.keys(EPISODES).join(", ")}`);
 
 const SR = 44100;
 const sec = (frame) => frame / 30;
-const [HOOK, STAGE, PIN, BUILD, END, DUR] = [ep.hook, ep.stage, ep.pin, ep.build, ep.end, ep.total].map(sec);
-const { key = 0, bpm = 96, loop = [0, 1, 2, 3] } = ep; // semitones up, tempo, order of the chords
-const BEAT = 60 / bpm;
+const [HOOK, STAGE, TAMPER, PIN, BUILD, TWIST, END, DUR] = [ep.hook, ep.stage, ep.tamper, ep.pin, ep.build, ep.twist ?? ep.end, ep.end, ep.total].map(sec);
+const STINGS = ep.stings.map(sec);
+const BEAT = 60 / 96;
 const BAR = 4 * BEAT;
 const N = Math.ceil(DUR * SR);
 const L = new Float64Array(N);
@@ -37,7 +43,7 @@ let seed = ep.seed;
 const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 const gauss = () => Math.sqrt(-2 * Math.log(rand())) * Math.cos(2 * Math.PI * rand());
 const TAU = 2 * Math.PI;
-const midi = (n) => 440 * 2 ** ((n + key - 69) / 12);
+const midi = (n) => 440 * 2 ** ((n - 69) / 12);
 
 // `wave` gets seconds since the start of the sound.
 const add = (start, length, wave, pan = 0, gain = 1) => {
@@ -107,66 +113,84 @@ const CHORDS = [
   [45, [60, 64, 67, 69]],
 ];
 
-// Opener: a soft bed under its own sound. Hook: a question that rises.
-pad(0, [60, 64, 67, 74], HOOK + 0.5, 0.035);
-[[72, 0.3], [74, 0.6], [76, 0.9], [79, 1.5], [77, 2.2], [81, 2.8], [79, 4], [76, 4.6], [74, 5.2]].forEach(([n, dt], i) =>
+// Opener: a short brand sting.
+[[67, 0.15], [72, 0.3], [76, 0.45], [79, 0.75]].forEach(([n, at], i) => pluck(at, n, 0.8, 0.2, -0.3 + 0.2 * i));
+pad(0, [60, 64, 67, 74], HOOK + 0.3, 0.035);
+// Hook: a question that rises and doesn't resolve.
+[[72, 0.3], [74, 0.6], [76, 0.9], [79, 1.5], [77, 2.2], [81, 2.8]].forEach(([n, dt], i) =>
   pluck(HOOK + dt, n, 0.6, 0.2, i % 2 ? 0.3 : -0.3),
 );
-pad(HOOK - 0.3, [62, 65, 69, 74], STAGE - HOOK + 0.8, 0.035);
+pad(HOOK, [62, 65, 69, 74], STAGE - HOOK + 0.4, 0.035);
 
 // One groove, bar after bar, from the first scene to the end card.
-for (let bar = 0; STAGE + bar * BAR < END; bar++) {
+const rests = [[TAMPER, TAMPER + BAR * 0.75], ...STINGS.map((at) => [at - 0.1, at + 0.9]), [TWIST, END]]; // drums and tune only
+const resting = (at) => rests.some(([a, b]) => at >= a && at < b);
+for (let bar = 0; STAGE + bar * BAR < TWIST; bar++) {
   const t = STAGE + bar * BAR;
-  const on = (at, play) => at < END - 0.05 && play(at);
-  const step = loop[bar % 4];
-  const [root, chord] = CHORDS[step];
-  const warm = t >= PIN - BAR / 2;
-  const terminal = t >= BUILD - BAR / 2;
-  [[0, 1.6, 0.09], [2.5, 1, 0.07]].forEach(([beat, length, vel]) =>
-    chord.forEach((n, k) => on(t + beat * BEAT + k * 0.012, (at) => keys(at, n, length, vel, -0.2 + 0.13 * k))),
+  const [root, chord] = CHORDS[bar % 4];
+  const warm = t >= PIN;
+  [[0, 1.6, 0.09], [2.5, 1, 0.07]].forEach(([b, length, vel]) =>
+    chord.forEach((n, k) => keys(t + b * BEAT + k * 0.012, n, length, vel, -0.2 + 0.13 * k)),
   );
-  on(t, (at) => bass(at, root, BEAT * 1.8, 0.32));
-  on(t + 2.5 * BEAT, (at) => bass(at, root + 7, BEAT * 0.9, 0.22));
-  if (warm) pad(t, chord.slice(1).map((n) => n + 12), Math.min(BAR + 0.3, END + 0.6 - t), 0.03);
+  bass(t, root, BEAT * 1.8, 0.32);
+  bass(t + 2.5 * BEAT, root + 7, BEAT * 0.9, 0.22);
+  if (warm) pad(t, chord.slice(1).map((n) => n + 12), BAR + 0.3, 0.03);
   for (let b = 0; b < 4; b++) {
-    const beat = t + b * BEAT;
-    if (b === 0 || b === 2) on(beat, (at) => kick(at, b ? 0.4 : 0.5));
-    if (b === 3 && bar % 2) on(beat + BEAT / 2, (at) => kick(at, 0.4));
-    if (b % 2) on(beat, snare);
-    on(beat, (at) => hat(at, 0.045));
-    on(beat + BEAT / 2 + 0.02, (at) => hat(at, 0.03));
+    const tb = t + b * BEAT;
+    if (resting(tb)) continue;
+    if (b === 0 || b === 2) kick(tb, b ? 0.4 : 0.5);
+    if (b === 3 && bar % 2) kick(tb + BEAT / 2, 0.4);
+    if (b % 2) snare(tb);
+    hat(tb, 0.045);
+    hat(tb + BEAT / 2 + 0.02, 0.03);
   }
-  if (terminal) {
+  if (t >= BUILD) {
     const arp = [...chord, chord[1] + 12, chord[2] + 12];
-    for (let s = 0; s < 16; s++) on(t + (s * BEAT) / 4, (at) => pluck(at, arp[s % arp.length] + 12, 0.25, 0.07, s % 2 ? 0.5 : -0.5));
+    for (let s = 0; s < 16; s++) pluck(t + (s * BEAT) / 4, arp[s % arp.length] + 12, 0.25, 0.07, s % 2 ? 0.5 : -0.5);
   }
-  if (warm && !terminal && step % 2 === 0) {
-    const tune = step ? [[77, 0], [76, 1], [72, 2], [74, 3]] : [[76, 0], [79, 1], [81, 1.5], [79, 2.5]];
-    tune.forEach(([n, b]) => on(t + b * BEAT, (at) => pluck(at, n, 0.7, 0.12, 0.15)));
+  if (warm && bar % 2 === 0) {
+    const tune = bar % 4 ? [[77, 0], [76, 1], [72, 2], [74, 3]] : [[76, 0], [79, 1], [81, 1.5], [79, 2.5]];
+    tune.forEach(([n, b]) => !resting(t + b * BEAT) && pluck(t + b * BEAT, n, 0.7, 0.12, 0.15));
   }
 }
 
-// Something is off: two falling notes on top, the groove keeps going.
-ep.stings.map(sec).forEach((at) => {
-  pluck(at + 0.05, 70, 0.6, 0.16);
-  pluck(at + 0.4, 66, 0.9, 0.16);
-});
+// Something is off: two falling notes. Later stings: a short low one.
+pluck(TAMPER + 0.05, 70, 0.6, 0.2);
+pluck(TAMPER + 0.4, 66, 0.9, 0.2);
+STINGS.forEach((at) => bass(at, 37, 0.6, 0.3));
+
+// Twist: held suspense over a slow pulse.
+if (TWIST < END) {
+  pad(TWIST, [60, 63, 67, 74], END - TWIST + 0.5, 0.06);
+  bass(TWIST, 36, END - TWIST, 0.2);
+  for (let k = 0; k < Math.floor((END - TWIST) / BEAT); k++) pluck(TWIST + k * BEAT, k % 2 ? 79 : 84, 0.4, 0.05, 0.4);
+}
 
 // End card: resolve and fade.
-[48, 60, 64, 67, 71, 74].forEach((n, k) => keys(END + k * 0.03, n, DUR - END - 0.2, 0.09, -0.3 + 0.12 * k));
+[48, 60, 64, 67, 71, 74].forEach((n, k) => keys(END + k * 0.03, n, DUR - END, 0.09, -0.3 + 0.12 * k));
 [[79, 0.2], [76, 0.5], [74, 0.8], [72, 1.3]].forEach(([n, dt]) => pluck(END + dt, n, 1, 0.16));
 
-// Master: saturate a little, add two short room echoes, soften the top.
-const finish = (x) => {
-  const dry = x.map((v) => Math.tanh(v * 1.2));
-  const [d1, d2] = [0.06, 0.11].map((s) => Math.floor(s * SR));
-  const k = 1 - Math.exp((-TAU * 9000) / SR);
-  let low = 0;
-  return dry.map((v, i) => (low += k * (v + 0.25 * (dry[i - d1] ?? 0) + 0.15 * (dry[i - d2] ?? 0) - low)));
-};
-const out = [finish(L), finish(R)];
+// Master: fade out, saturate a little, two short room echoes, soften the top
+// (a 9 kHz two-pole low-pass).
+const FADE = 2.5 * SR;
+const sides = [L, R].map((x) => x.map((v, i) => Math.tanh(v * Math.min(1, (N - i) / FADE) * 1.2)));
 let peak = 0;
-for (const side of out) for (const v of side) peak = Math.max(peak, Math.abs(v));
+for (const side of sides) for (const v of side) peak = Math.max(peak, Math.abs(v));
+const out = sides.map((x) => {
+  const [d1, d2] = [0.06, 0.11].map((s) => Math.floor(s * SR));
+  const w = (TAU * 9000) / SR;
+  const alpha = Math.sin(w) / Math.SQRT2;
+  const a0 = 1 + alpha;
+  const b = (1 - Math.cos(w)) / a0;
+  const [a1, a2] = [(-2 * Math.cos(w)) / a0, (1 - alpha) / a0];
+  let [x1, x2, y1, y2] = [0, 0, 0, 0];
+  return x.map((v, i) => {
+    const wet = ((0.8 * v + 0.25 * (x[i - d1] ?? 0) + 0.15 * (x[i - d2] ?? 0)) * 0.5 * 0.89) / peak;
+    const y = (b / 2) * wet + b * x1 + (b / 2) * x2 - a1 * y1 - a2 * y2;
+    [x2, x1, y2, y1] = [x1, wet, y1, y];
+    return y;
+  });
+});
 const pcm = Buffer.alloc(44 + N * 4);
 pcm.write("RIFF", 0);
 pcm.writeUInt32LE(36 + N * 4, 4);
@@ -180,10 +204,8 @@ pcm.writeUInt16LE(4, 32);
 pcm.writeUInt16LE(16, 34);
 pcm.write("data", 36);
 pcm.writeUInt32LE(N * 4, 40);
-const GAIN = 0.45; // about as loud as the earlier tracks
 for (let i = 0; i < N; i++) {
-  const fade = Math.min(1, (N - i) / (2.5 * SR));
-  out.forEach((side, c) => pcm.writeInt16LE(Math.round((side[i] / peak) * fade * GAIN * 32767), 44 + i * 4 + c * 2));
+  out.forEach((side, c) => pcm.writeInt16LE(Math.round(side[i] * 32767), 44 + i * 4 + c * 2));
 }
 writeFileSync(`public/music/${name}-bgm.wav`, pcm);
 console.log(`public/music/${name}-bgm.wav, ${DUR.toFixed(1)}s`);
