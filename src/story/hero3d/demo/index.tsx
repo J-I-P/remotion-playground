@@ -7,6 +7,7 @@ import { ELEMENTS_FRAMES, Hero3DElements } from "./Elements";
 import { Hero3DKit, KIT_FRAMES } from "./Kit";
 import { Hero3DLegs, LEGS_FRAMES } from "./Legs";
 import { Hero3DMoods, MOODS_FRAMES } from "./Moods";
+import { Hero3DProgress, PROGRESS_FRAMES } from "./Progress";
 import { Hero3DStill, type StillProps } from "./Still";
 import { Hero3DTricks, TRICKS_FRAMES } from "./Tricks";
 
@@ -21,6 +22,7 @@ registerRoot(() => (
     <Composition id="Hero3DTricks" component={Hero3DTricks} durationInFrames={TRICKS_FRAMES} {...SIZE} />
     <Composition id="Hero3DKit" component={Hero3DKit} durationInFrames={KIT_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="Hero3DElements" component={Hero3DElements} durationInFrames={ELEMENTS_FRAMES} fps={30} width={1080} height={1920} />
+    <Composition id="Hero3DProgress" component={Hero3DProgress} durationInFrames={PROGRESS_FRAMES} fps={30} width={1080} height={1920} />
     <Still
       id="Hero3DStill"
       component={Hero3DStill}
