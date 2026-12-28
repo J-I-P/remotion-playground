@@ -16,7 +16,7 @@ import { acting } from "./acting";
 import { HeroPose } from "./Hero3D";
 import { moodAt } from "./MarkHero";
 
-export const HERO_OPENER_FRAMES = 84;
+export const HERO_OPENER_FRAMES = 92;
 export const OPENER_HERO = { x: 540, y: 650, size: 240 };
 export const OPENER_SOUND = { file: "opener.wav", at: 0, volume: 0.7 }; // scripts/make-opener-sfx.mjs
 
@@ -121,24 +121,25 @@ export const HeroOpener: React.FC<{ episode: number; title: string }> = ({ episo
 };
 
 // --- The hero jumps at the camera, fills the frame, and opens onto a scene ----
-export const IRIS_CUT = 12; // the screen is fully covered here: switch scenes
-export const IRIS_FRAMES = 28;
+export const IRIS_CUT = 20; // the screen is fully covered here: switch scenes
+export const IRIS_FRAMES = 52;
+const OPENS = IRIS_CUT + 10; // the smile stays until here
 
 export const HeroIris: React.FC<{ x: number; y: number; size: number }> = ({ x, y, size }) => {
   const f = useCurrentFrame();
-  const t = interpolate(f, [0, IRIS_CUT - 1], [0, 1], { ...clamp, easing: Easing.in(Easing.cubic) });
+  const t = interpolate(f, [0, IRIS_CUT - 1], [0, 1], { ...clamp, easing: Easing.in(Easing.quad) });
   const cx = x + (540 - x) * t;
   const cy = y + (960 - y) * t;
   const r = size / 2 + (1140 - size / 2) * t; // 1102 reaches the corners from the middle
-  const hole = 1120 * interpolate(f, [IRIS_CUT + 4, IRIS_FRAMES - 1], [0, 1], { ...clamp, easing: Easing.inOut(Easing.quad) });
+  const hole = 1120 * interpolate(f, [OPENS, IRIS_FRAMES - 1], [0, 1], { ...clamp, easing: Easing.inOut(Easing.quad) });
   const face = Math.min(r, 520); // the eyes stay in the frame
   const ring = (radius: number) => `M${cx - radius} ${cy} a${radius} ${radius} 0 1 0 ${radius * 2} 0 a${radius} ${radius} 0 1 0 ${-radius * 2} 0 Z`;
   return (
     <svg width={1080} height={1920} style={{ position: "absolute" }}>
       <path d={ring(r) + (hole > 0 ? ring(hole) : "")} fillRule="evenodd" fill={BRAND.orange} />
-      {hole > 0 && <circle cx={cx} cy={cy} r={hole} fill="none" stroke={BRAND.paper} strokeWidth={14 * (1 - fade(f, 20, IRIS_FRAMES))} />}
+      {hole > 0 && <circle cx={cx} cy={cy} r={hole} fill="none" stroke={BRAND.paper} strokeWidth={14 * (1 - fade(f, OPENS + 8, IRIS_FRAMES))} />}
       {hole < 60 && (
-        <g transform={`translate(${cx} ${cy}) scale(${(face / 100) * (1 - fade(f, IRIS_CUT + 3, IRIS_CUT + 7))})`}>
+        <g transform={`translate(${cx} ${cy}) scale(${(face / 100) * (1 - fade(f, OPENS - 4, OPENS + 2))})`}>
           {[-1, 1].map((s) => (
             <g key={s}>
               <path d={`M${s * 40 - 14} -10 Q${s * 40} -32 ${s * 40 + 14} -10`} fill="none" stroke={BRAND.navy} strokeWidth={9} strokeLinecap="round" />

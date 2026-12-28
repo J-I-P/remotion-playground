@@ -5,7 +5,7 @@
 import { writeFileSync } from "node:fs";
 
 const RATE = 44100;
-const buf = new Float32Array(Math.ceil(3.9 * RATE));
+const buf = new Float32Array(Math.ceil(4.5 * RATE));
 const at = (frame) => frame / 30;
 
 // `freq` and `amp` are functions of seconds since the start of the sound.
@@ -38,10 +38,10 @@ tone(at(13), 0.42, (t) => 260 + 900 * t + 45 * Math.sin(t * 75), (t) => 0.3 * Ma
 [523.25, 659.25].forEach((n, i) => bell(at([11, 17][i]), n, 0.16)); // title lines
 [783.99, 1046.5].forEach((n) => bell(at(30), n, 0.17)); // the word to remember
 tone(at(64), 0.24, (t) => 330 - 500 * t, (t) => 0.16 * Math.min(1, t / 0.05), [1, 0.2]); // crouches
-tone(at(72), 0.36, (t) => 240 + 1500 * t, (t) => 0.22 * (1 - t / 0.36), [1, 0.2]); // jumps at the camera
-whoosh(at(72), 0.42, 1.5);
-bell(at(89), 1046.5, 0.12); // opens onto the scene
-bell(at(92), 1318.5, 0.1);
+tone(at(72), 0.62, (t) => 240 + 870 * t, (t) => 0.22 * (1 - t / 0.62), [1, 0.2]); // jumps at the camera
+whoosh(at(72), 0.75, 1.5);
+bell(at(102), 1046.5, 0.12); // opens onto the scene
+bell(at(107), 1318.5, 0.1);
 
 const pcm = Buffer.alloc(44 + buf.length * 2);
 pcm.write("RIFF", 0);
