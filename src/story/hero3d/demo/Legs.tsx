@@ -31,7 +31,7 @@ const poseAt = (f: number): Moving => {
       yaw: 0.15 + 0.45 * fade(f, WALK - 8, WALK),
       squash: kf(t, [[0, 0], [6, 0.9], [11, -0.7], [18, 0.4], [24, 0]]) + 0.1 * Math.sin(f / 5),
       hop: 0.35 * Math.sin(fade(t, 6, 16) * Math.PI),
-      legs: t < 6 ? undefined : { grow: fade(t, 6, 12) },
+      legs: t < 6 ? null : { grow: fade(t, 6, 12) },
     };
   }
   if (f < JUMP) {

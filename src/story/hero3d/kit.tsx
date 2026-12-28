@@ -8,7 +8,7 @@ import { Highlighted } from "../Captions";
 import { acting } from "./acting";
 import { HeroPose } from "./Hero3D";
 import { moodAt } from "./MarkHero";
-import type { Mood } from "./model";
+import { type Mood, riseOf } from "./model";
 
 const W = 1080;
 const H = 1920;
@@ -34,6 +34,7 @@ export const HeroRollIn: React.FC<{ x?: number; y?: number; size?: number }> = (
       yaw={0.15 + act.yaw * settle}
       squash={kf(f, [[20, 0], [23, 0.7], [27, -0.4], [32, 0]])}
       sway={left / 900}
+      legs={{ grow: pop(f, 20) }} // rolls in as a ball, then stands up
     />
   );
 };
@@ -54,7 +55,7 @@ export const HeroWipe: React.FC<{ y?: number; size?: number }> = ({ y = 1080, si
       <div style={{ position: "absolute", top: 0, left: edge - width, width, height: H, backgroundColor: BRAND.navy800 }} />
       <div style={{ position: "absolute", top: 0, left: edge - 26, width: 26, height: H, backgroundColor: BRAND.orange }} />
       <div style={{ position: "absolute", top: 0, left: edge - 70, width: 14, height: H, backgroundColor: BRAND.orange }} />
-      <HeroPose x={x} y={y} size={size} mood="happy" roll={rolled(x, size)} yaw={0} marked={false} />
+      <HeroPose x={x} y={y} size={size} mood="happy" roll={rolled(x, size)} yaw={0} marked={false} legs={null} />
     </AbsoluteFill>
   );
 };
@@ -161,7 +162,7 @@ export const HeroCarry: React.FC<{
   const now = at(f);
   const load = at(f - 2); // the load follows a moment later
   const dir = Math.sign(to.x - from.x);
-  const top = (p: typeof now) => p.y + size / 2 - (p.hop + 2 * (1 - p.squash * 0.25)) * (size / 2);
+  const top = (p: typeof now) => p.y + size / 2 - (p.hop + riseOf({}, p.squash) + 2 * (1 - p.squash * 0.25)) * (size / 2);
   return (
     <>
       <HeroPose x={now.x} y={now.y} size={size} mood={mood} hop={now.hop} squash={now.squash} yaw={0.45 * dir} marked={false} />
@@ -277,7 +278,7 @@ export const HeroWaiting: React.FC<{ text: string; duration: number; y?: number;
 export const HeroThanks: React.FC<{ x: number; ground: number; size?: number; at?: number }> = ({
   x,
   ground, // y of the surface it stands on
-  size = 160,
+  size = 140,
   at = 46,
 }) => {
   const f = useCurrentFrame() - at;

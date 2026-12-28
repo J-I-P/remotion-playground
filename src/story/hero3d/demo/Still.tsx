@@ -15,7 +15,7 @@ export const Hero3DStill: React.FC<StillProps> = ({ mood, trick }) => {
   const act = acting(mood, AT[mood]);
   const aside = trick === "search" || (mood === "sure" && !trick);
   return (
-    <Hero3DStage width={1024} height={1024} size={390}>
+    <Hero3DStage width={1024} height={1024} size={370}>
       <group position={[aside ? -0.45 : 0, -0.95, 0]}>
         <MarkHeroModel
           {...act}

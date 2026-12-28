@@ -21,7 +21,7 @@ export type Pose = {
   blink?: number; // 0 = open, 1 = closed
 };
 
-// Short round legs. Leave `legs` out for the plain ball.
+// Short round legs, with no feet. null = the plain ball.
 export type Step = { swing?: number; lift?: number }; // radians forward; radii off the ground
 export type Legs = {
   grow?: number; // 0 = tucked inside the body, 1 = standing on them
@@ -31,7 +31,7 @@ export type Legs = {
 };
 
 const LEG = 0.34; // how far standing legs raise the body, in body radii
-export const riseOf = (legs?: Legs, squash = 0) =>
+export const riseOf = (legs?: Legs | null, squash = 0) =>
   legs ? LEG * (legs.grow ?? 1) * (1 - (legs.sit ?? 0)) * (1 - 0.45 * Math.min(1, Math.max(0, squash))) : 0;
 
 const FOV = 24;
@@ -180,24 +180,36 @@ const Face: React.FC<{ mood: Mood; blink: number }> = ({ mood, blink }) => {
   );
 };
 
-const Leg: React.FC<{ side: number; rise: number; grow: number; sit: number; step?: Step; toon: THREE.Material }> = ({
-  side, rise, grow, sit, step, toon,
-}) => {
-  const hip = 0.3; // starts inside the body, so the joint never shows
-  const down = (hip + rise) * (1 - sit) + 0.42 * sit;
-  const foot = 0.17;
+// A stubby cylinder, no foot: rounded sole, and a dome on top that stays
+// hidden inside the body. y = 0 is the sole.
+const LEG_R = 0.29;
+const EDGE = 0.11;
+const legShape = (height: number) => {
+  const quarter = Array.from({ length: 13 }, (_, i) => (i / 12) * (Math.PI / 2));
+  return new THREE.LatheGeometry(
+    [
+      new THREE.Vector2(0, 0),
+      ...quarter.map((a) => new THREE.Vector2(LEG_R - EDGE + EDGE * Math.sin(a), EDGE - EDGE * Math.cos(a))),
+      ...quarter.map((a) => new THREE.Vector2(LEG_R * Math.cos(a), height + LEG_R * Math.sin(a))),
+    ],
+    48,
+  );
+};
+
+const Leg: React.FC<{
+  side: number; rise: number; wide: number; grow: number; sit: number; step?: Step; toon: THREE.Material;
+}> = ({ side, rise, wide, grow, sit, step, toon }) => {
+  const hip = 0.24; // starts inside the body, so the joint never shows
+  const long = (hip + rise) * (1 - sit) + 0.5 * sit;
+  const geometry = useMemo(() => legShape(long), [long]);
+  useEffect(() => () => geometry.dispose(), [geometry]);
   return (
     <group
-      position={[side * (0.4 + 0.06 * sit), rise + hip + (step?.lift ?? 0), 0.1 + 0.55 * sit]}
-      rotation={[-(step?.swing ?? 0) - 1.25 * sit, side * 0.12, 0, "YXZ"]}
+      position={[side * (0.35 + 0.08 * sit) * wide, rise + hip + 0.06 * sit + (step?.lift ?? 0), 0.05 + 0.55 * sit]}
+      rotation={[-(step?.swing ?? 0) - 1.25 * sit, side * 0.2 * sit, 0, "YXZ"]}
       scale={Math.max(0.001, grow)}
     >
-      <mesh material={toon} position={[0, -(down - foot) / 2, 0]}>
-        <cylinderGeometry args={[0.22, 0.22, Math.max(0.01, down - foot), 32]} />
-      </mesh>
-      <mesh material={toon} position={[0, -down + foot, 0.08]} scale={[0.3, foot, 0.36]}>
-        <sphereGeometry args={[1, 40, 40]} />
-      </mesh>
+      <mesh geometry={geometry} material={toon} position={[0, -long, 0]} />
     </group>
   );
 };
@@ -209,7 +221,7 @@ export const Hero3DModel: React.FC<
     question?: [number, number] | null; // where the "?" floats while wondering
     shadow?: boolean;
     face?: boolean;
-    legs?: Legs;
+    legs?: Legs | null;
   }
 > = ({
   worn,
@@ -254,6 +266,7 @@ export const Hero3DModel: React.FC<
                 key={side}
                 side={side}
                 rise={rise}
+                wide={1 + squash * 0.25}
                 grow={legs.grow ?? 1}
                 sit={legs.sit ?? 0}
                 step={side < 0 ? legs.left : legs.right}

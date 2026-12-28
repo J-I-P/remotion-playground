@@ -128,11 +128,11 @@ export type MarkHeroProps = Pose & {
     sway?: number; // radians
     trail?: { x: number; hop: number }; // where the mark is, if it lags behind
     bare?: boolean; // no face and no mark yet
-    legs?: Legs; // short round legs; leave out for the plain ball
+    legs?: Legs | null; // stands on them by default; null = the plain ball, for rolling
     marked?: boolean; // false while something else sits on its head
 };
 
-export const MarkHeroModel: React.FC<MarkHeroProps> = ({ from, turn = 1, trick, morph = 0, spin = 0, sway = 0, trail, bare = false, marked = true, legs, ...pose }) => {
+export const MarkHeroModel: React.FC<MarkHeroProps> = ({ from, turn = 1, trick, morph = 0, spin = 0, sway = 0, trail, bare = false, marked = true, legs = {}, ...pose }) => {
   const { mood, yaw = 0, roll = 0, x = 0, hop = 0, lean = 0, squash = 0 } = pose;
   const toon = useToon();
   const a = MARK[from ?? mood];
@@ -164,7 +164,7 @@ export const MarkHeroModel: React.FC<MarkHeroProps> = ({ from, turn = 1, trick, 
   const wide = 1 + squash * 0.25;
   return (
     <>
-      <Hero3DModel {...pose} legs={legs} question={null} face={!bare} worn={mood === "worried" && !bare && <Drop />} />
+      <Hero3DModel {...pose} legs={bare ? null : legs} question={null} face={!bare} worn={mood === "worried" && !bare && <Drop />} />
       {!bare && marked && (
         <group position={[trail?.x ?? x, trail?.hop ?? hop, 0]} rotation={[0, 0, lean]}>
           <group

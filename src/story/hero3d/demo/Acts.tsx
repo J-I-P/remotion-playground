@@ -4,8 +4,8 @@ import { BrandBackground } from "../../../brand/BrandBackground";
 import { useFontsSettled } from "../../../brand/fonts";
 import { COLORS, FONTS } from "../../../brand/tokens";
 import { fade, inside, kf, pop } from "../../anim";
-import { acting, type Act } from "../acting";
-import { Hero3DStage, type Mood } from "../model";
+import { acting, type Act, walk } from "../acting";
+import { Hero3DStage, type Legs, type Mood } from "../model";
 import { MarkHeroModel, moodAt } from "../MarkHero";
 
 const ROLL = 0;
@@ -93,6 +93,13 @@ const poseAt = (f: number): Act => {
   return acting("sure", f - SURE);
 };
 
+// Rolls in as a ball, stands up, then runs the dash.
+const legsAt = (f: number): Legs => {
+  if (f < ROCK) return { grow: pop(f, 34) };
+  if (f >= DASH + 10 && f < DASH + 26) return walk(f - DASH, 3, 0.7).legs;
+  return {};
+};
+
 const bounceHop = (t: number) => {
   const u = (t % BEAT) / BEAT;
   return {
@@ -126,6 +133,7 @@ export const Hero3DActs: React.FC = () => {
             spin={(f - MELT) * 0.2}
             morph={stuck}
             blink={Math.max(0, 1 - Math.abs(f - 42) / 3)}
+            legs={legsAt(f)}
             sway={(pose.x - late.x) * 0.45 + Math.sin(f / 6) * 0.05}
           />
         </group>

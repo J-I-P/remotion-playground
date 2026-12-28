@@ -47,6 +47,10 @@ things. Finished episodes keep the 2D `Hero` from `cast.tsx`.
 | `HeroPoint` | Key point: lands on a card, then gives a "b". |
 | `<EndCard hero3d />` | End card: stands on the comment card with a heart. |
 
+- He stands on short round legs. `legs={null}` gives the plain ball (use it
+  while he rolls), `legs={{ grow }}` slides them in and out, `legs={{ sit: 1 }}`
+  sits him down, and `walk()` in `acting.ts` returns a walking pose for
+  `HeroPose` or `MarkHeroModel`.
 - `HeroPose` places the hero in one exact pose when no piece fits.
 - Colors are flat bands, no gradients (brand rule).
 - Reference clips: `npx remotion studio src/story/hero3d/demo/index.tsx`.
