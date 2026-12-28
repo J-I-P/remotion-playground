@@ -43,7 +43,8 @@ things. Finished episodes keep the 2D `Hero` from `cast.tsx`.
 | `HeroIris` (`hero3d/opener.tsx`) | The cut after the opener: he jumps at the camera and opens onto the scene. Start it `IRIS_CUT` frames before the cut, for `IRIS_FRAMES`. |
 | `<StoryShort hero3d />` | Top bar where he walks Ask → Pin → Build. Replaces the clock and the bottom bar. |
 | `<EpisodeOpener hero3d />` | The earlier opener: rolls in and asks the question. |
-| `HeroWipe` | Scene change. Start it `WIPE_CUT` frames before the cut, for `WIPE_FRAMES`. |
+| `TRANSITIONS` (`hero3d/transitions.tsx`) | Scene changes: `blind` for any change, `lens` into Pin it down, `blocks` into Build it. Start each one `cut` frames before the scenes switch, for `frames`, with its `sound`. |
+| `HeroWipe` | The earlier scene change; new episodes use `TRANSITIONS`. Start it `WIPE_CUT` frames before the cut, for `WIPE_FRAMES`. |
 | `HeroCarry` | Hops from A to B with anything on its head (a letter, a key…). |
 | `HeroWaiting` | Waiting or stuck: a loading ring while it melts. |
 | `HeroPeek` | A short reminder: leans in from the side with a speech bubble. |

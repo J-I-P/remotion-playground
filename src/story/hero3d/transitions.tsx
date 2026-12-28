@@ -6,7 +6,6 @@ import { AbsoluteFill, Easing, interpolate, random, useCurrentFrame } from "remo
 import { BRAND } from "../../brand/tokens";
 import { clamp, fade, kf, pop, prog } from "../anim";
 import { HeroPose } from "./Hero3D";
-import { HeroWipe, WIPE_CUT, WIPE_FRAMES } from "./kit";
 
 const W = 1080;
 const H = 1920;
@@ -119,8 +118,7 @@ const HeroBlocks: React.FC = () => {
 };
 
 export const TRANSITIONS = {
-  roll: { Piece: HeroWipe as React.FC, cut: WIPE_CUT, frames: WIPE_FRAMES, sound: "cut-roll.wav" }, // any change
-  blind: { Piece: HeroBlind, cut: 27, frames: 55, sound: "cut-blind.wav" }, // another place or time
+  blind: { Piece: HeroBlind, cut: 27, frames: 55, sound: "cut-blind.wav" }, // any change of place or time
   lens: { Piece: HeroLens, cut: 36, frames: 62, sound: "cut-lens.wav" }, // into Pin it down
   blocks: { Piece: HeroBlocks, cut: 33, frames: 62, sound: "cut-blocks.wav" }, // into Build it
 };

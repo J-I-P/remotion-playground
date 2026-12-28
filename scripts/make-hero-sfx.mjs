@@ -72,11 +72,6 @@ save("opener");
 
 const thud = (start, amp) => tone(start, 0.3, (t) => 55 + 110 * Math.exp(-t / 0.03), (t) => amp * Math.exp(-t / 0.09));
 
-begin(2);
-whoosh(0, at(50), 1.1); // rolls across
-tone(0, at(50), (t) => 95 + 25 * Math.sin(t * 24), (t) => 0.16 * Math.sin((t / at(50)) * Math.PI), [1, 0.3]);
-save("cut-roll");
-
 begin(2.2);
 for (let i = 0; i < 9; i++) tone(at(2 + i * 2.2), 0.05, () => 620 - i * 25, (t) => 0.12 * Math.exp(-t / 0.015), [1, 0.4]); // ratchet
 thud(at(22), 0.4);
@@ -99,3 +94,9 @@ for (let i = 0; i < 10; i++) {
   tone(at(39 + i * 1.6), 0.07, () => 784 * 2 ** (-[0, 3, 5, 8, 10][i % 5] / 12 - Math.floor(i / 5)), (t) => 0.09 * Math.exp(-t / 0.025), [1, 0.3]); // away
 }
 save("cut-blocks");
+
+begin(1.8);
+tone(0, 0.15, (t) => 320 + 1400 * t, (t) => 0.2 * Math.exp(-t / 0.06)); // card pops up
+thud(at(16), 0.6); // lands on it
+[783.99, 1046.5].forEach((n, i) => bell(at(27 + i * 3), n, 0.16)); // thumbs up
+save("point");

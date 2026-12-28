@@ -7,8 +7,7 @@ import { MonoLabel } from "../../../shorts/parts";
 import { TRANSITIONS } from "../transitions";
 
 const LIST = [
-  { ...TRANSITIONS.roll, name: "滾過去", use: "一般換場" },
-  { ...TRANSITIONS.blind, name: "拉窗簾", use: "換地點、換時間" },
+  { ...TRANSITIONS.blind, name: "拉窗簾", use: "一般換場" },
   { ...TRANSITIONS.lens, name: "放大鏡", use: "進入 Pin it down，找原因" },
   { ...TRANSITIONS.blocks, name: "踩出方塊", use: "進入 Build it，動手做" },
 ];
@@ -35,7 +34,7 @@ export const Hero3DCuts: React.FC = () => {
         </Sequence>
       ))}
       <Sequence from={cutAt(LIST.length - 1)}>
-        <Card label="// 換場" name="你喜歡哪幾種？" use="可以選多個" />
+        <Card label="// 換場" name="下一幕" use="故事繼續" />
       </Sequence>
       {LIST.map(({ Piece, ...t }, i) => (
         <Sequence key={t.name} from={cutAt(i) - t.cut} durationInFrames={t.frames}>
