@@ -40,7 +40,7 @@ const Letter2D: React.FC = () => (
   </svg>
 );
 
-const FACES: Record<Mood, string> = { calm: "(・ω・)", wonder: "(・_・?)", happy: "(＾ω＾)" };
+const FACES: Partial<Record<Mood, string>> = { calm: "(・ω・)", wonder: "(・_・?)", happy: "(＾ω＾)" };
 
 const Panel2D: React.FC = () => {
   const p = usePerformance();
@@ -56,7 +56,7 @@ const Panel2D: React.FC = () => {
         <Hero
           x={HALF / 2}
           y={MID_Y - p.hop * 55}
-          face={p.blink > 0.5 ? "(－ω－)" : FACES[p.mood]}
+          face={p.blink > 0.5 ? "(－ω－)" : FACES[p.mood] ?? ""}
           tilt={p.mood === "wonder" ? 8 : 0}
           squash={p.squash}
         />

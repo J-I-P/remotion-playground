@@ -1,0 +1,135 @@
+// The chosen 3D hero: its body is the dot of the "?" or "!" above it.
+// The mark is part of the acting: it curls at rest, asks, or stands up.
+import { useMemo } from "react";
+import * as THREE from "three";
+import { BRAND } from "../../brand/tokens";
+import { pop } from "../../story/anim";
+import { Hero3DModel, type Mood, type Pose, Stroke, useToon } from "./Hero3D";
+
+const N = 72;
+
+// Every shape has the same number of points, so any one can turn into another.
+const shape = (xy: number[][]) =>
+  new THREE.CatmullRomCurve3(xy.map(([x, y]) => new THREE.Vector3(x, y, 0))).getSpacedPoints(N);
+
+const REST = shape([[0, 0], [0.02, 0.2], [0.14, 0.38], [0.36, 0.42], [0.5, 0.28]]);
+const ASK = shape([[0, 0], [0.02, 0.24], [0.24, 0.46], [0.42, 0.7], [0.3, 1.0], [0, 1.1], [-0.3, 0.98], [-0.42, 0.74]]);
+const UP = shape([[0, 0], [0, 0.35], [0, 0.7], [0, 1.0]]);
+const DROOP = shape([[0, 0], [0.03, 0.14], [0.18, 0.24], [0.4, 0.17], [0.52, -0.04], [0.55, -0.22]]);
+const SPRING = shape([[0, 0], [-0.03, 0.28], [0.08, 0.58], [0.34, 0.68], [0.5, 0.48], [0.34, 0.34]]);
+
+// Sharp corners: straight runs instead of a curve through the points.
+const angular = (xy: number[][]) => {
+  const path = new THREE.CurvePath<THREE.Vector3>();
+  const p = xy.map(([x, y]) => new THREE.Vector3(x, y, 0));
+  for (let i = 1; i < p.length; i++) path.add(new THREE.LineCurve3(p[i - 1], p[i]));
+  return path.getSpacedPoints(N);
+};
+const turnAround = (n: number, at: (t: number) => number[]) => Array.from({ length: n }, (_, i) => at(i / (n - 1)));
+
+// Things the mark can turn into, each drawn in one stroke from the bottom up.
+export const TRICKS = ["search", "signal", "love", "spark", "dizzy"] as const;
+export type Trick = (typeof TRICKS)[number];
+const TRICK: Record<Trick, { points: THREE.Vector3[]; width: number }> = {
+  search: {
+    width: 0.12,
+    points: shape([
+      [0, 0], [0.06, 0.18], [0.12, 0.36],
+      ...turnAround(17, (t) => {
+        const a = -1.88 + t * Math.PI * 2;
+        return [0.26 + 0.4 * Math.cos(a), 0.76 + 0.4 * Math.sin(a)];
+      }),
+    ]),
+  },
+  signal: { width: 0.085, points: shape(turnAround(41, (t) => [0.3 * Math.sin(t * Math.PI * 5) * Math.sin(t * Math.PI) ** 0.5, t * 1.25])) },
+  love: {
+    width: 0.13,
+    points: shape(
+      turnAround(41, (t) => {
+        const a = Math.PI + t * Math.PI * 2;
+        return [0.034 * 16 * Math.sin(a) ** 3, 0.62 + 0.036 * (13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a))];
+      }),
+    ),
+  },
+  spark: { width: 0.12, points: angular([[-0.12, 0], [0.24, 0.62], [-0.24, 0.52], [0.16, 1.2]]) },
+  dizzy: {
+    width: 0.09,
+    points: shape(
+      turnAround(49, (t) => {
+        const a = -Math.PI / 2 + t * Math.PI * 5;
+        const r = 0.56 * (1 - t * 0.92);
+        return [r * Math.cos(a), 0.58 + r * Math.sin(a)];
+      }),
+    ),
+  },
+};
+
+const MARK: Record<Mood, { points: THREE.Vector3[]; width: number }> = {
+  calm: { points: REST, width: 0.15 },
+  plain: { points: REST, width: 0.15 },
+  wonder: { points: ASK, width: 0.15 },
+  worried: { points: DROOP, width: 0.14 },
+  alarmed: { points: UP, width: 0.2 },
+  sure: { points: UP, width: 0.2 },
+  happy: { points: SPRING, width: 0.15 },
+};
+
+// Which mood plays now, which came before, and how far the change has come.
+export const moodAt = (frame: number, beats: readonly (readonly [number, Mood])[]) => {
+  let i = 0;
+  while (i < beats.length - 1 && frame >= beats[i + 1][0]) i++;
+  return {
+    mood: beats[i][1],
+    from: beats[Math.max(0, i - 1)][1],
+    turn: i === 0 ? 1 : pop(frame, beats[i][0]),
+  };
+};
+
+const Drop: React.FC = () => (
+  <group position={[0.72, 0.62, 0.62]}>
+    <mesh>
+      <sphereGeometry args={[0.1, 24, 24]} />
+      <meshBasicMaterial color={BRAND.paper} />
+    </mesh>
+    <mesh position={[0, 0.12, 0]}>
+      <coneGeometry args={[0.085, 0.2, 24]} />
+      <meshBasicMaterial color={BRAND.paper} />
+    </mesh>
+  </group>
+);
+
+export const MarkHeroModel: React.FC<
+  Pose & {
+    from?: Mood; // mood before this one
+    trick?: Trick; // the mark turns into this
+    morph?: number; // how far, 0..1 (may overshoot)
+    turn?: number; // 0 = still `from`, 1 = fully `mood` (may overshoot)
+    sway?: number; // radians
+    bare?: boolean; // no face and no mark yet
+  }
+> = ({ from, turn = 1, trick, morph = 0, sway = 0, bare = false, ...pose }) => {
+  const { mood, yaw = 0, roll = 0, hop = 0, squash = 0 } = pose;
+  const toon = useToon();
+  const a = MARK[from ?? mood];
+  const b = MARK[mood];
+  const c = trick && TRICK[trick];
+  const points = useMemo(
+    () =>
+      a.points.map((p, i) => {
+        const q = p.clone().lerp(b.points[i], turn);
+        return c ? q.lerp(c.points[i], morph) : q;
+      }),
+    [a, b, c, turn, morph],
+  );
+  const own = a.width + (b.width - a.width) * turn;
+  return (
+    <>
+      <Hero3DModel {...pose} question={null} face={!bare} worn={mood === "worried" && !bare && <Drop />} />
+      {!bare && (
+        <group position={[0, 2.34 + hop - squash * 0.5, 0]} rotation={[0, yaw * 0.4, roll * 0.6 + sway]}>
+          <Stroke points={points} width={c ? own + (c.width - own) * Math.min(1, morph) : own} material={toon} />
+        </group>
+      )}
+    </>
+  );
+};

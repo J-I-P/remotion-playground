@@ -6,7 +6,8 @@ import { useMemo } from "react";
 import * as THREE from "three";
 import { BRAND } from "../../brand/tokens";
 
-export type Mood = "calm" | "wonder" | "happy";
+export const MOODS = ["calm", "plain", "wonder", "worried", "alarmed", "sure", "happy"] as const;
+export type Mood = (typeof MOODS)[number];
 
 export type Pose = {
   mood: Mood;
@@ -71,7 +72,7 @@ export const Stroke: React.FC<{
   material?: THREE.Material; // instead of a flat color
 }> = ({ points, width, color, material }) => {
   const geometry = useMemo(
-    () => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points), 40, width, 10),
+    () => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points), Math.max(40, points.length * 2), width, 14),
     [points, width],
   );
   return (
@@ -110,24 +111,57 @@ const QUESTION = [
   [-0.2, 0.3], [-0.12, 0.45], [0.04, 0.5], [0.19, 0.4], [0.18, 0.24], [0.05, 0.12], [0, 0.0], [0, -0.08],
 ].map(([x, y]) => new THREE.Vector3(x, y, 0));
 
-const Face: React.FC<{ mood: Mood; blink: number }> = ({ mood, blink }) => (
-  <group>
-    {mood === "happy"
-      ? HAPPY_EYES.map((p, i) => <Stroke key={i} points={p} width={0.052} color={BRAND.navy} />)
-      : [-1, 1].map((s) => {
-          const p = onBody(s * EYE.az, EYE.el, 0.995);
-          return (
-            <group key={s} position={p} rotation={[-EYE.el, s * EYE.az, 0, "YXZ"]}>
-              <mesh scale={[0.125, 0.17 * (1 - 0.88 * blink), 0.04]}>
-                <sphereGeometry args={[1, 32, 32]} />
-                <meshBasicMaterial color={BRAND.navy} />
-              </mesh>
-            </group>
-          );
-        })}
-    <Stroke points={mood === "wonder" ? FLAT : OMEGA} width={0.044} color={BRAND.navy} />
+const FROWN = arc(0, -0.2, 0.13, 0.05);
+
+// The open smile of (＾▽＾): a half disc laid on the body.
+const smile = () => {
+  const shape = new THREE.Shape();
+  shape.moveTo(-0.19, 0);
+  shape.lineTo(0.19, 0);
+  shape.absarc(0, 0, 0.19, 0, -Math.PI, true);
+  const geometry = new THREE.ShapeGeometry(shape, 24);
+  const at = geometry.attributes.position;
+  for (let i = 0; i < at.count; i++) {
+    const p = onBody(at.getX(i), -0.07 + at.getY(i), 1.025);
+    at.setXYZ(i, p.x, p.y, p.z);
+  }
+  return geometry;
+};
+
+// A flat navy oval on the body: an eye or an open mouth.
+const Oval: React.FC<{ az: number; el: number; w: number; h: number }> = ({ az, el, w, h }) => (
+  <group position={onBody(az, el, 0.995)} rotation={[-el, az, 0, "YXZ"]}>
+    <mesh scale={[w, h, 0.04]}>
+      <sphereGeometry args={[1, 32, 32]} />
+      <meshBasicMaterial color={BRAND.navy} />
+    </mesh>
   </group>
 );
+
+const Face: React.FC<{ mood: Mood; blink: number }> = ({ mood, blink }) => {
+  const smileShape = useMemo(smile, []);
+  const mouth = { calm: OMEGA, sure: OMEGA, plain: FLAT, wonder: FLAT, worried: FROWN, alarmed: null, happy: null }[mood];
+  return (
+    <group>
+      {[0, 1].map((i) => {
+        const smiling = mood === "happy" || (mood === "sure" && i === 1); // "sure" winks
+        const big = mood === "alarmed" ? 1.25 : 1;
+        return smiling ? (
+          <Stroke key={i} points={HAPPY_EYES[i]} width={0.052} color={BRAND.navy} />
+        ) : (
+          <Oval key={i} az={(i ? 1 : -1) * EYE.az} el={EYE.el} w={0.125 * big} h={0.17 * big * (1 - 0.88 * blink)} />
+        );
+      })}
+      {mouth && <Stroke points={mouth} width={0.044} color={BRAND.navy} />}
+      {mood === "alarmed" && <Oval az={0} el={-0.24} w={0.11} h={0.14} />}
+      {mood === "happy" && (
+        <mesh geometry={smileShape}>
+          <meshBasicMaterial color={BRAND.navy} side={THREE.DoubleSide} />
+        </mesh>
+      )}
+    </group>
+  );
+};
 
 // The body with its face. Stands on y = 0; one unit is the body radius.
 export const Hero3DModel: React.FC<
@@ -135,11 +169,13 @@ export const Hero3DModel: React.FC<
     worn?: React.ReactNode; // turns and squashes with the body; origin is its middle
     question?: [number, number] | null; // where the "?" floats while wondering
     shadow?: boolean;
+    face?: boolean;
   }
 > = ({
   worn,
   question = [0.95, 2.15],
   shadow = true,
+  face = true,
   mood,
   yaw = 0,
   pitch = 0,
@@ -161,7 +197,7 @@ export const Hero3DModel: React.FC<
           <mesh material={toon}>
             <sphereGeometry args={[1, 96, 96]} />
           </mesh>
-          <Face mood={mood} blink={blink} />
+          {face && <Face mood={mood} blink={blink} />}
           {worn}
         </group>
       </group>

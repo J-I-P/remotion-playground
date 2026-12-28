@@ -14,9 +14,10 @@ Config.overrideBundlerConfig((config) => ({
   ...config,
   plugins: [
     ...(config.plugins ?? []),
-    // Only the episodes get the 3D cast; cast3d itself needs the real one.
-    new webpack.NormalModuleReplacementPlugin(/story\/cast$/, (resource) => {
-      if (/src[\\/]shorts[\\/]/.test(resource.context)) {
+    // Only the episodes and their opener get the 3D cast; cast3d itself
+    // needs the real one.
+    new webpack.NormalModuleReplacementPlugin(/(story|\.)\/cast$/, (resource) => {
+      if (/src[\\/](shorts[\\/]|story$)/.test(resource.context)) {
         resource.request = cast3d;
       }
     }),
