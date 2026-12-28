@@ -4,12 +4,13 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { BrandBackground } from "../../brand/BrandBackground";
 import { useFontsSettled } from "../../brand/fonts";
 import { COLORS, FONTS } from "../../brand/tokens";
-import { fade, inside } from "../../story/anim";
+import { inside } from "../../story/anim";
 import { KAOMOJI_FONT } from "../../story/cast";
+import { acting } from "./acting";
 import { Hero3DStage, MOODS, type Mood } from "./Hero3D";
 import { MarkHeroModel, moodAt } from "./MarkHero";
 
-const EACH = 34;
+const EACH = 44;
 export const MOODS_FRAMES = EACH * MOODS.length;
 
 const NAME: Record<Mood, [string, string]> = {
@@ -28,7 +29,7 @@ export const Hero3DMoods: React.FC = () => {
   const beats = MOODS.map((m, i) => [i * EACH, m] as const);
   const now = moodAt(f, beats);
   const at = f % EACH;
-  const jolt = now.mood === "alarmed" || now.mood === "sure" || now.mood === "happy";
+  const act = acting(now.mood, at);
   return (
     <AbsoluteFill>
       <BrandBackground />
@@ -37,11 +38,8 @@ export const Hero3DMoods: React.FC = () => {
           <group position={[0, -0.7, 0]}>
             <MarkHeroModel
               {...now}
-              yaw={0.22}
-              roll={now.mood === "wonder" ? -0.12 : 0}
-              hop={jolt ? Math.sin(fade(at, 2, 13) * Math.PI) * 0.35 : 0}
-              squash={jolt ? fade(at, 12, 15) * 0.6 - fade(at, 15, 21) * 0.6 : 0}
-              blink={now.mood === "calm" ? Math.max(0, 1 - Math.abs(at - 18) / 3) : 0}
+              {...act}
+              yaw={0.22 + act.yaw}
               sway={Math.sin(f / 6) * 0.06}
             />
           </group>

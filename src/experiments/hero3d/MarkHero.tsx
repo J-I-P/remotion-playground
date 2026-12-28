@@ -15,6 +15,15 @@ const shape = (xy: number[][]) =>
 const REST = shape([[0, 0], [0.02, 0.2], [0.14, 0.38], [0.36, 0.42], [0.5, 0.28]]);
 const ASK = shape([[0, 0], [0.02, 0.24], [0.24, 0.46], [0.42, 0.7], [0.3, 1.0], [0, 1.1], [-0.3, 0.98], [-0.42, 0.74]]);
 const UP = shape([[0, 0], [0, 0.35], [0, 0.7], [0, 1.0]]);
+// "b", the thumbs up of (・ω・)b: down the stem, then round the bowl.
+const THUMB = new THREE.CatmullRomCurve3(
+  [
+    [-0.24, 1.15], [-0.24, 0.85], [-0.24, 0.55], [-0.24, 0.25], [-0.2, 0.06], [0, -0.02],
+    [0.22, 0.05], [0.33, 0.27], [0.22, 0.5], [0, 0.57], [-0.2, 0.47],
+  ].map(([x, y]) => new THREE.Vector3(x, y, 0)),
+  false,
+  "centripetal",
+).getSpacedPoints(N);
 const DROOP = shape([[0, 0], [0.03, 0.14], [0.18, 0.24], [0.4, 0.17], [0.52, -0.04], [0.55, -0.22]]);
 const SPRING = shape([[0, 0], [-0.03, 0.28], [0.08, 0.58], [0.34, 0.68], [0.5, 0.48], [0.34, 0.34]]);
 
@@ -30,8 +39,16 @@ const turnAround = (n: number, at: (t: number) => number[]) => Array.from({ leng
 // Things the mark can turn into, each drawn in one stroke from the bottom up.
 export const TRICKS = ["search", "signal", "love", "spark", "dizzy"] as const;
 export type Trick = (typeof TRICKS)[number];
-const TRICK: Record<Trick, { points: THREE.Vector3[]; width: number }> = {
+// Where a mark floats, seen from the middle of the body: angle in degrees
+// (90 = straight above) and distance. It travels around the body, never
+// through it.
+type Spot = { angle: number; far: number };
+const ABOVE: Spot = { angle: 90, far: 1.34 };
+type Shape = { points: THREE.Vector3[]; width: number; spot?: Spot };
+
+const TRICK: Record<Trick, Shape> = {
   search: {
+    spot: { angle: -8, far: 1.4 },
     width: 0.12,
     points: shape([
       [0, 0], [0.06, 0.18], [0.12, 0.36],
@@ -64,13 +81,13 @@ const TRICK: Record<Trick, { points: THREE.Vector3[]; width: number }> = {
   },
 };
 
-const MARK: Record<Mood, { points: THREE.Vector3[]; width: number }> = {
+const MARK: Record<Mood, Shape> = {
   calm: { points: REST, width: 0.15 },
   plain: { points: REST, width: 0.15 },
   wonder: { points: ASK, width: 0.15 },
   worried: { points: DROOP, width: 0.14 },
   alarmed: { points: UP, width: 0.2 },
-  sure: { points: UP, width: 0.2 },
+  sure: { points: THUMB, width: 0.16, spot: { angle: -9, far: 1.72 } },
   happy: { points: SPRING, width: 0.15 },
 };
 
@@ -105,10 +122,11 @@ export const MarkHeroModel: React.FC<
     morph?: number; // how far, 0..1 (may overshoot)
     turn?: number; // 0 = still `from`, 1 = fully `mood` (may overshoot)
     sway?: number; // radians
+    trail?: { x: number; hop: number }; // where the mark is, if it lags behind
     bare?: boolean; // no face and no mark yet
   }
-> = ({ from, turn = 1, trick, morph = 0, sway = 0, bare = false, ...pose }) => {
-  const { mood, yaw = 0, roll = 0, hop = 0, squash = 0 } = pose;
+> = ({ from, turn = 1, trick, morph = 0, sway = 0, trail, bare = false, ...pose }) => {
+  const { mood, yaw = 0, roll = 0, x = 0, hop = 0, lean = 0, squash = 0 } = pose;
   const toon = useToon();
   const a = MARK[from ?? mood];
   const b = MARK[mood];
@@ -121,13 +139,26 @@ export const MarkHeroModel: React.FC<
       }),
     [a, b, c, turn, morph],
   );
-  const own = a.width + (b.width - a.width) * turn;
+  const mix = (get: (s: Shape) => number) => {
+    const v = get(a) + (get(b) - get(a)) * turn;
+    return c ? v + (get(c) - v) * morph : v;
+  };
+  const angle = (mix((s) => (s.spot ?? ABOVE).angle) * Math.PI) / 180;
+  const far = mix((s) => (s.spot ?? ABOVE).far);
+  // Follow the outline as the body squashes or stretches.
+  const tall = 1 - squash * 0.25;
+  const wide = 1 + squash * 0.25;
   return (
     <>
       <Hero3DModel {...pose} question={null} face={!bare} worn={mood === "worried" && !bare && <Drop />} />
       {!bare && (
-        <group position={[0, 2.34 + hop - squash * 0.5, 0]} rotation={[0, yaw * 0.4, roll * 0.6 + sway]}>
-          <Stroke points={points} width={c ? own + (c.width - own) * Math.min(1, morph) : own} material={toon} />
+        <group position={[trail?.x ?? x, trail?.hop ?? hop, 0]} rotation={[0, 0, lean]}>
+          <group
+            position={[Math.cos(angle) * (far - 1 + wide), tall + Math.sin(angle) * (far - 1 + tall), 0]}
+            rotation={[0, yaw * 0.4, roll * 0.6 + sway]}
+          >
+            <Stroke points={points} width={Math.max(0.05, mix((s) => s.width))} material={toon} />
+          </group>
         </group>
       )}
     </>

@@ -2,6 +2,7 @@
 // to preview the 3D hero inside an existing episode without editing it.
 import type { Hero as Hero2D } from "../../story/cast";
 import { useCurrentFrame } from "remotion";
+import { acting } from "./acting";
 import { Hero3DStage, type Mood } from "./Hero3D";
 import { MarkHeroModel } from "./MarkHero";
 
@@ -29,6 +30,9 @@ const GROW = 1.5;
 
 export const Hero: typeof Hero2D = ({ x, y, face, size = 110, squash = 0, tilt = 0, opacity = 1 }) => {
   const f = useCurrentFrame();
+  // An episode only says which face shows now, not since when, so the body
+  // plays the settled part of each act.
+  const act = acting(moodOf(face), 1000 + f);
   const d = size * GROW;
   const box = d * 4;
   const mid = y + size / 2 - d / 2;
@@ -38,9 +42,10 @@ export const Hero: typeof Hero2D = ({ x, y, face, size = 110, squash = 0, tilt =
         <MarkHeroModel
           mood={moodOf(face)}
           bare={face === ""}
-          yaw={0.25}
+          {...act}
+          yaw={0.25 + act.yaw}
           roll={(-tilt * Math.PI) / 180}
-          squash={squash}
+          squash={squash + act.squash}
           sway={Math.sin(f / 7) * 0.06}
         />
       </Hero3DStage>

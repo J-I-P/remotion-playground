@@ -14,8 +14,10 @@ export type Pose = {
   yaw?: number; // radians, >0 looks to the viewer's right
   pitch?: number; // radians, >0 looks down
   roll?: number; // radians, head tilt
+  x?: number; // sideways, in body radii
   hop?: number; // height off the ground, in body radii
-  squash?: number; // same meaning as the 2D Hero
+  lean?: number; // radians, tips the whole body over its foot, >0 to the left
+  squash?: number; // same meaning as the 2D Hero; <0 stretches tall
   blink?: number; // 0 = open, 1 = closed
 };
 
@@ -180,19 +182,22 @@ export const Hero3DModel: React.FC<
   yaw = 0,
   pitch = 0,
   roll = 0,
+  x = 0,
+  lean = 0,
   hop = 0,
   squash = 0,
   blink = 0,
 }) => {
   const toon = useToon();
   const near = 1 / (1 + hop * 0.6);
+  const wide = near * (1 + squash * 0.25);
   return (
-    <group>
-      {shadow && <mesh rotation={[-Math.PI / 2, 0, 0]} scale={[1.02 * near, 0.9 * near, 1]}>
+    <group position={[x, 0, 0]}>
+      {shadow && <mesh rotation={[-Math.PI / 2, 0, 0]} scale={[1.02 * wide, 0.9 * wide, 1]}>
         <circleGeometry args={[1, 64]} />
         <meshBasicMaterial color="#000000" transparent opacity={0.38 * near} depthWrite={false} />
       </mesh>}
-      <group position={[0, hop, 0]} scale={[1 + squash * 0.25, 1 - squash * 0.25, 1 + squash * 0.25]}>
+      <group position={[0, hop, 0]} rotation={[0, 0, lean]} scale={[1 + squash * 0.25, 1 - squash * 0.25, 1 + squash * 0.25]}>
         <group position={[0, 1, 0]} rotation={[pitch, yaw, roll, "ZYX"]}>
           <mesh material={toon}>
             <sphereGeometry args={[1, 96, 96]} />
