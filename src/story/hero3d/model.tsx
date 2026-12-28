@@ -2,7 +2,7 @@
 // Motion comes in through props only, so callers drive it from
 // useCurrentFrame() and every frame renders the same on any machine.
 import { ThreeCanvas } from "@remotion/three";
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import * as THREE from "three";
 import { BRAND } from "../../brand/tokens";
 
@@ -77,6 +77,8 @@ export const Stroke: React.FC<{
     () => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points), Math.max(40, points.length * 2), width, 14),
     [points, width],
   );
+  // A morphing mark makes a new tube every frame; free the old one's GPU buffers.
+  useEffect(() => () => geometry.dispose(), [geometry]);
   return (
     <group>
       <mesh geometry={geometry} material={material}>
