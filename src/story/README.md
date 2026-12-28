@@ -34,7 +34,20 @@ things. Finished episodes keep the 2D `Hero` from `cast.tsx`.
   `MarkHero.tsx` for a new one; it has to be one stroke.
 - `energy` sets how big the body acts. Keep it around 0.5 while captions
   explain something; save 1 for the opener and scene changes.
-- `<EpisodeOpener hero3d … />` opens with it too.
+- `hero3d/kit.tsx` has ready-made pieces. Each plays from its own frame 0, so
+  put it in a `<Sequence>`.
+
+| Piece | Use it for |
+| --- | --- |
+| `<EpisodeOpener hero3d />` | Opener: rolls in and asks the question. |
+| `HeroWipe` | Scene change. Start it `WIPE_CUT` frames before the cut, for `WIPE_FRAMES`. |
+| `HeroCarry` | Hops from A to B with anything on its head (a letter, a key…). |
+| `HeroWaiting` | Waiting or stuck: a loading ring while it melts. |
+| `HeroPeek` | A short reminder: leans in from the side with a speech bubble. |
+| `HeroPoint` | Key point: lands on a card, then gives a "b". |
+| `<EndCard hero3d />` | End card: stands on the comment card with a heart. |
+
+- `HeroPose` places the hero in one exact pose when no piece fits.
 - Colors are flat bands, no gradients (brand rule).
 - Reference clips: `npx remotion studio src/story/hero3d/demo/index.tsx`.
 

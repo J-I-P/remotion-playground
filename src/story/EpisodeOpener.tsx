@@ -7,7 +7,7 @@ import { MonoLabel, Scene } from "../shorts/parts";
 import { fade, pop } from "./anim";
 import { Highlighted } from "./Captions";
 import { Hero } from "./cast";
-import { Hero3D } from "./hero3d/Hero3D";
+import { HeroRollIn } from "./hero3d/kit";
 
 export const OPENER_FRAMES = 66;
 
@@ -21,7 +21,7 @@ export const EpisodeOpener: React.FC<{
   return (
     <Scene duration={duration}>
       {hero3d ? (
-        <Hero3D x={540} y={665} size={220} beats={[[0, "calm"], [14, "wonder"]]} energy={1} opacity={fade(f, 2, 5)} />
+        <HeroRollIn />
       ) : (
         <Hero
           x={540}

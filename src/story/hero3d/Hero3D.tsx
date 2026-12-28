@@ -3,8 +3,22 @@
 import { useCurrentFrame } from "remotion";
 import { fade, pop } from "../anim";
 import { acting } from "./acting";
-import { MarkHeroModel, moodAt, type Trick } from "./MarkHero";
+import { MarkHeroModel, type MarkHeroProps, moodAt, type Trick } from "./MarkHero";
 import { Hero3DStage, type Mood } from "./model";
+
+// The hero in one exact pose, placed by the middle of its body in px.
+export const HeroPose: React.FC<
+  Omit<MarkHeroProps, "x"> & { x: number; y: number; size: number; opacity?: number }
+> = ({ x, y, size, opacity = 1, ...pose }) => {
+  const box = size * 5; // room for jumps and for a mark at its side
+  return (
+    <div style={{ position: "absolute", left: x - box / 2, top: y - box / 2, width: box, height: box, opacity }}>
+      <Hero3DStage width={box} height={box} size={size}>
+        <MarkHeroModel {...pose} />
+      </Hero3DStage>
+    </div>
+  );
+};
 
 export const Hero3D: React.FC<{
   x: number; // middle of the body, in px
@@ -20,27 +34,25 @@ export const Hero3D: React.FC<{
   const now = moodAt(f, beats);
   const act = acting(now.mood, f - now.since);
   const trick = tricks.find(([from, to]) => f >= from && f < to);
-  const box = size * 5; // room for jumps and for a mark at its side
   return (
-    <div style={{ position: "absolute", left: x - box / 2, top: y - box / 2, width: box, height: box, opacity }}>
-      <Hero3DStage width={box} height={box} size={size}>
-        <MarkHeroModel
-          mood={now.mood}
-          from={now.from}
-          turn={now.turn}
-          x={act.x * energy}
-          hop={act.hop * energy}
-          lean={act.lean * energy}
-          squash={act.squash * energy}
-          pitch={act.pitch * energy}
-          roll={act.roll * energy}
-          yaw={yaw + act.yaw * energy}
-          sway={Math.sin(f / 6) * 0.05}
-          trick={trick?.[2]}
-          morph={trick ? pop(f, trick[0]) - fade(f, trick[1] - 7, trick[1]) : 0}
-          spin={trick ? (f - trick[0]) * 0.2 : 0}
-        />
-      </Hero3DStage>
-    </div>
+    <HeroPose
+      x={x + act.x * energy * (size / 2)}
+      y={y}
+      size={size}
+      opacity={opacity}
+      mood={now.mood}
+      from={now.from}
+      turn={now.turn}
+      hop={act.hop * energy}
+      lean={act.lean * energy}
+      squash={act.squash * energy}
+      pitch={act.pitch * energy}
+      roll={act.roll * energy}
+      yaw={yaw + act.yaw * energy}
+      sway={Math.sin(f / 6) * 0.05}
+      trick={trick?.[2]}
+      morph={trick ? pop(f, trick[0]) - fade(f, trick[1] - 7, trick[1]) : 0}
+      spin={trick ? (f - trick[0]) * 0.2 : 0}
+    />
   );
 };

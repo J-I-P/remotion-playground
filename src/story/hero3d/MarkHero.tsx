@@ -119,8 +119,7 @@ const Drop: React.FC = () => (
   </group>
 );
 
-export const MarkHeroModel: React.FC<
-  Pose & {
+export type MarkHeroProps = Pose & {
     from?: Mood; // mood before this one
     trick?: Trick; // the mark turns into this
     morph?: number; // how far, 0..1 (may overshoot)
@@ -129,8 +128,10 @@ export const MarkHeroModel: React.FC<
     sway?: number; // radians
     trail?: { x: number; hop: number }; // where the mark is, if it lags behind
     bare?: boolean; // no face and no mark yet
-  }
-> = ({ from, turn = 1, trick, morph = 0, spin = 0, sway = 0, trail, bare = false, ...pose }) => {
+    marked?: boolean; // false while something else sits on its head
+};
+
+export const MarkHeroModel: React.FC<MarkHeroProps> = ({ from, turn = 1, trick, morph = 0, spin = 0, sway = 0, trail, bare = false, marked = true, ...pose }) => {
   const { mood, yaw = 0, roll = 0, x = 0, hop = 0, lean = 0, squash = 0 } = pose;
   const toon = useToon();
   const a = MARK[from ?? mood];
@@ -163,7 +164,7 @@ export const MarkHeroModel: React.FC<
   return (
     <>
       <Hero3DModel {...pose} question={null} face={!bare} worn={mood === "worried" && !bare && <Drop />} />
-      {!bare && (
+      {!bare && marked && (
         <group position={[trail?.x ?? x, trail?.hop ?? hop, 0]} rotation={[0, 0, lean]}>
           <group
             position={[Math.cos(angle) * (far - 1 + wide), tall + Math.sin(angle) * (far - 1 + tall), 0]}
