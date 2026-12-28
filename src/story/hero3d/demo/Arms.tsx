@@ -15,14 +15,15 @@ const SEARCH = 122;
 const SCARED = 178;
 const CARRY = 224;
 const SURE = 300;
-export const ARMS_FRAMES = 352;
+const TUCK = 352;
+export const ARMS_FRAMES = 392;
 
 const LABELS: [number, string][] = [
-  [0, "現在"], [GROW, "長出小短手"], [WAVE, "揮手打招呼"], [SEARCH, "拿放大鏡找原因"],
-  [SCARED, "嚇到舉雙手"], [CARRY, "抱著信去送"], [SURE, "比讚"],
+  [0, "平常收起來"], [GROW, "需要時伸出來"], [WAVE, "揮手打招呼"], [SEARCH, "拿放大鏡找原因"],
+  [SCARED, "嚇到舉雙手"], [CARRY, "抱著信去送"], [SURE, "比讚"], [TUCK, "用完收回去"],
 ];
 const BEATS: [number, Mood][] = [
-  [0, "calm"], [GROW, "happy"], [WAVE, "happy"], [SEARCH, "plain"], [SCARED, "alarmed"], [CARRY, "calm"], [SURE, "sure"],
+  [0, "calm"], [GROW, "happy"], [WAVE, "happy"], [SEARCH, "plain"], [SCARED, "alarmed"], [CARRY, "calm"], [SURE, "sure"], [TUCK, "calm"],
 ];
 
 type Angles = [number, number, number, number]; // left raise, left forward, right raise, right forward
@@ -53,7 +54,7 @@ const armsAt = (f: number): Arms | null => {
   const before = armsIn(LABELS[i - 1][0], start - LABELS[i - 1][0]);
   const k = pop(f, start);
   const [a, b, c, d] = now.map((v, n) => before[n] + (v - before[n]) * k);
-  return { grow: pop(f, GROW + 6), left: { raise: a, forward: b }, right: { raise: c, forward: d } };
+  return { grow: pop(f, GROW + 6) - fade(f, TUCK + 4, TUCK + 12), left: { raise: a, forward: b }, right: { raise: c, forward: d } };
 };
 
 const FLAP = [[-0.73, 0.24], [0, -0.05], [0.73, 0.24]].map(([x, y]) => new THREE.Vector3(x, y, 0.06));

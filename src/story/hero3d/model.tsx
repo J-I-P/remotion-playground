@@ -37,7 +37,7 @@ export type Arms = {
   left?: Reach; // the viewer's left while it faces the camera
   right?: Reach;
 };
-const ARM_REST = 0.65;
+export const ARM_REST = 0.65;
 
 const LEG = 0.34; // how far standing legs raise the body, in body radii
 export const riseOf = (legs?: Legs | null, squash = 0) =>

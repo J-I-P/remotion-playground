@@ -165,7 +165,7 @@ export const HeroCarry: React.FC<{
   const top = (p: typeof now) => p.y + size / 2 - (p.hop + riseOf({}, p.squash) + 2 * (1 - p.squash * 0.25)) * (size / 2);
   return (
     <>
-      <HeroPose x={now.x} y={now.y} size={size} mood={mood} hop={now.hop} squash={now.squash} yaw={0.45 * dir} marked={false} />
+      <HeroPose x={now.x} y={now.y} size={size} mood={mood} hop={now.hop} squash={now.squash} yaw={0.45 * dir} marked={false} arms={{ left: { raise: 2.3 }, right: { raise: 2.3 } }} />
       <div
         style={{
           position: "absolute",
@@ -297,6 +297,7 @@ export const HeroThanks: React.FC<{ x: number; ground: number; size?: number; at
       lean={act.lean * calm}
       yaw={-0.25}
       trick="love"
+      arms={{ grow: pop(f, 12), right: { raise: 2.2 + 0.4 * Math.sin(f / 2.5) * (1 - fade(f, 60, 72)) } }} // waves goodbye
       morph={pop(f, 14)}
       sway={Math.sin(f / 6) * 0.08}
     />
