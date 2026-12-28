@@ -649,7 +649,7 @@ const Summary: React.FC<{ frame: number }> = ({ frame }) => (
         按下 Enter 之後
       </div>
     </div>
-    <HeroSitting x={770} ground={232} at={20} from={frame} />
+    <HeroSitting x={770} ground={232} at={20} from={frame} until={LEN.stage - blocks.cut - on(T.summary)} />
     <div style={{ marginTop: 70, display: "flex", flexDirection: "column", gap: 32 }}>
       {SUMMARY.map((row, i) => (
         <div

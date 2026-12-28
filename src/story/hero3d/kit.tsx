@@ -253,26 +253,28 @@ export const HeroPoint: React.FC<{
 };
 
 // --- Sitting on the edge of something, swinging his feet -----------------------
-export const HeroSitting: React.FC<{ x: number; ground: number; size?: number; at?: number; from?: number }> = ({
+export const HeroSitting: React.FC<{ x: number; ground: number; size?: number; at?: number; from?: number; until?: number }> = ({
   x,
   ground, // y of the surface he sits on
   size = 150,
   at = 0,
   from, // frame to use instead of the current one
+  until = Infinity, // he has jumped out of the frame by then, to turn up in a scene change
 }) => {
   const now = useCurrentFrame();
   const f = (from ?? now) - at;
-  if (f < 0) return null;
+  const up = until === Infinity ? 0 : prog(f + at, [until - 14, until]);
+  if (f < 0 || up >= 1) return null;
   const kick = (side: number) => ({ swing: 0.35 * Math.sin(f / 5 + side) });
   return (
     <HeroPose
       x={x}
-      y={ground - size / 2 + 8}
+      y={ground - size / 2 + 8 - 900 * up}
       size={size * pop(f, 0) + 1}
       mood="calm"
       yaw={-0.25}
       squash={0.12 * Math.sin(f / 6)}
-      legs={{ sit: 1, left: kick(0), right: kick(Math.PI) }}
+      legs={{ sit: 1 - Math.min(1, up * 8), left: kick(0), right: kick(Math.PI) }}
     />
   );
 };
