@@ -51,10 +51,10 @@ things. Finished episodes keep the 2D `Hero` from `cast.tsx`.
   while he rolls), `legs={{ grow }}` slides them in and out, `legs={{ sit: 1 }}`
   sits him down, and `walk()` in `acting.ts` returns a walking pose for
   `HeroPose` or `MarkHeroModel`.
-- His short arms stay tucked in until they have a job: a "b" or a magnifier to
-  hold, or hands up when alarmed. Pass `arms` to pose them yourself (see
-  `demo/Arms.tsx` for waving and holding a letter), or `arms={null}` to keep
-  them in.
+- His short arms hang at his sides and follow the mood: they hold the "b" and
+  the magnifier, and go up when he is happy or alarmed. They tuck in together
+  with the legs. Pass `arms` to pose them yourself (see `demo/Arms.tsx` for
+  waving and holding a letter).
 - `HeroPose` places the hero in one exact pose when no piece fits.
 - Colors are flat bands, no gradients (brand rule).
 - Reference clips: `npx remotion studio src/story/hero3d/demo/index.tsx`.

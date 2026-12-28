@@ -44,6 +44,7 @@ const poseAt = (f: number): Moving => {
       hop: step.hop * on,
       lean: step.lean * on,
       legs: on === 1 ? step.legs : {},
+      arms: on === 1 ? step.arms : undefined,
     };
   }
   if (f < SIT) {

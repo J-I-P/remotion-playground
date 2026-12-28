@@ -297,7 +297,7 @@ export const HeroThanks: React.FC<{ x: number; ground: number; size?: number; at
       lean={act.lean * calm}
       yaw={-0.25}
       trick="love"
-      arms={{ grow: pop(f, 12), right: { raise: 2.2 + 0.4 * Math.sin(f / 2.5) * (1 - fade(f, 60, 72)) } }} // waves goodbye
+      arms={{ right: { raise: 2.2 + 0.4 * Math.sin(f / 2.5) * (1 - fade(f, 60, 72)) } }} // waves goodbye
       morph={pop(f, 14)}
       sway={Math.sin(f / 6) * 0.08}
     />

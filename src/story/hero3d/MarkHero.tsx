@@ -95,14 +95,16 @@ const MARK: Record<Mood, Shape> = {
   happy: { points: SPRING, width: 0.15 },
 };
 
-// The arms stay tucked in until there is something to do with them.
+// What the arms do in a mood or with a trick; otherwise they just hang.
 type Gesture = { left: number; right: number; forward?: number }; // how far each arm is raised
 const MOOD_ARMS: Partial<Record<Mood, Gesture>> = {
   alarmed: { left: 2.3, right: 2.3 }, // both hands up
+  happy: { left: 1.9, right: 1.9 },
   sure: { left: ARM_REST, right: 1.85, forward: 0.1 }, // holds the "b"
 };
 const TRICK_ARMS: Partial<Record<Trick, Gesture>> = {
   search: { left: ARM_REST, right: 1.9, forward: 0.15 }, // holds the magnifier
+  love: { left: 1.9, right: 1.9 },
 };
 
 // Which mood plays now, which came before, and how far the change has come.
@@ -140,7 +142,7 @@ export type MarkHeroProps = Pose & {
     trail?: { x: number; hop: number }; // where the mark is, if it lags behind
     bare?: boolean; // no face and no mark yet
     legs?: Legs | null; // stands on them by default; null = the plain ball, for rolling
-    arms?: Arms | null; // by default they come out only when a mood or trick needs them; null = never
+    arms?: Arms | null; // poses the arms by hand; by default they follow the mood. null = none
     marked?: boolean; // false while something else sits on its head
 };
 
@@ -169,23 +171,22 @@ export const MarkHeroModel: React.FC<MarkHeroProps> = ({ from, turn = 1, trick, 
     const v = get(a) + (get(b) - get(a)) * turn;
     return c ? v + (get(c) - v) * morph : v;
   };
-  const reach = (get: (g: Gesture) => number, tucked: number) => {
-    const of = (g?: Gesture) => (g ? get(g) : tucked);
+  const reach = (get: (g: Gesture) => number, idle: number) => {
+    const of = (g?: Gesture) => (g ? get(g) : idle);
     const v = of(MOOD_ARMS[from ?? mood]) + (of(MOOD_ARMS[mood]) - of(MOOD_ARMS[from ?? mood])) * turn;
     return trick ? v + (of(TRICK_ARMS[trick]) - v) * morph : v;
   };
-  const out = reach(() => 1, 0);
+  // Arms and legs go in together, so he is a plain ball whenever he rolls.
   const hands: Arms | null =
-    arms !== undefined
-      ? arms
-      : out > 0.01
-        ? {
-            grow: out,
-            left: { raise: reach((g) => g.left, ARM_REST) },
-            right: { raise: reach((g) => g.right, ARM_REST), forward: reach((g) => g.forward ?? 0, 0) },
-          }
-        : null;
-  const spot = (s: Shape) => (arms !== null && s.held) || s.spot || ABOVE;
+    legs === null || arms === null
+      ? null
+      : {
+          left: { raise: reach((g) => g.left, ARM_REST) },
+          right: { raise: reach((g) => g.right, ARM_REST), forward: reach((g) => g.forward ?? 0, 0) },
+          ...arms,
+          grow: arms?.grow ?? legs.grow ?? 1,
+        };
+  const spot = (s: Shape) => (hands && s.held) || s.spot || ABOVE;
   const angle = (mix((s) => spot(s).angle) * Math.PI) / 180;
   const far = mix((s) => spot(s).far);
   // Follow the outline as the body squashes or stretches.

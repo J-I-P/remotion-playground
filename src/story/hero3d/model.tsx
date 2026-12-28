@@ -154,15 +154,19 @@ const smile = () => {
   return geometry;
 };
 
-// A flat navy oval on the body: an eye or an open mouth.
-const Oval: React.FC<{ az: number; el: number; w: number; h: number }> = ({ az, el, w, h }) => (
+// A flat oval on the body: an eye, an open mouth or a cheek.
+const Oval: React.FC<{ az: number; el: number; w: number; h: number; color?: string }> = ({
+  az, el, w, h, color = BRAND.navy,
+}) => (
   <group position={onBody(az, el, 0.995)} rotation={[-el, az, 0, "YXZ"]}>
     <mesh scale={[w, h, 0.04]}>
       <sphereGeometry args={[1, 32, 32]} />
-      <meshBasicMaterial color={BRAND.navy} />
+      <meshBasicMaterial color={color} />
     </mesh>
   </group>
 );
+
+const BLUSH = "#FF8F8F";
 
 const Face: React.FC<{ mood: Mood; blink: number }> = ({ mood, blink }) => {
   const smileShape = useMemo(smile, []);
@@ -178,6 +182,9 @@ const Face: React.FC<{ mood: Mood; blink: number }> = ({ mood, blink }) => {
           <Oval key={i} az={(i ? 1 : -1) * EYE.az} el={EYE.el} w={0.125 * big} h={0.17 * big * (1 - 0.88 * blink)} />
         );
       })}
+      {[-1, 1].map((side) => (
+        <Oval key={side} az={side * 0.7} el={-0.07} w={0.14} h={0.085} color={BLUSH} />
+      ))}
       {mouth && <Stroke points={mouth} width={0.044} color={BRAND.navy} />}
       {mood === "alarmed" && <Oval az={0} el={-0.24} w={0.11} h={0.14} />}
       {mood === "happy" && (

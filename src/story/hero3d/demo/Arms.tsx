@@ -1,10 +1,10 @@
-// The hero with short round arms: growing them, then what they are good for.
+// The hero's short round arms, and what they are good for.
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 import * as THREE from "three";
 import { BrandBackground } from "../../../brand/BrandBackground";
 import { useFontsSettled } from "../../../brand/fonts";
 import { BRAND, COLORS, FONTS } from "../../../brand/tokens";
-import { fade, kf, pop } from "../../anim";
+import { fade, pop } from "../../anim";
 import { acting, walk } from "../acting";
 import { MarkHeroModel, moodAt } from "../MarkHero";
 import { type Arms, Hero3DStage, type Mood, riseOf, Stroke } from "../model";
@@ -16,11 +16,11 @@ const SCARED = 178;
 const CARRY = 224;
 const SURE = 300;
 const TUCK = 352;
-export const ARMS_FRAMES = 392;
+export const ARMS_FRAMES = 424;
 
 const LABELS: [number, string][] = [
-  [0, "平常收起來"], [GROW, "需要時伸出來"], [WAVE, "揮手打招呼"], [SEARCH, "拿放大鏡找原因"],
-  [SCARED, "嚇到舉雙手"], [CARRY, "抱著信去送"], [SURE, "比讚"], [TUCK, "用完收回去"],
+  [0, "小短手"], [GROW, "甩甩手"], [WAVE, "揮手打招呼"], [SEARCH, "拿放大鏡找原因"],
+  [SCARED, "嚇到舉雙手"], [CARRY, "抱著信去送"], [SURE, "比讚"], [TUCK, "滾動時收起來"],
 ];
 const BEATS: [number, Mood][] = [
   [0, "calm"], [GROW, "happy"], [WAVE, "happy"], [SEARCH, "plain"], [SCARED, "alarmed"], [CARRY, "calm"], [SURE, "sure"], [TUCK, "calm"],
@@ -39,22 +39,22 @@ const armsIn = (part: number, t: number): Angles => {
       return [0.36, 1.05, 0.36, 1.05];
     case SURE:
       return [0.65, 0, 1.85, 0.1];
-    case GROW: // flaps both, pleased with them
+    case GROW:
       return [1.2 + 0.6 * Math.sin(t / 2), 0, 1.2 + 0.6 * Math.sin(t / 2), 0];
     default:
       return [0.65, 0, 0.65, 0];
   }
 };
 
-const armsAt = (f: number): Arms | null => {
-  if (f < GROW + 6) return null;
+const armsAt = (f: number): Arms => {
   const i = LABELS.reduce((best, [at], n) => (f >= at ? n : best), 0);
   const [start] = LABELS[i];
   const now = armsIn(start, f - start);
-  const before = armsIn(LABELS[i - 1][0], start - LABELS[i - 1][0]);
+  const last = LABELS[Math.max(0, i - 1)][0];
+  const before = armsIn(last, start - last);
   const k = pop(f, start);
   const [a, b, c, d] = now.map((v, n) => before[n] + (v - before[n]) * k);
-  return { grow: pop(f, GROW + 6) - fade(f, TUCK + 4, TUCK + 12), left: { raise: a, forward: b }, right: { raise: c, forward: d } };
+  return { left: { raise: a, forward: b }, right: { raise: c, forward: d } };
 };
 
 const FLAP = [[-0.73, 0.24], [0, -0.05], [0.73, 0.24]].map(([x, y]) => new THREE.Vector3(x, y, 0.06));
@@ -82,8 +82,10 @@ export const Hero3DArms: React.FC = () => {
   const going = carrying ? fade(t, 10, 12) - fade(t, 66, 68) : 0;
   const act =
     now.mood === "alarmed" || now.mood === "sure" ? acting(now.mood, t) : { ...calm, lean: calm.lean + (f >= WAVE && f < SEARCH ? 0.06 * Math.sin(t / 5) : 0) };
-  const grow = kf(f - GROW, [[0, 0], [6, 0.8], [11, -0.5], [18, 0]]);
-  const x = carrying ? 2.2 * Math.sin(fade(t, 10, 68) * Math.PI) : 0;
+  // One radius of travel turns the ball by one radian; a full turn ends face up.
+  const turned = 2 * Math.PI * (fade(f, TUCK + 12, TUCK + 32) - fade(f, TUCK + 32, TUCK + 54));
+  const tucked = fade(f, TUCK + 4, TUCK + 11) - fade(f, TUCK + 54, TUCK + 60);
+  const x = carrying ? 2.2 * Math.sin(fade(t, 10, 68) * Math.PI) : turned * 0.5;
   const search = f >= SEARCH && f < SCARED;
   const lean = act.lean + step.lean * going * 0.6;
   const facing = fade(t, 10, 16) - 2 * fade(t, 36, 42) + fade(t, 62, 68);
@@ -100,12 +102,13 @@ export const Hero3DArms: React.FC = () => {
             mood={now.mood}
             from={now.from}
             turn={now.turn}
-            squash={act.squash + grow}
+            roll={act.roll - turned}
+            squash={act.squash * (1 - tucked)}
             x={x + act.x}
             hop={act.hop + step.hop * going}
             lean={lean}
             yaw={yaw}
-            legs={going === 1 ? step.legs : {}}
+            legs={going === 1 ? step.legs : { grow: 1 - tucked }}
             arms={armsAt(f)}
             trick={search ? "search" : undefined}
             morph={search ? pop(f, SEARCH) - fade(f, SCARED - 7, SCARED) : 0}
