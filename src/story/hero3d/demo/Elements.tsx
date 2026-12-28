@@ -9,8 +9,10 @@ import { EndCard } from "../../EndCard";
 import { Hero3D } from "../Hero3D";
 import { HeroProgress } from "../HeroProgress";
 import { HeroPoint, HeroWipe, WIPE_CUT, WIPE_FRAMES } from "../kit";
-import { HERO_OPENER_FRAMES, HeroIris, HeroOpener, IRIS_CUT, IRIS_FRAMES, OPENER_HERO, OPENER_SOUND } from "../opener";
+import { HERO_OPENER_FRAMES, HeroOpener, OPENER_HERO, OPENER_SOUND } from "../opener";
+import { LensGlass, TRANSITIONS } from "../transitions";
 
+const { lens } = TRANSITIONS;
 const SCENE = HERO_OPENER_FRAMES;
 const POINT = SCENE + 130;
 const END = POINT + 100;
@@ -45,8 +47,8 @@ export const Hero3DElements: React.FC = () => {
       <Sequence from={END}>
         <EndCard duration={ELEMENTS_FRAMES - END} title="網址怎麼變成地址？" subtitle="DNS 就像網路的查號台" chips={["網址", "DNS", "IP 位址"]} titleSize={84} hero3d />
       </Sequence>
-      <Sequence from={SCENE - IRIS_CUT} durationInFrames={IRIS_FRAMES}>
-        <HeroIris {...OPENER_HERO} />
+      <Sequence from={SCENE - lens.cut} durationInFrames={lens.frames}>
+        <LensGlass {...OPENER_HERO} />
       </Sequence>
       {[POINT, END].map((at) => (
         <Sequence key={at} from={at - WIPE_CUT} durationInFrames={WIPE_FRAMES}>

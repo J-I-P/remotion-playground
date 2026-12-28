@@ -1,12 +1,16 @@
 // The opener for new episodes: the hero drops in as a plain ball, a big "?"
-// springs out of its head, and the question lands under it. It ends by
-// jumping at the camera, which HeroIris turns into the cut.
+// springs out of its head, and the question lands under it. Then the "?" turns
+// into a magnifier, and its glass grows into the cut to the first scene:
 //
+//   const { cut, frames } = TRANSITIONS.lens;
 //   <Sequence durationInFrames={HERO_OPENER_FRAMES}><HeroOpener … /></Sequence>
 //   <Sequence from={HERO_OPENER_FRAMES}>first scene</Sequence>
-//   <Sequence from={HERO_OPENER_FRAMES - IRIS_CUT} durationInFrames={IRIS_FRAMES}>
-//     <HeroIris {...OPENER_HERO} />   (last, so it covers both)
+//   <Sequence from={HERO_OPENER_FRAMES - cut} durationInFrames={frames}>
+//     <LensGlass {...OPENER_HERO} />   (last, so it covers both)
 //   </Sequence>
+//
+// Play the lens sound with it. With exit="iris" he jumps at the camera
+// instead: use HeroIris, IRIS_CUT, IRIS_FRAMES and IRIS_SOUND.
 import { AbsoluteFill, Easing, interpolate, useCurrentFrame } from "remotion";
 import { Logo } from "../../brand/Logo";
 import { BRAND, COLORS, FONTS } from "../../brand/tokens";
@@ -26,6 +30,7 @@ const ASK = 13; // the "?" springs up
 const LINE = [11, 17, 23]; // each title line
 const KEY = 30; // the word to remember
 const CROUCH = 64;
+const GRAB = HERO_OPENER_FRAMES - 36 + 4; // the "?" turns into the magnifier (36: the lens cut)
 
 const TITLE_WIDTH = 920;
 // Width in ems: Chinese glyphs are square, Latin ones about 0.6.
@@ -72,12 +77,14 @@ const Title: React.FC<{ text: string }> = ({ text }) => {
   );
 };
 
-export const HeroOpener: React.FC<{ episode: number; title: string }> = ({ episode, title }) => {
+export const HeroOpener: React.FC<{ episode: number; title: string; exit?: "lens" | "iris" }> = ({ episode, title, exit = "lens" }) => {
   const f = useCurrentFrame();
   const { x, y, size } = OPENER_HERO;
   const asking = Math.max(0, f - 30);
   const act = acting("wonder", asking);
-  const settle = fade(f, 30, 38) * (1 - fade(f, CROUCH - 4, CROUCH));
+  const lens = exit === "lens";
+  const leave = lens ? GRAB : CROUCH;
+  const settle = fade(f, 30, 38) * (1 - fade(f, leave - 4, leave));
   const ripple = fade(f, LAND, LAND + 14);
   return (
     <AbsoluteFill>
@@ -96,13 +103,15 @@ export const HeroOpener: React.FC<{ episode: number; title: string }> = ({ episo
         {...moodAt(f, [[0, "calm"], [ASK, "wonder"]])}
         marked={f >= ASK - 2}
         // The "?" overshoots to twice its size, then becomes his usual one.
-        markScale={kf(f, [[ASK - 2, 0.2], [ASK + 5, 2.1], [ASK + 11, 1.6], [ASK + 17, 1.75], [CROUCH - 4, 1.75], [CROUCH, 1.3]])}
+        markScale={kf(f, [[ASK - 2, 0.2], [ASK + 5, 2.1], [ASK + 11, 1.6], [ASK + 17, 1.75], [leave - 4, 1.75], [leave + (lens ? 6 : 0), lens ? 1 : 1.3]])}
         hop={interpolate(f, [0, LAND], [3.2, 0], { ...clamp, easing: Easing.in(Easing.quad) })}
-        squash={kf(f, [[LAND - 3, -0.7], [LAND, 0], [LAND + 2, 1.7], [LAND + 7, -0.6], [LAND + 13, 0], [CROUCH, 0], [CROUCH + 6, 1.6]])}
+        squash={kf(f, [[LAND - 3, -0.7], [LAND, 0], [LAND + 2, 1.7], [LAND + 7, -0.6], [LAND + 13, 0], [CROUCH, 0], [CROUCH + 6, lens ? 0 : 1.6]])}
         blink={fade(f, LAND - 2, LAND) - fade(f, ASK, ASK + 3)}
         pitch={-0.38 * (fade(f, ASK, ASK + 5) - fade(f, 30, 38))} // looks up at it
         lean={act.lean * settle}
-        yaw={act.yaw * settle}
+        yaw={act.yaw * settle + (lens ? 0.45 * fade(f, leave - 4, leave + 4) : 0)}
+        trick={lens ? "search" : undefined}
+        morph={lens ? pop(f, GRAB) : 0}
         roll={act.roll * settle}
         sway={0.12 * Math.sin((f - ASK) / 2.4) * (1 - fade(f, ASK, 36))}
         legs={{ grow: pop(f, ASK + 6) }}
@@ -121,6 +130,7 @@ export const HeroOpener: React.FC<{ episode: number; title: string }> = ({ episo
 };
 
 // --- The hero jumps at the camera, fills the frame, and opens onto a scene ----
+export const IRIS_SOUND = { file: "cut-iris.wav", lead: 8 }; // starts `lead` frames before the iris, as he crouches
 export const IRIS_CUT = 20; // the screen is fully covered here: switch scenes
 export const IRIS_FRAMES = 52;
 const OPENS = IRIS_CUT + 10; // the smile stays until here

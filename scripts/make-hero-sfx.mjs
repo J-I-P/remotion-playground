@@ -57,18 +57,21 @@ const save = (name) => {
   console.log(`public/sfx/${name}.wav, peak ${peak.toFixed(2)}`);
 };
 
-begin(4.5);
+begin(2);
 tone(0, at(8), (t) => 1150 - 2300 * t, (t) => 0.1 * Math.min(1, t / 0.05)); // falls
 tone(at(8), 0.3, (t) => 55 + 110 * Math.exp(-t / 0.03), (t) => 0.75 * Math.exp(-t / 0.09)); // lands
 tone(at(13), 0.42, (t) => 260 + 900 * t + 45 * Math.sin(t * 75), (t) => 0.3 * Math.exp(-t / 0.16), [1, 0.25]); // "?" springs up
 [523.25, 659.25].forEach((n, i) => bell(at([11, 17][i]), n, 0.16)); // title lines
 [783.99, 1046.5].forEach((n) => bell(at(30), n, 0.17)); // the word to remember
-tone(at(64), 0.24, (t) => 330 - 500 * t, (t) => 0.16 * Math.min(1, t / 0.05), [1, 0.2]); // crouches
-tone(at(72), 0.62, (t) => 240 + 870 * t, (t) => 0.22 * (1 - t / 0.62), [1, 0.2]); // jumps at the camera
-whoosh(at(72), 0.75, 1.5);
-bell(at(102), 1046.5, 0.12); // opens onto the scene
-bell(at(107), 1318.5, 0.1);
 save("opener");
+
+begin(2.6); // starts 8 frames before the iris
+tone(0, 0.24, (t) => 330 - 500 * t, (t) => 0.16 * Math.min(1, t / 0.05), [1, 0.2]); // crouches
+tone(at(8), 0.62, (t) => 240 + 870 * t, (t) => 0.22 * (1 - t / 0.62), [1, 0.2]); // jumps at the camera
+whoosh(at(8), 0.75, 1.5);
+bell(at(38), 1046.5, 0.12); // opens onto the scene
+bell(at(43), 1318.5, 0.1);
+save("cut-iris");
 
 const thud = (start, amp) => tone(start, 0.3, (t) => 55 + 110 * Math.exp(-t / 0.03), (t) => amp * Math.exp(-t / 0.09));
 

@@ -39,11 +39,12 @@ things. Finished episodes keep the 2D `Hero` from `cast.tsx`.
 
 | Piece | Use it for |
 | --- | --- |
-| `HeroOpener` (`hero3d/opener.tsx`) | Opener: drops in, a big "?" springs up, the question lands. `HERO_OPENER_FRAMES` long; play `OPENER_SOUND` with it. |
-| `HeroIris` (`hero3d/opener.tsx`) | The cut after the opener: he jumps at the camera and opens onto the scene. Start it `IRIS_CUT` frames before the cut, for `IRIS_FRAMES`. |
+| `HeroOpener` (`hero3d/opener.tsx`) | Opener: drops in, a big "?" springs up, the question lands, then the "?" becomes a magnifier. `HERO_OPENER_FRAMES` long; play `OPENER_SOUND` with it. |
+| `LensGlass` (`hero3d/transitions.tsx`) | The cut after the opener: its glass grows and opens onto the first scene. Uses the timing and sound of `TRANSITIONS.lens`. |
+| `HeroIris` (`hero3d/opener.tsx`) | The other way out of the opener (`exit="iris"`): he jumps at the camera. |
 | `<StoryShort hero3d />` | Top bar where he walks Ask → Pin → Build. Replaces the clock and the bottom bar. |
 | `<EpisodeOpener hero3d />` | The earlier opener: rolls in and asks the question. |
-| `TRANSITIONS` (`hero3d/transitions.tsx`) | Scene changes: `blind` for any change, `lens` into Pin it down, `blocks` into Build it. Start each one `cut` frames before the scenes switch, for `frames`, with its `sound`. |
+| `TRANSITIONS` (`hero3d/transitions.tsx`) | Scene changes: `blind`, `lens`, `blocks`. Use very few: the lens after the opener and the blocks into Build it are enough for an episode; let the rest fade or stay on the same stage. Start each one `cut` frames before the scenes switch, for `frames`, with its `sound`. |
 | `HeroWipe` | The earlier scene change; new episodes use `TRANSITIONS`. Start it `WIPE_CUT` frames before the cut, for `WIPE_FRAMES`. |
 | `HeroCarry` | Hops from A to B with anything on its head (a letter, a key…). |
 | `HeroWaiting` | Waiting or stuck: a loading ring while it melts. |

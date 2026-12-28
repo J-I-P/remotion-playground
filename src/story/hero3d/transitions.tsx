@@ -42,32 +42,38 @@ const HeroBlind: React.FC = () => {
 };
 
 // --- Lens: he holds up the magnifier and its glass grows over the frame -------
-const HeroLens: React.FC = () => {
+// The glass alone, for a hero who already holds the magnifier in the scene:
+// yaw 0.45, trick "search", placed by the middle of his body.
+export const LensGlass: React.FC<{ x: number; y: number; size: number }> = ({ x, y, size }) => {
   const f = useCurrentFrame();
-  const size = 280;
-  const x = 400;
-  const y = 1130 + 1000 * (1 - pop(f, 0));
   // The middle of the glass while it is held (see TRICK.search in MarkHero).
   const gx = x + 1.48 * (size / 2);
-  const gy = 1130 - 0.83 * (size / 2);
+  const gy = y - 0.83 * (size / 2);
   const t = interpolate(f, [18, 32], [0, 1], { ...clamp, easing: Easing.in(Easing.quad) });
   const cx = gx + (W / 2 - gx) * t;
   const cy = gy + (H / 2 - gy) * t;
   const r = 52 + (1140 - 52) * t;
   const hole = 1160 * interpolate(f, [40, 61], [0, 1], { ...clamp, easing: Easing.inOut(Easing.quad) });
   const ring = (q: number) => `M${cx - q} ${cy} a${q} ${q} 0 1 0 ${q * 2} 0 a${q} ${q} 0 1 0 ${-q * 2} 0 Z`;
+  if (f < 18) return null;
+  return (
+    <svg width={W} height={H} style={{ position: "absolute" }}>
+      <path d={ring(r) + (hole > 0 ? ring(hole) : "")} fillRule="evenodd" fill={BRAND.navy800} />
+      <circle cx={cx} cy={cy} r={r} fill="none" stroke={BRAND.orange} strokeWidth={34} />
+      {hole > 0 && <circle cx={cx} cy={cy} r={hole} fill="none" stroke={BRAND.orange} strokeWidth={34} />}
+    </svg>
+  );
+};
+
+const HeroLens: React.FC = () => {
+  const f = useCurrentFrame();
+  const at = { x: 400, y: 1130, size: 280 };
   return (
     <AbsoluteFill style={{ overflow: "hidden" }}>
       {f < 34 && (
-        <HeroPose x={x} y={y} size={size} mood="calm" yaw={0.45} trick="search" morph={pop(f, 5)} lean={-0.06 * fade(f, 10, 18)} />
+        <HeroPose {...at} y={at.y + 1000 * (1 - pop(f, 0))} mood="calm" yaw={0.45} trick="search" morph={pop(f, 5)} />
       )}
-      {f >= 18 && (
-        <svg width={W} height={H} style={{ position: "absolute" }}>
-          <path d={ring(r) + (hole > 0 ? ring(hole) : "")} fillRule="evenodd" fill={BRAND.navy800} />
-          <circle cx={cx} cy={cy} r={r} fill="none" stroke={BRAND.orange} strokeWidth={34} />
-          {hole > 0 && <circle cx={cx} cy={cy} r={hole} fill="none" stroke={BRAND.orange} strokeWidth={34} />}
-        </svg>
-      )}
+      <LensGlass {...at} />
     </AbsoluteFill>
   );
 };

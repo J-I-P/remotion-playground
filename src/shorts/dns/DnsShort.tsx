@@ -18,8 +18,8 @@ import { EndCard } from "../../story/EndCard";
 import { Hero3D } from "../../story/hero3d/Hero3D";
 import { HeroPoint, HeroSitting } from "../../story/hero3d/kit";
 import type { Mood } from "../../story/hero3d/model";
-import { HERO_OPENER_FRAMES, HeroIris, HeroOpener, IRIS_CUT, IRIS_FRAMES, OPENER_HERO, OPENER_SOUND } from "../../story/hero3d/opener";
-import { TRANSITIONS } from "../../story/hero3d/transitions";
+import { HERO_OPENER_FRAMES, HeroOpener, OPENER_HERO, OPENER_SOUND } from "../../story/hero3d/opener";
+import { LensGlass, TRANSITIONS } from "../../story/hero3d/transitions";
 import { type Sfx, StoryShort } from "../../story/StoryShort";
 import { TerminalCallouts } from "../../story/TerminalCallouts";
 import { Card, Letter, Notebook } from "./props";
@@ -84,39 +84,17 @@ const T = {
   summary: 2710,
 };
 
-// The story holds still here while something else plays over it. `cut` is how
-// far into the hold the frame is covered (0 = never).
-const { blind, blocks, lens } = TRANSITIONS;
-const HOLDS = [
-  { at: T.askEnd, len: 56, cut: 2 + lens.cut }, // the lens: Ask why → Pin it down
-  { at: T.nbIn, len: 100, cut: 0 }, // the key point card
-  { at: T.move[0] - 10, len: 48, cut: 2 + blind.cut }, // the blind: a few days later
-];
-const [TO_PIN, KEY_POINT, DAYS_LATER] = HOLDS;
-const HELD = HOLDS.reduce((sum, h) => sum + h.len, 0);
-// Story beat → frame of the stage scene. A beat right at a hold comes after it.
-const on = (t: number) => HOLDS.reduce((sum, h) => (t >= h.at ? sum + h.len : sum), t);
-const holdAt = (h: (typeof HOLDS)[number]) => on(h.at) - h.len; // the hold's first frame
-// Captions end when the frame is covered.
-const until = (t: number) => {
-  const hold = HOLDS.find((h) => h.at === t);
-  return hold ? holdAt(hold) + hold.cut : on(t);
-};
-// Frame of the stage scene → story beat.
-const beatAt = (frame: number) => {
-  let held = 0;
-  for (const h of HOLDS) {
-    if (frame < h.at + held) break;
-    if (frame < h.at + held + h.len) return h.at;
-    held += h.len;
-  }
-  return frame - held;
-};
+const { blocks, lens } = TRANSITIONS;
+// The story holds still here while the key point card plays over it.
+const KEY_POINT = { at: T.nbIn, len: 100 };
+// Story beat → frame of the stage scene, and back.
+const on = (t: number) => (t >= KEY_POINT.at ? t + KEY_POINT.len : t);
+const beatAt = (frame: number) => (frame < KEY_POINT.at ? frame : Math.max(KEY_POINT.at, frame - KEY_POINT.len));
 
 const LEN = {
   intro: HERO_OPENER_FRAMES, // channel opener
   hook: 210 + 18, // address bar (after the opener has opened onto it): where is shop.example?
-  stage: 2890 + HELD, // the story (ask + pin it down + summary)
+  stage: 2890 + KEY_POINT.len, // the story (ask + pin it down + summary)
   build: 450, // nslookup + dig +trace
   end: 180,
 };
@@ -133,7 +111,7 @@ const H0 = AT.hook + 18;
 const S0 = AT.stage;
 const st = (from: number, to: number, label: string, text: string): Caption => ({
   from: S0 + on(from),
-  to: S0 + until(to),
+  to: S0 + (to === KEY_POINT.at ? to : on(to)), // a caption that ends at the card leaves before it
   label,
   text,
 });
@@ -155,8 +133,8 @@ const CAPTIONS: Caption[] = [
   st(T.authIn, 1340, PIN, "「shop 的 DNS 主機」：\n門牌是 203.0.113.10"),
   st(1340, 1480, PIN, "查號台把答案抄進「筆記本」\n再回報給電腦"),
   st(1480, T.nbIn, PIN, "有了門牌號碼\n信就「送得到」了"),
-  st(T.nbIn, DAYS_LATER.at, PIN, "隔壁也問 shop.example？\n查號台翻筆記本，「秒回」"),
-  st(DAYS_LATER.at, 1880, PIN, "過幾天，商店「搬家」了\n換了新門牌 203.0.113.20"),
+  st(T.nbIn, 1780, PIN, "隔壁也問 shop.example？\n查號台翻筆記本，「秒回」"),
+  st(1780, 1880, PIN, "過幾天，商店「搬家」了\n換了新門牌 203.0.113.20"),
   st(1880, T.ttl[0], PIN, "可是筆記還記著「舊門牌」\n隔壁的信送不到"),
   st(T.ttl[0], 2125, PIN, "每筆筆記都有「沙漏」（TTL）\n漏完就擦掉"),
   st(2125, T.fakeIn, PIN, "重問一次，拿到新門牌\n所以搬家後要等一下才「找得到」"),
@@ -386,17 +364,11 @@ const DnsGroup: React.FC<{ f: number }> = ({ f }) => (
   </div>
 );
 
-// He steps out while another piece has him: from its start until it is done.
-const AWAY = [
-  [holdAt(TO_PIN), holdAt(TO_PIN) + TO_PIN.cut],
-  [holdAt(KEY_POINT), holdAt(KEY_POINT) + KEY_POINT.len - 12],
-  [holdAt(DAYS_LATER), holdAt(DAYS_LATER) + DAYS_LATER.cut],
-];
-
 const Stage: React.FC = () => {
   const frame = useCurrentFrame();
   const f = beatAt(frame);
-  const away = AWAY.reduce((o, [a, b]) => o + pop(frame, a) - fade(frame, b, b + 4), 0);
+  // He steps out while the card has him.
+  const away = fade(frame, KEY_POINT.at, KEY_POINT.at + 6) - fade(frame, KEY_POINT.at + KEY_POINT.len - 8, KEY_POINT.at + KEY_POINT.len);
   const r = (a: number, b: number) => inside(f, a, b);
   const dim = 1 - fade(f, T.summary, T.summary + 15);
 
@@ -539,7 +511,7 @@ const Stage: React.FC = () => {
             [on(T.lookup[0]), on(T.miss), "search"], // leafs through his notebook
             [on(T.unsure[0]), on(T.addrIn), "loading"], // waits for the resolver
           ]}
-          opacity={Math.max(0, 1 - away)}
+          opacity={1 - away}
         />
 
         {/* the hero's own notebook (local cache): empty */}
@@ -641,7 +613,7 @@ const Stage: React.FC = () => {
       {f >= T.summary && <Summary frame={f - T.summary} />}
 
       {/* the answer in one line, halfway through */}
-      <Sequence from={holdAt(KEY_POINT)} durationInFrames={KEY_POINT.len}>
+      <Sequence from={KEY_POINT.at} durationInFrames={KEY_POINT.len}>
         <KeyPoint />
       </Sequence>
     </AbsoluteFill>
@@ -752,12 +724,10 @@ const CALLOUTS = [
 // Sound
 // ---------------------------------------------------------------------------
 const SFX: Sfx[] = [
-  { ...OPENER_SOUND, length: 135 },
-  { file: lens.sound, at: S0 + holdAt(TO_PIN) + 2, volume: 0.6, length: 78 },
-  { file: "point.wav", at: S0 + holdAt(KEY_POINT) + 6, volume: 0.6, length: 54 },
-  { file: blind.sound, at: S0 + holdAt(DAYS_LATER) + 2, volume: 0.6, length: 66 },
+  { ...OPENER_SOUND, length: 60 },
+  { file: lens.sound, at: AT.hook - lens.cut, volume: 0.6, length: 78 },
+  { file: "point.wav", at: S0 + KEY_POINT.at + 6, volume: 0.6, length: 54 },
   { file: blocks.sound, at: AT.build - blocks.cut, volume: 0.6, length: 72 },
-  { file: blind.sound, at: AT.end - blind.cut, volume: 0.6, length: 66 },
   { file: "end.wav", at: AT.end + 6, volume: 0.6, length: 120 },
   { file: "click.wav", at: H0 + 52, volume: 0.6 }, // Enter
   { file: "pop.wav", at: H0 + 110, volume: 0.4 }, // where is it?
@@ -789,26 +759,19 @@ const SFX: Sfx[] = [
 
 export const DnsShort: React.FC = () => (
   <StoryShort
-    marks={{ hook: AT.hook, pin: S0 + until(T.askEnd), build: AT.build, end: AT.end }}
+    marks={{ hook: AT.hook, pin: S0 + T.askEnd, build: AT.build, end: AT.end }}
     captions={CAPTIONS}
     music="dns-bgm.wav" // scripts/make-story-bgm.mjs, one groove without a break (synthesized, free to use)
     sfx={SFX}
     hero3d
     cuts={
       <>
-        <Sequence from={AT.hook - IRIS_CUT} durationInFrames={IRIS_FRAMES}>
-          <HeroIris {...OPENER_HERO} />
+        <Sequence from={AT.hook - lens.cut} durationInFrames={lens.frames}>
+          <LensGlass {...OPENER_HERO} />
         </Sequence>
-        {[
-          { ...lens, at: S0 + until(T.askEnd) },
-          { ...blind, at: S0 + until(DAYS_LATER.at) },
-          { ...blocks, at: AT.build },
-          { ...blind, at: AT.end },
-        ].map(({ Piece, ...t }) => (
-          <Sequence key={t.at} from={t.at - t.cut} durationInFrames={t.frames}>
-            <Piece />
-          </Sequence>
-        ))}
+        <Sequence from={AT.build - blocks.cut} durationInFrames={blocks.frames}>
+          <blocks.Piece />
+        </Sequence>
       </>
     }
   >
@@ -823,7 +786,7 @@ export const DnsShort: React.FC = () => (
         <Stage />
       </Scene>
     </Sequence>
-    <Sequence from={AT.build} durationInFrames={LEN.build}>
+    <Sequence from={AT.build} durationInFrames={LEN.build + XFADE}>
       <TerminalCallouts
         duration={LEN.build + XFADE}
         cmd={CMD}

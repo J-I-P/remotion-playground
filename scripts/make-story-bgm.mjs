@@ -12,7 +12,7 @@ import { writeFileSync } from "node:fs";
 
 const EPISODES = {
   // src/shorts/dns/DnsShort.tsx
-  dns: { hook: 110, stage: 320, pin: 668, stings: [435, 768, 3149], build: 3414, end: 3864, total: 4044, seed: 7 },
+  dns: { hook: 110, stage: 320, pin: 630, stings: [435, 712, 3045], build: 3310, end: 3760, total: 3940, seed: 7 },
 };
 const name = process.argv[2];
 const ep = EPISODES[name];
