@@ -143,10 +143,11 @@ export type MarkHeroProps = Pose & {
     bare?: boolean; // no face and no mark yet
     legs?: Legs | null; // stands on them by default; null = the plain ball, for rolling
     arms?: Arms | null; // poses the arms by hand; by default they follow the mood. null = none
+    markScale?: number; // grows the mark from its base
     marked?: boolean; // false while something else sits on its head
 };
 
-export const MarkHeroModel: React.FC<MarkHeroProps> = ({ from, turn = 1, trick, morph = 0, spin = 0, sway = 0, trail, bare = false, marked = true, legs = {}, arms, ...pose }) => {
+export const MarkHeroModel: React.FC<MarkHeroProps> = ({ from, turn = 1, trick, morph = 0, spin = 0, sway = 0, trail, bare = false, marked = true, markScale = 1, legs = {}, arms, ...pose }) => {
   const { mood, yaw = 0, roll = 0, x = 0, hop = 0, lean = 0, squash = 0 } = pose;
   const toon = useToon();
   const a = MARK[from ?? mood];
@@ -200,6 +201,7 @@ export const MarkHeroModel: React.FC<MarkHeroProps> = ({ from, turn = 1, trick, 
           <group
             position={[Math.cos(angle) * (far - 1 + wide), riseOf(legs, squash) + tall + Math.sin(angle) * (far - 1 + tall), 0]}
             rotation={[0, yaw * 0.4, Math.sin(roll) * 0.6 + sway]}
+            scale={markScale}
           >
             <Stroke points={points} width={Math.max(0.05, mix((s) => s.width))} material={toon} />
             {trick === "loading" && morph > 0 && (

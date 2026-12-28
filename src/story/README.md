@@ -39,7 +39,10 @@ things. Finished episodes keep the 2D `Hero` from `cast.tsx`.
 
 | Piece | Use it for |
 | --- | --- |
-| `<EpisodeOpener hero3d />` | Opener: rolls in and asks the question. |
+| `HeroOpener` (`hero3d/opener.tsx`) | Opener: drops in, a big "?" springs up, the question lands. `HERO_OPENER_FRAMES` long; play `OPENER_SOUND` with it. |
+| `HeroIris` (`hero3d/opener.tsx`) | The cut after the opener: he jumps at the camera and opens onto the scene. Start it `IRIS_CUT` frames before the cut, for `IRIS_FRAMES`. |
+| `<StoryShort hero3d />` | Top bar where he walks Ask → Pin → Build. Replaces the clock and the bottom bar. |
+| `<EpisodeOpener hero3d />` | The earlier opener: rolls in and asks the question. |
 | `HeroWipe` | Scene change. Start it `WIPE_CUT` frames before the cut, for `WIPE_FRAMES`. |
 | `HeroCarry` | Hops from A to B with anything on its head (a letter, a key…). |
 | `HeroWaiting` | Waiting or stuck: a loading ring while it melts. |
@@ -58,5 +61,6 @@ things. Finished episodes keep the 2D `Hero` from `cast.tsx`.
 - `HeroPose` places the hero in one exact pose when no piece fits.
 - Colors are flat bands, no gradients (brand rule).
 - Reference clips: `npx remotion studio src/story/hero3d/demo/index.tsx`.
+  `Hero3DElements` plays the shared pieces in the order an episode uses them.
 
 Examples: `src/shorts/https-lock` (#01) and `src/shorts/dns` (#02).
