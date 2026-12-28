@@ -1,0 +1,189 @@
+// 3D take on the hero (the orange curiosity dot), drawn with three.js.
+// Motion comes in through props only, so callers drive it from
+// useCurrentFrame() and every frame renders the same on any machine.
+import { ThreeCanvas } from "@remotion/three";
+import { useMemo } from "react";
+import * as THREE from "three";
+import { BRAND } from "../../brand/tokens";
+
+export type Mood = "calm" | "wonder" | "happy";
+
+export type Pose = {
+  mood: Mood;
+  yaw?: number; // radians, >0 looks to the viewer's right
+  pitch?: number; // radians, >0 looks down
+  roll?: number; // radians, head tilt
+  hop?: number; // height off the ground, in body radii
+  squash?: number; // same meaning as the 2D Hero
+  blink?: number; // 0 = open, 1 = closed
+};
+
+const FOV = 24;
+
+// Flat bands of color instead of a gradient (brand rule), so the 3D body
+// sits next to the flat cards without looking like another film.
+const useToon = () =>
+  useMemo(
+    () =>
+      new THREE.ShaderMaterial({
+        uniforms: {
+          base: { value: new THREE.Color(BRAND.orange) },
+          shade: { value: new THREE.Color("#D45400") },
+          shine: { value: new THREE.Color("#FFB27A") },
+          light: { value: new THREE.Vector3(-0.5, 0.75, 0.6).normalize() },
+        },
+        vertexShader: `
+          varying vec3 vN;
+          void main() {
+            vN = normalMatrix * normal;
+            gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+          }`,
+        fragmentShader: `
+          uniform vec3 base, shade, shine, light;
+          varying vec3 vN;
+          float band(float edge, float v) {
+            float w = fwidth(v);
+            return smoothstep(edge - w, edge + w, v);
+          }
+          void main() {
+            float lit = dot(normalize(vN), light);
+            vec3 c = mix(shade, base, band(0.08, lit));
+            c = mix(c, shine, band(0.965, lit));
+            gl_FragColor = vec4(c, 1.0);
+            #include <colorspace_fragment>
+          }`,
+      }),
+    [],
+  );
+
+// A point on the body, by angle: az to the side, el up.
+const onBody = (az: number, el: number, r = 1) =>
+  new THREE.Vector3(
+    Math.sin(az) * Math.cos(el) * r,
+    Math.sin(el) * r,
+    Math.cos(az) * Math.cos(el) * r,
+  );
+
+const Stroke: React.FC<{ points: THREE.Vector3[]; width: number; color: string }> = ({
+  points,
+  width,
+  color,
+}) => {
+  const geometry = useMemo(
+    () => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points), 40, width, 10),
+    [points, width],
+  );
+  return (
+    <group>
+      <mesh geometry={geometry}>
+        <meshBasicMaterial color={color} />
+      </mesh>
+      {[points[0], points[points.length - 1]].map((p, i) => (
+        <mesh key={i} position={p}>
+          <sphereGeometry args={[width, 12, 12]} />
+          <meshBasicMaterial color={color} />
+        </mesh>
+      ))}
+    </group>
+  );
+};
+
+const EYE = { az: 0.42, el: 0.18 };
+const arc = (az: number, el: number, w: number, h: number) =>
+  Array.from({ length: 9 }, (_, i) => {
+    const t = (i / 8) * 2 - 1;
+    return onBody(az + t * w, el + h * (1 - t * t), 1.005);
+  });
+
+const HAPPY_EYES = [-1, 1].map((s) => arc(s * EYE.az, EYE.el - 0.04, 0.16, 0.17));
+// ω: two small dips side by side
+const OMEGA = Array.from({ length: 49 }, (_, i) => {
+  const t = (i / 48) * 2 - 1;
+  // Step along each dip by angle, so its steep ends stay round.
+  const side = t < 0 ? -1 : 1;
+  const a = Math.PI * Math.abs(t);
+  return onBody(side * 0.12 * (1 - Math.cos(a)), -0.09 - 0.13 * Math.sin(a), 1.005);
+});
+const FLAT = arc(0, -0.16, 0.14, 0);
+const QUESTION = [
+  [-0.2, 0.3], [-0.12, 0.45], [0.04, 0.5], [0.19, 0.4], [0.18, 0.24], [0.05, 0.12], [0, 0.0], [0, -0.08],
+].map(([x, y]) => new THREE.Vector3(x, y, 0));
+
+const Face: React.FC<{ mood: Mood; blink: number }> = ({ mood, blink }) => (
+  <group>
+    {mood === "happy"
+      ? HAPPY_EYES.map((p, i) => <Stroke key={i} points={p} width={0.052} color={BRAND.navy} />)
+      : [-1, 1].map((s) => {
+          const p = onBody(s * EYE.az, EYE.el, 0.995);
+          return (
+            <group key={s} position={p} rotation={[-EYE.el, s * EYE.az, 0, "YXZ"]}>
+              <mesh scale={[0.125, 0.17 * (1 - 0.88 * blink), 0.04]}>
+                <sphereGeometry args={[1, 32, 32]} />
+                <meshBasicMaterial color={BRAND.navy} />
+              </mesh>
+            </group>
+          );
+        })}
+    <Stroke points={mood === "wonder" ? FLAT : OMEGA} width={0.044} color={BRAND.navy} />
+  </group>
+);
+
+// The body with its face. Stands on y = 0; one unit is the body radius.
+export const Hero3DModel: React.FC<Pose> = ({
+  mood,
+  yaw = 0,
+  pitch = 0,
+  roll = 0,
+  hop = 0,
+  squash = 0,
+  blink = 0,
+}) => {
+  const toon = useToon();
+  const near = 1 / (1 + hop * 0.6);
+  return (
+    <group>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} scale={[1.02 * near, 0.9 * near, 1]}>
+        <circleGeometry args={[1, 64]} />
+        <meshBasicMaterial color="#000000" transparent opacity={0.38 * near} depthWrite={false} />
+      </mesh>
+      <group position={[0, hop, 0]} scale={[1 + squash * 0.25, 1 - squash * 0.25, 1 + squash * 0.25]}>
+        <group position={[0, 1, 0]} rotation={[pitch, yaw, roll, "ZYX"]}>
+          <mesh material={toon}>
+            <sphereGeometry args={[1, 96, 96]} />
+          </mesh>
+          <Face mood={mood} blink={blink} />
+        </group>
+      </group>
+      {mood === "wonder" && (
+        <group position={[0.95, 2.15 + hop, 0]} rotation={[0, yaw * 0.6, -0.15]}>
+          <Stroke points={QUESTION} width={0.055} color={BRAND.paper} />
+          <mesh position={[0, -0.26, 0]}>
+            <sphereGeometry args={[0.07, 24, 24]} />
+            <meshBasicMaterial color={BRAND.paper} />
+          </mesh>
+        </group>
+      )}
+    </group>
+  );
+};
+
+// Canvas sized in px. `size` is the body diameter in px; the body's middle
+// sits at the middle of the canvas while it stands on the ground.
+export const Hero3DStage: React.FC<{
+  width: number;
+  height: number;
+  size: number;
+  orbit?: number; // camera angle around the hero, radians
+  lift?: number; // camera angle above the ground, radians
+  children: React.ReactNode;
+}> = ({ width, height, size, orbit = 0, lift = 0.2, children }) => {
+  const d = height / size / Math.tan((FOV / 2) * (Math.PI / 180));
+  return (
+    <ThreeCanvas width={width} height={height} flat camera={{ fov: FOV, position: [0, 0, d], near: 0.1, far: 100 }}>
+      {/* Turn the world, not the camera: same picture, no camera state to keep. */}
+      <group rotation={[lift, orbit, 0]}>
+        <group position={[0, -1, 0]}>{children}</group>
+      </group>
+    </ThreeCanvas>
+  );
+};
