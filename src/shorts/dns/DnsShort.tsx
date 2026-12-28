@@ -1,20 +1,26 @@
 // "打網址，電腦怎麼知道要去哪裡？" — Ask why #02, a story Short about DNS.
-// Same world as #01: the orange dot, shop.example, the router.
+// Same world as #01: the hero, shop.example, the router. The hero plays the
+// viewer's own computer, so captions say 電腦 and never give him a name.
 // Ask why (a letter with only a name can't be delivered) → Pin it down (own
 // notebook → resolver → root → .example → the owner; the resolver writes it
 // down with an hourglass; a neighbour gets it instantly; the hourglass runs
 // out; a fake answer is caught because the lock has no certificate stamp) → Build it
 // (dig +trace) → end card. All timing is in frames at 30fps.
 import { AbsoluteFill, interpolate, Sequence, useCurrentFrame } from "remotion";
+import { BrandBackground } from "../../brand/BrandBackground";
 import { COLORS, FONTS } from "../../brand/tokens";
 import { MonoLabel, Scene } from "../parts";
 import { Cross, Padlock } from "../https-lock/props";
 import { along, clamp, fade, inside, lerp, pop, prog, timeline, type XY } from "../../story/anim";
 import type { Caption } from "../../story/Captions";
-import { At, Bystander, Hero, Shop } from "../../story/cast";
+import { At, Bystander, Shop } from "../../story/cast";
 import { EndCard } from "../../story/EndCard";
-import { EpisodeOpener, OPENER_FRAMES } from "../../story/EpisodeOpener";
-import { StoryShort } from "../../story/StoryShort";
+import { Hero3D } from "../../story/hero3d/Hero3D";
+import { HeroPoint, HeroSitting } from "../../story/hero3d/kit";
+import type { Mood } from "../../story/hero3d/model";
+import { HERO_OPENER_FRAMES, HeroIris, HeroOpener, IRIS_CUT, IRIS_FRAMES, OPENER_HERO, OPENER_SOUND } from "../../story/hero3d/opener";
+import { TRANSITIONS } from "../../story/hero3d/transitions";
+import { type Sfx, StoryShort } from "../../story/StoryShort";
 import { TerminalCallouts } from "../../story/TerminalCallouts";
 import { Card, Letter, Notebook } from "./props";
 
@@ -78,10 +84,39 @@ const T = {
   summary: 2710,
 };
 
+// The story holds still here while something else plays over it. `cut` is how
+// far into the hold the frame is covered (0 = never).
+const { blind, blocks, lens } = TRANSITIONS;
+const HOLDS = [
+  { at: T.askEnd, len: 56, cut: 2 + lens.cut }, // the lens: Ask why → Pin it down
+  { at: T.nbIn, len: 100, cut: 0 }, // the key point card
+  { at: T.move[0] - 10, len: 48, cut: 2 + blind.cut }, // the blind: a few days later
+];
+const [TO_PIN, KEY_POINT, DAYS_LATER] = HOLDS;
+const HELD = HOLDS.reduce((sum, h) => sum + h.len, 0);
+// Story beat → frame of the stage scene. A beat right at a hold comes after it.
+const on = (t: number) => HOLDS.reduce((sum, h) => (t >= h.at ? sum + h.len : sum), t);
+const holdAt = (h: (typeof HOLDS)[number]) => on(h.at) - h.len; // the hold's first frame
+// Captions end when the frame is covered.
+const until = (t: number) => {
+  const hold = HOLDS.find((h) => h.at === t);
+  return hold ? holdAt(hold) + hold.cut : on(t);
+};
+// Frame of the stage scene → story beat.
+const beatAt = (frame: number) => {
+  let held = 0;
+  for (const h of HOLDS) {
+    if (frame < h.at + held) break;
+    if (frame < h.at + held + h.len) return h.at;
+    held += h.len;
+  }
+  return frame - held;
+};
+
 const LEN = {
-  intro: OPENER_FRAMES, // channel opener
-  hook: 210, // address bar: where is shop.example?
-  stage: 2890, // the story (ask + pin it down + summary)
+  intro: HERO_OPENER_FRAMES, // channel opener
+  hook: 210 + 18, // address bar (after the opener has opened onto it): where is shop.example?
+  stage: 2890 + HELD, // the story (ask + pin it down + summary)
   build: 450, // nslookup + dig +trace
   end: 180,
 };
@@ -94,11 +129,11 @@ const XFADE = 10;
 // ---------------------------------------------------------------------------
 // Captions
 // ---------------------------------------------------------------------------
-const H0 = AT.hook;
+const H0 = AT.hook + 18;
 const S0 = AT.stage;
 const st = (from: number, to: number, label: string, text: string): Caption => ({
-  from: S0 + from,
-  to: S0 + to,
+  from: S0 + on(from),
+  to: S0 + until(to),
   label,
   text,
 });
@@ -107,10 +142,10 @@ const PIN = "// Pin it down";
 const CAPTIONS: Caption[] = [
   { from: H0, to: H0 + 105, label: ASK, text: "每天打網址、按 Enter\n網頁就跑出來了" },
   { from: H0 + 105, to: S0, label: ASK, text: "可是電腦怎麼知道\nshop.example 在「哪裡」？" },
-  st(0, T.routerAsk, ASK, "小點寫了一封信\n要寄給 shop.example"),
+  st(0, T.routerAsk, ASK, "把連線想成「寄信」\n電腦要寄給 shop.example"),
   st(T.routerAsk, 210, ASK, "路由器只認門口的「門牌號碼」\n也就是 IP 位址"),
   st(210, T.askEnd, ASK, "所以要先把「名字」\n換成「門牌號碼」"),
-  st(T.askEnd, T.resIn, PIN, "小點先翻自己的「筆記本」\n（本機快取）……沒有"),
+  st(T.askEnd, T.resIn, PIN, "電腦先翻自己的「筆記本」\n（本機快取）……沒有"),
   st(T.resIn, T.unsure[0], PIN, "只好打給「查號台」\n（DNS 解析器）"),
   st(T.unsure[0], T.addrIn, PIN, "查號台也不知道\n但它知道怎麼「一層一層」問"),
   st(T.addrIn, 745, PIN, "網址要「從右邊讀」\n像地址：國家 → 城市 → 門牌"),
@@ -118,11 +153,11 @@ const CAPTIONS: Caption[] = [
   st(T.rootIn, T.tldIn, PIN, "「根」只管最右邊：\n.example？去問管理處"),
   st(T.tldIn, T.authIn, PIN, "「.example 管理處」：\nshop？去問它的 DNS 主機"),
   st(T.authIn, 1340, PIN, "「shop 的 DNS 主機」：\n門牌是 203.0.113.10"),
-  st(1340, 1480, PIN, "查號台把答案抄進「筆記本」\n再回報給小點"),
+  st(1340, 1480, PIN, "查號台把答案抄進「筆記本」\n再回報給電腦"),
   st(1480, T.nbIn, PIN, "有了門牌號碼\n信就「送得到」了"),
-  st(T.nbIn, 1780, PIN, "隔壁也問 shop.example？\n查號台翻筆記本，「秒回」"),
-  st(1780, 1880, PIN, "過幾天，商店「搬家」了\n換了新門牌 203.0.113.20"),
-  st(1880, T.ttl[0], PIN, "可是筆記還記著「舊門牌」\n小灰的信送不到"),
+  st(T.nbIn, DAYS_LATER.at, PIN, "隔壁也問 shop.example？\n查號台翻筆記本，「秒回」"),
+  st(DAYS_LATER.at, 1880, PIN, "過幾天，商店「搬家」了\n換了新門牌 203.0.113.20"),
+  st(1880, T.ttl[0], PIN, "可是筆記還記著「舊門牌」\n隔壁的信送不到"),
   st(T.ttl[0], 2125, PIN, "每筆筆記都有「沙漏」（TTL）\n漏完就擦掉"),
   st(2125, T.fakeIn, PIN, "重問一次，拿到新門牌\n所以搬家後要等一下才「找得到」"),
   st(T.fakeIn, 2440, PIN, "要是路上有人「搶先回答」\n給你假門牌呢？"),
@@ -136,7 +171,7 @@ const CAPTIONS: Caption[] = [
 // Intro + hook
 // ---------------------------------------------------------------------------
 const Hook: React.FC = () => {
-  const f = useCurrentFrame();
+  const f = Math.max(0, useCurrentFrame() - 18);
   const url = "https://shop.example";
   const typed = Math.floor(interpolate(f, [8, 38], [0, url.length], clamp));
   const enter = Math.sin(fade(f, 50, 62) * Math.PI);
@@ -200,12 +235,11 @@ const Hook: React.FC = () => {
           <Card text="shop.example 住在哪？" size={34} />
         </div>
       )}
-      <Hero
-        x={540}
-        y={1400}
-        face={wonder ? "(・_・?)" : "(・ω・)"}
-        tilt={wonder ? 8 : 0}
-        squash={fade(f, 105, 109) - fade(f, 109, 118)}
+      {/* walks off to his place on the stage */}
+      <Hero3D
+        {...lerp({ x: 540, y: 1470 }, HERO, prog(f, [182, 208]), 60)}
+        size={200 + (HERO_SIZE - 200) * prog(f, [182, 208])}
+        beats={[[0, "calm"], [18 + 105, "wonder"]]}
       />
     </Scene>
   );
@@ -215,6 +249,12 @@ const Hook: React.FC = () => {
 // The stage
 // ---------------------------------------------------------------------------
 const HERO = { x: 200, y: 700 };
+const HERO_SIZE = 130;
+// What he feels, by story beat.
+const MOODS: [number, Mood][] = [
+  [0, "wonder"], [T.letterIn, "calm"], [T.routerAsk, "wonder"], [T.askEnd, "calm"], [T.miss, "worried"], [T.resIn, "plain"],
+  [T.fill, "happy"], [T.nbIn, "calm"], [T.fakeIn, "wonder"], [T.cross, "alarmed"],
+];
 const HNB = { x: 455, y: 700 };
 const ROUTER = { x: 200, y: 1090 };
 const RES = { x: 540, y: 1010 };
@@ -346,8 +386,17 @@ const DnsGroup: React.FC<{ f: number }> = ({ f }) => (
   </div>
 );
 
+// He steps out while another piece has him: from its start until it is done.
+const AWAY = [
+  [holdAt(TO_PIN), holdAt(TO_PIN) + TO_PIN.cut],
+  [holdAt(KEY_POINT), holdAt(KEY_POINT) + KEY_POINT.len - 12],
+  [holdAt(DAYS_LATER), holdAt(DAYS_LATER) + DAYS_LATER.cut],
+];
+
 const Stage: React.FC = () => {
-  const f = useCurrentFrame();
+  const frame = useCurrentFrame();
+  const f = beatAt(frame);
+  const away = AWAY.reduce((o, [a, b]) => o + pop(frame, a) - fade(frame, b, b + 4), 0);
   const r = (a: number, b: number) => inside(f, a, b);
   const dim = 1 - fade(f, T.summary, T.summary + 15);
 
@@ -403,27 +452,6 @@ const Stage: React.FC = () => {
   const entry = `shop.example → ${rewritten ? NEW_IP : ANSWER}`;
 
   // --- faces ---
-  const heroFace =
-    f < T.routerAsk
-      ? "(・ω・)"
-      : f < T.askEnd
-        ? "(・_・?)"
-        : f < T.miss
-          ? "(・_・)"
-          : f < T.resIn
-            ? "(・_・;)"
-            : f < T.fill
-              ? "(・_・)"
-              : f < T.nbIn
-                ? "(＾▽＾)"
-                : f < T.fakeIn
-                  ? "(・ω・)"
-                  : f < T.cross
-                    ? "(・_・?)"
-                    : "(¬_¬)";
-  const heroSquash =
-    fade(f, T.fill, T.fill + 4) - fade(f, T.fill + 4, T.fill + 13) +
-    fade(f, T.cross, T.cross + 4) - fade(f, T.cross + 4, T.cross + 13);
   const routerFace = r(T.toRouter[1] - 5, T.back[0])
     ? "(・_・?)"
     : r(T.send[0] + 20, T.send[0] + 60)
@@ -486,7 +514,7 @@ const Stage: React.FC = () => {
         )}
         {f >= T.nbIn && (
           <div style={{ opacity: pop(f, T.nbIn) }}>
-            <Bystander {...NB} label="隔壁的小灰" face={nbFace} />
+            <Bystander {...NB} label="隔壁鄰居" face={nbFace} />
           </div>
         )}
         {f >= T.fakeIn + 10 && (
@@ -503,13 +531,22 @@ const Stage: React.FC = () => {
         {f >= T.addrIn && <AddressSplit f={f} />}
         {f >= T.resIn + 15 && <DnsGroup f={f} />}
 
-        <Hero {...HERO} face={heroFace} squash={heroSquash} tilt={heroFace === "(・_・?)" ? 8 : 0} />
+        <Hero3D
+          {...HERO}
+          size={HERO_SIZE}
+          beats={MOODS.map(([t, mood]) => [on(t), mood] as const)}
+          tricks={[
+            [on(T.lookup[0]), on(T.miss), "search"], // leafs through his notebook
+            [on(T.unsure[0]), on(T.addrIn), "loading"], // waits for the resolver
+          ]}
+          opacity={Math.max(0, 1 - away)}
+        />
 
         {/* the hero's own notebook (local cache): empty */}
         {r(T.heroBook, T.resIn + 20) && (
           <At {...HNB} scale={pop(f, T.heroBook)} opacity={1 - fade(f, T.resIn, T.resIn + 20)}>
             <div style={{ position: "relative" }}>
-              <Notebook title="小點的筆記本" width={240} rows={[]} empty={f >= T.lookup[0] ? "（沒有記錄）" : ""} />
+              <Notebook title="電腦的筆記本" width={240} rows={[]} empty={f >= T.lookup[0] ? "（沒有記錄）" : ""} />
               {f >= T.miss && (
                 <div style={{ position: "absolute", right: -20, top: -20, transform: `scale(${pop(f, T.miss)})` }}>
                   <Cross size={64} color={COLORS.accent} />
@@ -602,6 +639,25 @@ const Stage: React.FC = () => {
       </AbsoluteFill>
 
       {f >= T.summary && <Summary frame={f - T.summary} />}
+
+      {/* the answer in one line, halfway through */}
+      <Sequence from={holdAt(KEY_POINT)} durationInFrames={KEY_POINT.len}>
+        <KeyPoint />
+      </Sequence>
+    </AbsoluteFill>
+  );
+};
+
+const KeyPoint: React.FC = () => {
+  const f = useCurrentFrame();
+  const end = KEY_POINT.len;
+  // The stage is hidden before the card comes in, and stays so until it left.
+  return (
+    <AbsoluteFill style={{ opacity: Math.min(fade(f, 0, 6), 1 - fade(f, end - 8, end)) }}>
+      <BrandBackground />
+      <Sequence from={6} style={{ opacity: 1 - fade(f, end - 16, end - 8) }}>
+        <HeroPoint text={"DNS 把好記的「名字」\n換成「門牌號碼」"} act="cheer" />
+      </Sequence>
     </AbsoluteFill>
   );
 };
@@ -621,6 +677,7 @@ const Summary: React.FC<{ frame: number }> = ({ frame }) => (
         按下 Enter 之後
       </div>
     </div>
+    <HeroSitting x={770} ground={232} at={20} from={frame} />
     <div style={{ marginTop: 70, display: "flex", flexDirection: "column", gap: 32 }}>
       {SUMMARY.map((row, i) => (
         <div
@@ -694,57 +751,92 @@ const CALLOUTS = [
 // ---------------------------------------------------------------------------
 // Sound
 // ---------------------------------------------------------------------------
-const SFX = [
-  { file: "pop.wav", at: AT.intro + 4, volume: 0.45 },
-  { file: "confirm.wav", at: AT.intro + 22, volume: 0.35 },
-  { file: "click.wav", at: AT.hook + 52, volume: 0.6 }, // Enter
-  { file: "pop.wav", at: AT.hook + 110, volume: 0.4 }, // where is it?
-  { file: "pop.wav", at: S0 + T.letterIn, volume: 0.4 },
-  { file: "alert.wav", at: S0 + T.routerAsk, volume: 0.35 }, // router confused
-  { file: "pop.wav", at: S0 + T.heroBook, volume: 0.4 },
-  { file: "alert.wav", at: S0 + T.miss, volume: 0.35 }, // cache miss
-  { file: "pop.wav", at: S0 + T.resIn, volume: 0.4 },
-  { file: "click.wav", at: S0 + T.addrSplit[0], volume: 0.5 }, // name splits
-  { file: "pop.wav", at: S0 + T.addrLabels[0], volume: 0.3 },
-  { file: "pop.wav", at: S0 + T.addrLabels[1], volume: 0.3 },
-  { file: "pop.wav", at: S0 + T.addrLabels[2], volume: 0.3 },
-  { file: "pop.wav", at: S0 + T.rootIn, volume: 0.35 },
-  { file: "pop.wav", at: S0 + T.tldIn, volume: 0.35 },
-  { file: "pop.wav", at: S0 + T.authIn, volume: 0.35 },
-  { file: "confirm.wav", at: S0 + T.a4[1], volume: 0.45 }, // got the number
-  { file: "click.wav", at: S0 + T.write[0], volume: 0.5 }, // written down
-  { file: "success.wav", at: S0 + T.fill, volume: 0.4 }, // letter addressed
-  { file: "confirm.wav", at: S0 + T.hit, volume: 0.45 }, // instant answer
-  { file: "pop.wav", at: S0 + T.move[0], volume: 0.4 }, // shop moves
-  { file: "alert.wav", at: S0 + T.bounce, volume: 0.4 }, // old number bounces
-  { file: "click.wav", at: S0 + T.erase[0], volume: 0.5 }, // TTL expired
-  { file: "confirm.wav", at: S0 + T.reA[1], volume: 0.45 }, // new number
-  { file: "alert.wav", at: S0 + T.fakeCard[0], volume: 0.35 }, // fake answer
-  { file: "alert.wav", at: S0 + T.cross, volume: 0.4 }, // no stamp
-  { file: "success.wav", at: S0 + T.summary + 10, volume: 0.4 },
+const SFX: Sfx[] = [
+  { ...OPENER_SOUND, length: 135 },
+  { file: lens.sound, at: S0 + holdAt(TO_PIN) + 2, volume: 0.6, length: 78 },
+  { file: "point.wav", at: S0 + holdAt(KEY_POINT) + 6, volume: 0.6, length: 54 },
+  { file: blind.sound, at: S0 + holdAt(DAYS_LATER) + 2, volume: 0.6, length: 66 },
+  { file: blocks.sound, at: AT.build - blocks.cut, volume: 0.6, length: 72 },
+  { file: blind.sound, at: AT.end - blind.cut, volume: 0.6, length: 66 },
+  { file: "end.wav", at: AT.end + 6, volume: 0.6, length: 120 },
+  { file: "click.wav", at: H0 + 52, volume: 0.6 }, // Enter
+  { file: "pop.wav", at: H0 + 110, volume: 0.4 }, // where is it?
+  { file: "pop.wav", at: S0 + on(T.letterIn), volume: 0.4 },
+  { file: "alert.wav", at: S0 + on(T.routerAsk), volume: 0.35 }, // router confused
+  { file: "pop.wav", at: S0 + on(T.heroBook), volume: 0.4 },
+  { file: "alert.wav", at: S0 + on(T.miss), volume: 0.35 }, // cache miss
+  { file: "pop.wav", at: S0 + on(T.resIn), volume: 0.4 },
+  { file: "click.wav", at: S0 + on(T.addrSplit[0]), volume: 0.5 }, // name splits
+  { file: "pop.wav", at: S0 + on(T.addrLabels[0]), volume: 0.3 },
+  { file: "pop.wav", at: S0 + on(T.addrLabels[1]), volume: 0.3 },
+  { file: "pop.wav", at: S0 + on(T.addrLabels[2]), volume: 0.3 },
+  { file: "pop.wav", at: S0 + on(T.rootIn), volume: 0.35 },
+  { file: "pop.wav", at: S0 + on(T.tldIn), volume: 0.35 },
+  { file: "pop.wav", at: S0 + on(T.authIn), volume: 0.35 },
+  { file: "confirm.wav", at: S0 + on(T.a4[1]), volume: 0.45 }, // got the number
+  { file: "click.wav", at: S0 + on(T.write[0]), volume: 0.5 }, // written down
+  { file: "success.wav", at: S0 + on(T.fill), volume: 0.4 }, // letter addressed
+  { file: "confirm.wav", at: S0 + on(T.hit), volume: 0.45 }, // instant answer
+  { file: "pop.wav", at: S0 + on(T.move[0]), volume: 0.4 }, // shop moves
+  { file: "alert.wav", at: S0 + on(T.bounce), volume: 0.4 }, // old number bounces
+  { file: "click.wav", at: S0 + on(T.erase[0]), volume: 0.5 }, // TTL expired
+  { file: "confirm.wav", at: S0 + on(T.reA[1]), volume: 0.45 }, // new number
+  { file: "alert.wav", at: S0 + on(T.fakeCard[0]), volume: 0.35 }, // fake answer
+  { file: "alert.wav", at: S0 + on(T.cross), volume: 0.4 }, // no stamp
+  { file: "success.wav", at: S0 + on(T.summary) + 10, volume: 0.4 },
   { file: "confirm.wav", at: AT.build + 250, volume: 0.45 },
-  { file: "pop.wav", at: AT.end, volume: 0.4 },
+];
+
+// The track was made for an earlier cut of this episode (66 + 210 + 2890 + 450
+// frames before the end card), so each part starts at its own place in it.
+const WAS = { hook: 66, stage: 276, build: 3166, end: 3616 };
+const CUES = [
+  { at: 0, from: 0 },
+  { at: H0, from: WAS.hook },
+  { at: S0, from: WAS.stage },
+  ...HOLDS.map((h) => ({ at: S0 + on(h.at), from: WAS.stage + h.at })),
+  { at: AT.build, from: WAS.build },
+  { at: AT.end, from: WAS.end },
 ];
 
 export const DnsShort: React.FC = () => (
   <StoryShort
-    marks={{ hook: AT.hook, pin: S0 + T.askEnd, build: AT.build, end: AT.end }}
+    marks={{ hook: AT.hook, pin: S0 + until(T.askEnd), build: AT.build, end: AT.end }}
     captions={CAPTIONS}
     music="dns-bgm.wav" // scripts/make-dns-bgm.py (synthesized, free to use)
+    cues={CUES}
     sfx={SFX}
+    hero3d
+    cuts={
+      <>
+        <Sequence from={AT.hook - IRIS_CUT} durationInFrames={IRIS_FRAMES}>
+          <HeroIris {...OPENER_HERO} />
+        </Sequence>
+        {[
+          { ...lens, at: S0 + until(T.askEnd) },
+          { ...blind, at: S0 + until(DAYS_LATER.at) },
+          { ...blocks, at: AT.build },
+          { ...blind, at: AT.end },
+        ].map(({ Piece, ...t }) => (
+          <Sequence key={t.at} from={t.at - t.cut} durationInFrames={t.frames}>
+            <Piece />
+          </Sequence>
+        ))}
+      </>
+    }
   >
-    <Sequence durationInFrames={LEN.intro + XFADE}>
-      <EpisodeOpener episode={2} title={"打網址，電腦怎麼知道\n要去「哪裡」？"} duration={LEN.intro + XFADE} />
+    <Sequence durationInFrames={LEN.intro}>
+      <HeroOpener episode={2} title={"打網址，電腦怎麼知道\n要去「哪裡」？"} />
     </Sequence>
     <Sequence from={AT.hook} durationInFrames={LEN.hook + XFADE}>
       <Hook />
     </Sequence>
-    <Sequence from={AT.stage} durationInFrames={LEN.stage + XFADE}>
-      <Scene duration={LEN.stage + XFADE}>
+    <Sequence from={AT.stage} durationInFrames={LEN.stage}>
+      <Scene duration={LEN.stage} fadeOut={false}>
         <Stage />
       </Scene>
     </Sequence>
-    <Sequence from={AT.build} durationInFrames={LEN.build + XFADE}>
+    <Sequence from={AT.build} durationInFrames={LEN.build}>
       <TerminalCallouts
         duration={LEN.build + XFADE}
         cmd={CMD}
@@ -771,6 +863,7 @@ export const DnsShort: React.FC = () => (
         titleSize={84}
         subtitle="問 DNS：一層一層把名字換成門牌號碼"
         chips={["筆記本", "查號台", "一層一層問"]}
+        hero3d
       />
     </Sequence>
   </StoryShort>

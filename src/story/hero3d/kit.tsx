@@ -252,6 +252,31 @@ export const HeroPoint: React.FC<{
   );
 };
 
+// --- Sitting on the edge of something, swinging his feet -----------------------
+export const HeroSitting: React.FC<{ x: number; ground: number; size?: number; at?: number; from?: number }> = ({
+  x,
+  ground, // y of the surface he sits on
+  size = 150,
+  at = 0,
+  from, // frame to use instead of the current one
+}) => {
+  const now = useCurrentFrame();
+  const f = (from ?? now) - at;
+  if (f < 0) return null;
+  const kick = (side: number) => ({ swing: 0.35 * Math.sin(f / 5 + side) });
+  return (
+    <HeroPose
+      x={x}
+      y={ground - size / 2 + 8}
+      size={size * pop(f, 0) + 1}
+      mood="calm"
+      yaw={-0.25}
+      squash={0.12 * Math.sin(f / 6)}
+      legs={{ sit: 1, left: kick(0), right: kick(Math.PI) }}
+    />
+  );
+};
+
 // --- Waiting: a loading ring, melting a little more every second --------------
 export const HeroWaiting: React.FC<{ text: string; duration: number; y?: number; size?: number }> = ({
   text,

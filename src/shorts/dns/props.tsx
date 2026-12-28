@@ -10,7 +10,7 @@ export const Letter: React.FC<{ ip?: string; ipColor?: string; reveal?: number }
 }) => (
   <div
     style={{
-      width: 270,
+      width: 290,
       padding: "16px 20px",
       boxSizing: "border-box",
       borderRadius: 10,
