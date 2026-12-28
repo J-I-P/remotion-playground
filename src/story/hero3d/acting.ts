@@ -1,7 +1,7 @@
 // What the body does in each mood. `t` counts frames since the mood began:
 // first a reaction, then something that can loop for as long as it lasts.
 import { fade, kf } from "../anim";
-import type { Mood, Pose } from "./model";
+import type { Legs, Mood, Pose } from "./model";
 
 export type Act = Required<Omit<Pose, "mood" | "blink">>;
 
@@ -48,4 +48,20 @@ export const acting = (mood: Mood, t: number): Act => {
     case "happy": // keeps bouncing from side to side
       return { ...STILL, ...bounce(t, 15, 0.55), lean: 0.14 * Math.sin((t / 15) * Math.PI) };
   }
+};
+
+// Walking on the short legs: `beat` frames per step, `reach` in radians.
+// It waddles, so the body tips over the foot that is on the ground.
+export const walk = (t: number, beat = 7, reach = 0.55) => {
+  const a = (t / beat) * Math.PI;
+  const s = Math.sin(a);
+  const c = Math.cos(a);
+  return {
+    legs: {
+      left: { swing: reach * s, lift: 0.16 * Math.max(0, c) },
+      right: { swing: -reach * s, lift: 0.16 * Math.max(0, -c) },
+    } as Legs,
+    hop: 0.06 * Math.abs(c),
+    lean: -0.1 * c,
+  };
 };

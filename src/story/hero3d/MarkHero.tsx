@@ -4,7 +4,7 @@ import { useMemo } from "react";
 import * as THREE from "three";
 import { BRAND } from "../../brand/tokens";
 import { pop } from "../anim";
-import { Hero3DModel, type Mood, type Pose, Stroke, useToon } from "./model";
+import { Hero3DModel, type Legs, type Mood, type Pose, riseOf, Stroke, useToon } from "./model";
 
 const N = 72;
 
@@ -128,10 +128,11 @@ export type MarkHeroProps = Pose & {
     sway?: number; // radians
     trail?: { x: number; hop: number }; // where the mark is, if it lags behind
     bare?: boolean; // no face and no mark yet
+    legs?: Legs; // short round legs; leave out for the plain ball
     marked?: boolean; // false while something else sits on its head
 };
 
-export const MarkHeroModel: React.FC<MarkHeroProps> = ({ from, turn = 1, trick, morph = 0, spin = 0, sway = 0, trail, bare = false, marked = true, ...pose }) => {
+export const MarkHeroModel: React.FC<MarkHeroProps> = ({ from, turn = 1, trick, morph = 0, spin = 0, sway = 0, trail, bare = false, marked = true, legs, ...pose }) => {
   const { mood, yaw = 0, roll = 0, x = 0, hop = 0, lean = 0, squash = 0 } = pose;
   const toon = useToon();
   const a = MARK[from ?? mood];
@@ -163,12 +164,12 @@ export const MarkHeroModel: React.FC<MarkHeroProps> = ({ from, turn = 1, trick, 
   const wide = 1 + squash * 0.25;
   return (
     <>
-      <Hero3DModel {...pose} question={null} face={!bare} worn={mood === "worried" && !bare && <Drop />} />
+      <Hero3DModel {...pose} legs={legs} question={null} face={!bare} worn={mood === "worried" && !bare && <Drop />} />
       {!bare && marked && (
         <group position={[trail?.x ?? x, trail?.hop ?? hop, 0]} rotation={[0, 0, lean]}>
           <group
-            position={[Math.cos(angle) * (far - 1 + wide), tall + Math.sin(angle) * (far - 1 + tall), 0]}
-            rotation={[0, yaw * 0.4, roll * 0.6 + sway]}
+            position={[Math.cos(angle) * (far - 1 + wide), riseOf(legs, squash) + tall + Math.sin(angle) * (far - 1 + tall), 0]}
+            rotation={[0, yaw * 0.4, Math.sin(roll) * 0.6 + sway]}
           >
             <Stroke points={points} width={Math.max(0.05, mix((s) => s.width))} material={toon} />
             {trick === "loading" && morph > 0 && (

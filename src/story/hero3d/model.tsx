@@ -21,6 +21,19 @@ export type Pose = {
   blink?: number; // 0 = open, 1 = closed
 };
 
+// Short round legs. Leave `legs` out for the plain ball.
+export type Step = { swing?: number; lift?: number }; // radians forward; radii off the ground
+export type Legs = {
+  grow?: number; // 0 = tucked inside the body, 1 = standing on them
+  sit?: number; // 0 = standing, 1 = on its bottom with the feet out in front
+  left?: Step; // the viewer's left while it faces the camera
+  right?: Step;
+};
+
+const LEG = 0.34; // how far standing legs raise the body, in body radii
+export const riseOf = (legs?: Legs, squash = 0) =>
+  legs ? LEG * (legs.grow ?? 1) * (1 - (legs.sit ?? 0)) * (1 - 0.45 * Math.min(1, Math.max(0, squash))) : 0;
+
 const FOV = 24;
 
 // Flat bands of color instead of a gradient (brand rule), so the 3D body
@@ -167,6 +180,28 @@ const Face: React.FC<{ mood: Mood; blink: number }> = ({ mood, blink }) => {
   );
 };
 
+const Leg: React.FC<{ side: number; rise: number; grow: number; sit: number; step?: Step; toon: THREE.Material }> = ({
+  side, rise, grow, sit, step, toon,
+}) => {
+  const hip = 0.3; // starts inside the body, so the joint never shows
+  const down = (hip + rise) * (1 - sit) + 0.42 * sit;
+  const foot = 0.17;
+  return (
+    <group
+      position={[side * (0.4 + 0.06 * sit), rise + hip + (step?.lift ?? 0), 0.1 + 0.55 * sit]}
+      rotation={[-(step?.swing ?? 0) - 1.25 * sit, side * 0.12, 0, "YXZ"]}
+      scale={Math.max(0.001, grow)}
+    >
+      <mesh material={toon} position={[0, -(down - foot) / 2, 0]}>
+        <cylinderGeometry args={[0.22, 0.22, Math.max(0.01, down - foot), 32]} />
+      </mesh>
+      <mesh material={toon} position={[0, -down + foot, 0.08]} scale={[0.3, foot, 0.36]}>
+        <sphereGeometry args={[1, 40, 40]} />
+      </mesh>
+    </group>
+  );
+};
+
 // The body with its face. Stands on y = 0; one unit is the body radius.
 export const Hero3DModel: React.FC<
   Pose & {
@@ -174,12 +209,14 @@ export const Hero3DModel: React.FC<
     question?: [number, number] | null; // where the "?" floats while wondering
     shadow?: boolean;
     face?: boolean;
+    legs?: Legs;
   }
 > = ({
   worn,
   question = [0.95, 2.15],
   shadow = true,
   face = true,
+  legs,
   mood,
   yaw = 0,
   pitch = 0,
@@ -191,6 +228,7 @@ export const Hero3DModel: React.FC<
   blink = 0,
 }) => {
   const toon = useToon();
+  const rise = riseOf(legs, squash);
   const near = 1 / (1 + hop * 0.6);
   const wide = near * (1 + squash * 0.25);
   return (
@@ -199,14 +237,31 @@ export const Hero3DModel: React.FC<
         <circleGeometry args={[1, 64]} />
         <meshBasicMaterial color="#000000" transparent opacity={0.38 * near} depthWrite={false} />
       </mesh>}
-      <group position={[0, hop, 0]} rotation={[0, 0, lean]} scale={[1 + squash * 0.25, 1 - squash * 0.25, 1 + squash * 0.25]}>
-        <group position={[0, 1, 0]} rotation={[pitch, yaw, roll, "ZYX"]}>
-          <mesh material={toon}>
-            <sphereGeometry args={[1, 96, 96]} />
-          </mesh>
-          {face && <Face mood={mood} blink={blink} />}
-          {worn}
+      <group position={[0, hop, 0]} rotation={[0, 0, lean]}>
+        <group position={[0, rise, 0]} scale={[1 + squash * 0.25, 1 - squash * 0.25, 1 + squash * 0.25]}>
+          <group position={[0, 1, 0]} rotation={[pitch, yaw, roll, "ZYX"]}>
+            <mesh material={toon}>
+              <sphereGeometry args={[1, 96, 96]} />
+            </mesh>
+            {face && <Face mood={mood} blink={blink} />}
+            {worn}
+          </group>
         </group>
+        {legs && (
+          <group rotation={[0, yaw, 0]}>
+            {[-1, 1].map((side) => (
+              <Leg
+                key={side}
+                side={side}
+                rise={rise}
+                grow={legs.grow ?? 1}
+                sit={legs.sit ?? 0}
+                step={side < 0 ? legs.left : legs.right}
+                toon={toon}
+              />
+            ))}
+          </group>
+        )}
       </group>
       {question && mood === "wonder" && (
         <group position={[question[0], question[1] + hop, 0]} rotation={[0, yaw * 0.6, -0.15]}>
