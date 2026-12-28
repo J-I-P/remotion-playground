@@ -1,8 +1,7 @@
 // Background music for the remade story Shorts, synthesized from scratch: sine
-// waves and noise only, no samples, so it is free to use anywhere. The same
-// recipe as make-https-lock-bgm.py, but one groove runs from the first scene to the
-// end card. Scene changes never stop it or start it over; parts only add or
-// drop layers on a bar line. Needs nothing but Node.
+// waves and noise only, no samples, so it is free to use anywhere. One
+// groove runs from the first scene to the end card. Scene changes never stop
+// it or start it over; parts only add or drop layers on a bar line.
 //
 //   node scripts/make-story-bgm.mjs dns
 //
@@ -13,6 +12,12 @@ import { writeFileSync } from "node:fs";
 const EPISODES = {
   // src/shorts/dns/DnsShort.tsx
   dns: { hook: 110, stage: 320, pin: 630, stings: [435, 712, 3045], build: 3310, end: 3760, total: 3940, seed: 7 },
+  // src/shorts/tcp/TcpShort.tsx
+  tcp: { hook: 92, stage: 290, pin: 620, stings: [450, 1625], build: 2090, end: 3060, total: 3240, seed: 11, key: 3, bpm: 100, loop: [2, 3, 0, 1] },
+  // src/shorts/port/PortShort.tsx (port-bgm.wav is the earlier track, still used by AckShort)
+  "port-short": { hook: 92, stage: 320, pin: 610, stings: [475, 1238, 2568], build: 3020, end: 3490, total: 3670, seed: 23, key: -2, bpm: 92, loop: [3, 0, 1, 2] },
+  // src/shorts/https-lock/HttpsLockShort.tsx (the groove starts when the "s" is deleted)
+  "https-lock": { hook: 92, stage: 300, pin: 830, stings: [680, 2055, 2205, 2920], build: 2510, end: 3080, total: 3260, seed: 31, key: 5, bpm: 96, loop: [2, 1, 3, 0] },
 };
 const name = process.argv[2];
 const ep = EPISODES[name];
@@ -21,7 +26,8 @@ if (!ep) throw new Error(`Which episode? ${Object.keys(EPISODES).join(", ")}`);
 const SR = 44100;
 const sec = (frame) => frame / 30;
 const [HOOK, STAGE, PIN, BUILD, END, DUR] = [ep.hook, ep.stage, ep.pin, ep.build, ep.end, ep.total].map(sec);
-const BEAT = 60 / 96;
+const { key = 0, bpm = 96, loop = [0, 1, 2, 3] } = ep; // semitones up, tempo, order of the chords
+const BEAT = 60 / bpm;
 const BAR = 4 * BEAT;
 const N = Math.ceil(DUR * SR);
 const L = new Float64Array(N);
@@ -31,7 +37,7 @@ let seed = ep.seed;
 const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 const gauss = () => Math.sqrt(-2 * Math.log(rand())) * Math.cos(2 * Math.PI * rand());
 const TAU = 2 * Math.PI;
-const midi = (n) => 440 * 2 ** ((n - 69) / 12);
+const midi = (n) => 440 * 2 ** ((n + key - 69) / 12);
 
 // `wave` gets seconds since the start of the sound.
 const add = (start, length, wave, pan = 0, gain = 1) => {
@@ -112,7 +118,8 @@ pad(HOOK - 0.3, [62, 65, 69, 74], STAGE - HOOK + 0.8, 0.035);
 for (let bar = 0; STAGE + bar * BAR < END; bar++) {
   const t = STAGE + bar * BAR;
   const on = (at, play) => at < END - 0.05 && play(at);
-  const [root, chord] = CHORDS[bar % 4];
+  const step = loop[bar % 4];
+  const [root, chord] = CHORDS[step];
   const warm = t >= PIN - BAR / 2;
   const terminal = t >= BUILD - BAR / 2;
   [[0, 1.6, 0.09], [2.5, 1, 0.07]].forEach(([beat, length, vel]) =>
@@ -133,8 +140,8 @@ for (let bar = 0; STAGE + bar * BAR < END; bar++) {
     const arp = [...chord, chord[1] + 12, chord[2] + 12];
     for (let s = 0; s < 16; s++) on(t + (s * BEAT) / 4, (at) => pluck(at, arp[s % arp.length] + 12, 0.25, 0.07, s % 2 ? 0.5 : -0.5));
   }
-  if (warm && !terminal && bar % 2 === 0) {
-    const tune = bar % 4 ? [[77, 0], [76, 1], [72, 2], [74, 3]] : [[76, 0], [79, 1], [81, 1.5], [79, 2.5]];
+  if (warm && !terminal && step % 2 === 0) {
+    const tune = step ? [[77, 0], [76, 1], [72, 2], [74, 3]] : [[76, 0], [79, 1], [81, 1.5], [79, 2.5]];
     tune.forEach(([n, b]) => on(t + b * BEAT, (at) => pluck(at, n, 0.7, 0.12, 0.15)));
   }
 }

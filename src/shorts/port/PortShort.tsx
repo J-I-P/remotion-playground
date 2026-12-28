@@ -1,5 +1,5 @@
 // "網址後面的 :3000 是什麼？" — Ask why #03, a story Short about ports.
-// Same world as #01/#02: the orange dot, the router, shop.example and its
+// Same world as #01/#02: the hero (the viewer, never named on screen), the router, shop.example and its
 // house number (IP). A computer is a building, a port is one of its numbered
 // windows, a program listening on a port is a clerk sitting at that window.
 // Ask why (the letter reaches the building, but which window?) → Pin it down
@@ -14,10 +14,14 @@ import { Cross } from "../https-lock/props";
 import { Card } from "../dns/props";
 import { along, clamp, fade, inside, lerp, pop, prog, timeline, type XY } from "../../story/anim";
 import { type Caption, Highlighted } from "../../story/Captions";
-import { At, Bystander, Hero } from "../../story/cast";
+import { At, Bystander } from "../../story/cast";
 import { EndCard } from "../../story/EndCard";
-import { EpisodeOpener, OPENER_FRAMES } from "../../story/EpisodeOpener";
-import { StoryShort } from "../../story/StoryShort";
+import { BLOCKS_CUT, HeroCuts, heroSounds, holdFor, KeyPoint, LENS_IN } from "../../story/hero3d/episode";
+import { Hero3D } from "../../story/hero3d/Hero3D";
+import { HeroSitting } from "../../story/hero3d/kit";
+import type { Mood } from "../../story/hero3d/model";
+import { HERO_OPENER_FRAMES, HeroOpener } from "../../story/hero3d/opener";
+import { type Sfx, StoryShort } from "../../story/StoryShort";
 import { TerminalCallouts } from "../../story/TerminalCallouts";
 import { Building, type BuildingSpec, Clerk, doorXY, PortLetter, windowXY } from "./props";
 
@@ -44,7 +48,7 @@ const T = {
   badSend: [850, 910],
   bounce: 918,
   badOut: [975, 995],
-  setSwap: [1030, 1065], // the shop fades, the hero's own computer appears
+  setSwap: [1030, 1066], // the shop fades, the hero's own computer appears
   npm: 1095,
   clerkA: [1150, 1205],
   lhIn: 1310,
@@ -55,17 +59,21 @@ const T = {
   clerkBWalk: [1670, 1720],
   bump: 1722,
   clerkBMove: [1785, 1835],
-  grayIn: 1900,
+  nbIn: 1900,
   share: [1950, 2010],
-  graySend: [2070, 2140],
-  grayBounce: 2148,
+  nbSend: [2070, 2140],
+  nbBounce: 2148,
   summary: 2300,
 };
 
+// The story holds still here while the key point card plays over it: the
+// shop has just faded out, the hero's own computer comes next.
+const KEY_POINT = holdFor(T.setSwap[0] + 20);
+
 const LEN = {
-  intro: OPENER_FRAMES, // channel opener
-  hook: 210, // npm run dev → localhost:3000, what's :3000?
-  stage: 2600, // the story (ask + pin it down + summary)
+  intro: HERO_OPENER_FRAMES, // channel opener
+  hook: 210 + LENS_IN, // npm run dev → localhost:3000, what's :3000?
+  stage: 2600 + KEY_POINT.len, // the story (ask + pin it down + summary)
   build: 470, // curl + npm run dev
   end: 180,
 };
@@ -78,11 +86,11 @@ const XFADE = 10;
 // ---------------------------------------------------------------------------
 // Captions
 // ---------------------------------------------------------------------------
-const H0 = AT.hook;
+const H0 = AT.hook + LENS_IN;
 const S0 = AT.stage;
 const st = (from: number, to: number, label: string, text: string): Caption => ({
-  from: S0 + from,
-  to: S0 + to,
+  from: S0 + KEY_POINT.on(from),
+  to: S0 + KEY_POINT.until(to),
   label,
   text,
 });
@@ -91,7 +99,7 @@ const PIN = "// Pin it down";
 const CAPTIONS: Caption[] = [
   { from: H0, to: H0 + 105, label: ASK, text: "跑專案時常看到這一行\nlocalhost:3000" },
   { from: H0 + 105, to: S0, label: ASK, text: "冒號後面的「3000」\n到底是什麼？" },
-  st(0, T.stuck, ASK, "小點寫信給 shop.example\n信上寫好了「門牌號碼」（IP 位址）"),
+  st(0, T.stuck, ASK, "你寫信給 shop.example\n信上有「門牌號碼」（IP）"),
   st(T.stuck, T.askEnd, ASK, "可是門牌只帶你到「這棟樓」\n樓裡有好幾個「窗口」"),
   st(T.askEnd, 440, PIN, "每個窗口有編號，叫「port」\n寫在門牌後面，用「冒號」隔開"),
   st(440, 560, PIN, "443 號窗口坐著「網頁程式」\n收到信，就回網頁給你"),
@@ -99,14 +107,14 @@ const CAPTIONS: Caption[] = [
   st(T.swapHttp, 830, PIN, "http 預設走「80」\n瀏覽器自動幫你填好"),
   st(830, T.bounce, PIN, "如果寄到「8080」呢？"),
   st(T.bounce, 1050, PIN, "這個窗口沒有程式「監聽」\n信被退回，連線失敗"),
-  st(1050, 1205, PIN, "回到小點「自己的電腦」\n啟動一個開發專案……"),
+  st(1050, 1205, PIN, "回到你「自己的電腦」\n啟動一個開發專案……"),
   st(1205, T.lhIn, PIN, "這個專案設定坐「3000 號窗口」\n程式就在那裡等信"),
   st(T.lhIn, 1440, PIN, "「localhost」指自己這台電腦\n常見門牌是 127.0.0.1"),
   st(1440, 1630, PIN, "信不出門、不經過路由器\n直接送到「自己的窗口」"),
   st(1630, T.bump, PIN, "再開一個專案\n也設定要坐 3000？"),
   st(T.bump, 1890, PIN, "這個工具發現 3000 被占用\n改試 3001 號窗口"),
-  st(1890, 2060, PIN, "小點把「localhost:3000」\n傳給隔壁的小灰"),
-  st(2060, T.summary, PIN, "小灰的 localhost\n是「小灰自己的電腦」\n那裡沒人顧 → 連不到"),
+  st(1890, 2060, PIN, "你把「localhost:3000」\n傳給隔壁鄰居"),
+  st(2060, T.summary, PIN, "鄰居的 localhost\n是「鄰居自己的電腦」\n那裡沒人顧 → 連不到"),
   { from: AT.build, to: AT.build + 150, label: "// Build it", text: "打開終端機試試看\n（先確認 3000 沒被占用）" },
   { from: AT.build + 150, to: AT.end, label: "// Build it", text: "Windows PowerShell\n請打「curl.exe」" },
 ];
@@ -115,7 +123,7 @@ const CAPTIONS: Caption[] = [
 // Hook: npm run dev → localhost:3000
 // ---------------------------------------------------------------------------
 const Hook: React.FC = () => {
-  const f = useCurrentFrame();
+  const f = Math.max(0, useCurrentFrame() - LENS_IN);
   const cmd = "$ npm run dev";
   const typed = Math.floor(interpolate(f, [8, 30], [0, cmd.length], clamp));
   const out = fade(f, 45, 55);
@@ -162,7 +170,7 @@ const Hook: React.FC = () => {
         <div
           style={{
             position: "absolute",
-            top: 1100,
+            top: 1060,
             left: 0,
             right: 0,
             display: "flex",
@@ -173,12 +181,11 @@ const Hook: React.FC = () => {
           <Card text=":3000 是什麼？" size={34} />
         </div>
       )}
-      <Hero
-        x={540}
-        y={1420}
-        face={wonder ? "(・_・?)" : "(・ω・)"}
-        tilt={wonder ? 8 : 0}
-        squash={fade(f, 105, 109) - fade(f, 109, 118)}
+      {/* walks off to his place on the stage */}
+      <Hero3D
+        {...lerp({ x: 540, y: 1470 }, HERO, prog(f, [182, 208]), 60)}
+        size={200 + (HERO_SIZE - 200) * prog(f, [182, 208])}
+        beats={[[0, "calm"], [LENS_IN + 105, "wonder"]]}
       />
     </Scene>
   );
@@ -188,12 +195,19 @@ const Hook: React.FC = () => {
 // The stage
 // ---------------------------------------------------------------------------
 const HERO = { x: 180, y: 760 };
+const HERO_SIZE = 130;
+// What he feels, by story beat.
+const MOODS: [number, Mood][] = [
+  [0, "calm"], [T.stuck, "wonder"], [T.portWrite, "plain"], [T.reply[1], "happy"], [T.badIn, "calm"], [T.bounce, "worried"],
+  [KEY_POINT.at, "calm"], [T.lhReply[1], "happy"], [T.clerkBIn, "calm"], [T.bump, "wonder"], [T.clerkBMove[1], "calm"],
+  [T.share[0], "happy"], [T.nbBounce, "worried"],
+];
 const ROUTER = { x: 180, y: 1080 };
 const SHOP: BuildingSpec = { x: 600, y: 1480, width: 720, ports: ["80", "443", "8080"] };
 const HOME: BuildingSpec = { x: 580, y: 1480, width: 520, ports: ["3000", "3001"] };
-const GRAY = { x: 880, y: 700 };
-const GRAY_HOME: BuildingSpec = { x: 860, y: 1060, width: 300, ports: ["3000"] };
-const URL = { x: 540, y: 510 };
+const NB = { x: 880, y: 700 };
+const NB_HOME: BuildingSpec = { x: 860, y: 1060, width: 300, ports: ["3000"] };
+const URL = { x: 540, y: 490 };
 const SHOP_IP = "203.0.113.10";
 
 const hand = (p: XY, dx = 0): XY => ({ x: p.x + dx, y: p.y + 160 });
@@ -243,7 +257,8 @@ const UrlBar: React.FC<{ f: number }> = ({ f }) => {
 };
 
 const Stage: React.FC = () => {
-  const f = useCurrentFrame();
+  const frame = useCurrentFrame();
+  const f = KEY_POINT.beatAt(frame);
   const r = (a: number, b: number) => inside(f, a, b);
   const dim = 1 - fade(f, T.summary, T.summary + 15);
   const shopO = fade(f, 10, 22) * (1 - fade(f, T.setSwap[0], T.setSwap[0] + 20));
@@ -255,7 +270,7 @@ const Stage: React.FC = () => {
   const W8080 = windowXY(SHOP, 2);
   const W3000 = windowXY(HOME, 0);
   const W3001 = windowXY(HOME, 1);
-  const GW3000 = windowXY(GRAY_HOME, 0);
+  const NBW3000 = windowXY(NB_HOME, 0);
   const wave = (a: number) => Math.sin(fade(f, a - 8, a + 22) * Math.PI);
   const urlGlow443 = r(T.ghost443, T.swapHttp) ? 0.6 + 0.4 * Math.sin(f / 5) : 0;
   const urlGlow80 = r(T.ghost80, T.urlOut[1]) ? 0.6 + 0.4 * Math.sin(f / 5) : 0;
@@ -286,7 +301,7 @@ const Stage: React.FC = () => {
   const replies: { span: number[]; from: XY; to: XY; text: string; accent?: boolean; arc?: number }[] = [
     { span: T.reply, from: above(W443, 120), to: hand(HERO, 170), text: "網頁 ✓", accent: true, arc: 60 },
     { span: T.lhReply, from: above(W3000, 120), to: hand(HERO, 170), text: "網頁 ✓", accent: true, arc: 40 },
-    { span: T.share, from: hand(HERO, 150), to: { x: GRAY.x - 230, y: GRAY.y + 70 }, text: "localhost:3000", arc: 80 },
+    { span: T.share, from: hand(HERO, 150), to: { x: NB.x - 230, y: NB.y + 70 }, text: "localhost:3000", arc: 80 },
   ];
 
   // --- programs (clerks) ---
@@ -299,31 +314,10 @@ const Stage: React.FC = () => {
   else clerkBXY = lerp(nearWin, W3001, prog(f, T.clerkBMove), 50);
   const bump = fade(f, T.bump, T.bump + 4) - fade(f, T.bump + 4, T.bump + 14);
 
-  // --- the gray friend's letter ---
-  const grayLetterXY = lerp({ x: GRAY.x - 230, y: GRAY.y + 70 }, { x: GRAY_HOME.x - GRAY_HOME.width / 2 - 110, y: GW3000.y - 20 }, prog(f, T.graySend), 30);
+  // --- the neighbour's letter ---
+  const nbLetterXY = lerp({ x: NB.x - 230, y: NB.y + 70 }, { x: NB_HOME.x - NB_HOME.width / 2 - 110, y: NBW3000.y - 20 }, prog(f, T.nbSend), 30);
 
   // --- faces ---
-  const heroFace =
-    f < T.stuck
-      ? "(・ω・)"
-      : f < T.portWrite
-        ? "(・_・?)"
-        : f < T.reply[1]
-          ? "(・_・)"
-          : f < T.badIn
-            ? "(＾▽＾)"
-            : f < T.bounce
-              ? "(・ω・)"
-              : f < T.setSwap[0]
-                ? "(・_・;)"
-                : f < T.lhReply[1]
-                  ? "(・ω・)"
-                  : f < T.grayBounce
-                    ? "(＾▽＾)"
-                    : "(・_・;)";
-  const heroSquash =
-    fade(f, T.reply[1], T.reply[1] + 4) - fade(f, T.reply[1] + 4, T.reply[1] + 13) +
-    fade(f, T.lhReply[1], T.lhReply[1] + 4) - fade(f, T.lhReply[1] + 4, T.lhReply[1] + 13);
   const routerFace = r(T.toRouter[1] - 5, T.toDoor[1])
     ? "(・ω・)b"
     : r(T.badSend[0] + 15, T.badSend[1])
@@ -331,11 +325,11 @@ const Stage: React.FC = () => {
       : r(T.lhSend[0] + 10, T.lhReply[1])
         ? "(・_・?)"
         : "(・_・)";
-  const grayFace = f < T.share[1] ? "(・ω・)" : f < T.grayBounce ? "(＾▽＾)" : "(・_・;)";
+  const nbFace = f < T.share[1] ? "(・ω・)" : f < T.nbBounce ? "(＾▽＾)" : "(・_・;)";
 
   const stuckO = fade(f, T.stuck, T.stuck + 8) * (1 - fade(f, T.askEnd - 10, T.askEnd));
   const badBack = fade(f, T.badOut[0], T.badOut[1]);
-  const grayHomeO = fade(f, T.grayIn, T.grayIn + 15);
+  const nbHomeO = fade(f, T.nbIn, T.nbIn + 15);
 
   return (
     <AbsoluteFill>
@@ -361,7 +355,7 @@ const Stage: React.FC = () => {
           </div>
         )}
         {f >= T.stuck && f < T.askEnd && (
-          <At x={door.x + 230} y={door.y - 10} scale={pop(f, T.stuck)} opacity={stuckO}>
+          <At x={door.x + 262} y={door.y - 10} scale={pop(f, T.stuck)} opacity={stuckO}>
             <Card text="要找哪個窗口？" />
           </At>
         )}
@@ -371,7 +365,7 @@ const Stage: React.FC = () => {
           <div style={{ opacity: homeO }}>
             <Building
               {...HOME}
-              name="小點的電腦"
+              name="你的電腦"
               plate="127.0.0.1"
               open={[f >= T.clerkA[1], f >= T.clerkBMove[1]]}
               glow={[
@@ -417,14 +411,14 @@ const Stage: React.FC = () => {
           </At>
         )}
 
-        {/* the gray friend and their own computer */}
-        {f >= T.grayIn && (
+        {/* the neighbour and their own computer */}
+        {f >= T.nbIn && (
           <>
-            <div style={{ opacity: pop(f, T.grayIn) }}>
-              <Bystander {...GRAY} label="隔壁的小灰" face={grayFace} />
+            <div style={{ opacity: pop(f, T.nbIn) }}>
+              <Bystander {...NB} label="隔壁鄰居" face={nbFace} />
             </div>
-            <div style={{ opacity: grayHomeO }}>
-              <Building {...GRAY_HOME} name="小灰的" plate="127.0.0.1" open={[false]} glow={[r(T.grayBounce, T.summary) ? 1 : 0]} />
+            <div style={{ opacity: nbHomeO }}>
+              <Building {...NB_HOME} name="鄰居的" plate="127.0.0.1" open={[false]} glow={[r(T.nbBounce, T.summary) ? 1 : 0]} />
             </div>
           </>
         )}
@@ -432,7 +426,13 @@ const Stage: React.FC = () => {
         {/* the URL bar: the port you never type */}
         {r(T.urlIn, T.urlOut[1]) && <UrlBar f={f} />}
 
-        <Hero {...HERO} face={heroFace} squash={heroSquash} tilt={heroFace === "(・_・?)" ? 8 : 0} />
+        <Hero3D
+          {...HERO}
+          size={HERO_SIZE}
+          beats={MOODS.map(([t, mood]) => [KEY_POINT.on(t), mood] as const)}
+          tricks={[[KEY_POINT.on(T.npm), KEY_POINT.on(T.clerkA[1]), "loading"]]} // the project starts up
+          opacity={KEY_POINT.heroOpacity(frame)}
+        />
 
         {/* the hero's letter */}
         {letterOn && (
@@ -472,26 +472,26 @@ const Stage: React.FC = () => {
           </At>
         )}
 
-        {/* the gray friend's letter goes to their own computer */}
-        {r(T.graySend[0] - 10, T.summary - 20) && (
+        {/* the neighbour's letter goes to their own computer */}
+        {r(T.nbSend[0] - 10, T.summary - 20) && (
           <At
-            x={grayLetterXY.x}
-            y={grayLetterXY.y + fade(f, T.grayBounce + 50, T.grayBounce + 70) * 60}
-            scale={pop(f, T.graySend[0] - 10) * 0.7}
-            opacity={1 - fade(f, T.grayBounce + 50, T.grayBounce + 70)}
+            x={nbLetterXY.x}
+            y={nbLetterXY.y + fade(f, T.nbBounce + 50, T.nbBounce + 70) * 60}
+            scale={pop(f, T.nbSend[0] - 10) * 0.7}
+            opacity={1 - fade(f, T.nbBounce + 50, T.nbBounce + 70)}
           >
             <div style={{ position: "relative" }}>
               <PortLetter to="localhost" ip="127.0.0.1" port="3000" />
-              {f >= T.grayBounce && (
-                <div style={{ position: "absolute", left: 110, top: 20, transform: `scale(${pop(f, T.grayBounce)})` }}>
+              {f >= T.nbBounce && (
+                <div style={{ position: "absolute", left: 110, top: 20, transform: `scale(${pop(f, T.nbBounce)})` }}>
                   <Cross size={80} color={COLORS.accent} />
                 </div>
               )}
             </div>
           </At>
         )}
-        {r(T.grayBounce, T.summary) && (
-          <At x={GRAY_HOME.x - GRAY_HOME.width / 2 - 110} y={GRAY_HOME.y + 130} scale={pop(f, T.grayBounce)}>
+        {r(T.nbBounce, T.summary) && (
+          <At x={NB_HOME.x - NB_HOME.width / 2 - 110} y={NB_HOME.y + 130} scale={pop(f, T.nbBounce)}>
             <Card text="拒絕連線" accent />
           </At>
         )}
@@ -512,6 +512,9 @@ const Stage: React.FC = () => {
       </AbsoluteFill>
 
       {f >= T.summary && <Summary frame={f - T.summary} />}
+
+      {/* the answer in one line, between the shop's computer and your own */}
+      <KeyPoint hold={KEY_POINT} text={"IP 找到「哪台電腦」\nport 找到「哪個程式」"} act="look" />
     </AbsoluteFill>
   );
 };
@@ -531,6 +534,7 @@ const Summary: React.FC<{ frame: number }> = ({ frame }) => (
         冒號後面的數字
       </div>
     </div>
+    <HeroSitting x={770} ground={232} at={20} from={frame} until={LEN.stage - BLOCKS_CUT - KEY_POINT.on(T.summary)} />
     <div style={{ marginTop: 70, display: "flex", flexDirection: "column", gap: 32 }}>
       {SUMMARY.map((row, i) => (
         <div
@@ -604,54 +608,54 @@ const CALLOUTS = [
 // ---------------------------------------------------------------------------
 // Sound
 // ---------------------------------------------------------------------------
-const SFX = [
-  { file: "pop.wav", at: AT.intro + 4, volume: 0.45 },
-  { file: "confirm.wav", at: AT.intro + 22, volume: 0.35 },
-  { file: "click.wav", at: AT.hook + 30, volume: 0.6 }, // Enter
-  { file: "pop.wav", at: AT.hook + 110, volume: 0.4 }, // what's :3000?
-  { file: "pop.wav", at: S0 + T.letterIn, volume: 0.4 },
-  { file: "alert.wav", at: S0 + T.stuck, volume: 0.35 }, // which window?
-  { file: "pop.wav", at: S0 + T.winGlow[0], volume: 0.3 },
-  { file: "pop.wav", at: S0 + T.winGlow[1], volume: 0.3 },
-  { file: "pop.wav", at: S0 + T.winGlow[2], volume: 0.3 },
-  { file: "click.wav", at: S0 + T.portWrite, volume: 0.5 }, // :443 written
-  { file: "confirm.wav", at: S0 + T.got, volume: 0.45 },
-  { file: "success.wav", at: S0 + T.reply[1], volume: 0.4 },
-  { file: "pop.wav", at: S0 + T.urlIn, volume: 0.4 },
-  { file: "click.wav", at: S0 + T.ghost443, volume: 0.45 },
-  { file: "click.wav", at: S0 + T.ghost80, volume: 0.45 },
-  { file: "pop.wav", at: S0 + T.badIn, volume: 0.4 },
-  { file: "alert.wav", at: S0 + T.bounce, volume: 0.4 }, // refused
-  { file: "click.wav", at: S0 + T.npm, volume: 0.55 }, // npm run dev
-  { file: "confirm.wav", at: S0 + T.clerkA[1], volume: 0.4 }, // program sits down
-  { file: "pop.wav", at: S0 + T.lhIn, volume: 0.4 },
-  { file: "success.wav", at: S0 + T.lhReply[1], volume: 0.4 },
-  { file: "pop.wav", at: S0 + T.clerkBIn, volume: 0.4 },
-  { file: "alert.wav", at: S0 + T.bump, volume: 0.4 }, // in use
-  { file: "confirm.wav", at: S0 + T.clerkBMove[1], volume: 0.4 },
-  { file: "pop.wav", at: S0 + T.grayIn, volume: 0.4 },
-  { file: "pop.wav", at: S0 + T.share[0], volume: 0.35 },
-  { file: "alert.wav", at: S0 + T.grayBounce, volume: 0.4 }, // friend can't reach it
-  { file: "success.wav", at: S0 + T.summary + 10, volume: 0.4 },
+const SFX: Sfx[] = [
+  ...heroSounds({ hook: AT.hook, point: S0 + KEY_POINT.at, build: AT.build, end: AT.end }),
+  { file: "click.wav", at: H0 + 30, volume: 0.6 }, // Enter
+  { file: "pop.wav", at: H0 + 110, volume: 0.4 }, // what's :3000?
+  { file: "pop.wav", at: S0 + KEY_POINT.on(T.letterIn), volume: 0.4 },
+  { file: "alert.wav", at: S0 + KEY_POINT.on(T.stuck), volume: 0.35 }, // which window?
+  { file: "pop.wav", at: S0 + KEY_POINT.on(T.winGlow[0]), volume: 0.3 },
+  { file: "pop.wav", at: S0 + KEY_POINT.on(T.winGlow[1]), volume: 0.3 },
+  { file: "pop.wav", at: S0 + KEY_POINT.on(T.winGlow[2]), volume: 0.3 },
+  { file: "click.wav", at: S0 + KEY_POINT.on(T.portWrite), volume: 0.5 }, // :443 written
+  { file: "confirm.wav", at: S0 + KEY_POINT.on(T.got), volume: 0.45 },
+  { file: "success.wav", at: S0 + KEY_POINT.on(T.reply[1]), volume: 0.4 },
+  { file: "pop.wav", at: S0 + KEY_POINT.on(T.urlIn), volume: 0.4 },
+  { file: "click.wav", at: S0 + KEY_POINT.on(T.ghost443), volume: 0.45 },
+  { file: "click.wav", at: S0 + KEY_POINT.on(T.ghost80), volume: 0.45 },
+  { file: "pop.wav", at: S0 + KEY_POINT.on(T.badIn), volume: 0.4 },
+  { file: "alert.wav", at: S0 + KEY_POINT.on(T.bounce), volume: 0.4 }, // refused
+  { file: "click.wav", at: S0 + KEY_POINT.on(T.npm), volume: 0.55 }, // npm run dev
+  { file: "confirm.wav", at: S0 + KEY_POINT.on(T.clerkA[1]), volume: 0.4 }, // program sits down
+  { file: "pop.wav", at: S0 + KEY_POINT.on(T.lhIn), volume: 0.4 },
+  { file: "success.wav", at: S0 + KEY_POINT.on(T.lhReply[1]), volume: 0.4 },
+  { file: "pop.wav", at: S0 + KEY_POINT.on(T.clerkBIn), volume: 0.4 },
+  { file: "alert.wav", at: S0 + KEY_POINT.on(T.bump), volume: 0.4 }, // in use
+  { file: "confirm.wav", at: S0 + KEY_POINT.on(T.clerkBMove[1]), volume: 0.4 },
+  { file: "pop.wav", at: S0 + KEY_POINT.on(T.nbIn), volume: 0.4 },
+  { file: "pop.wav", at: S0 + KEY_POINT.on(T.share[0]), volume: 0.35 },
+  { file: "alert.wav", at: S0 + KEY_POINT.on(T.nbBounce), volume: 0.4 }, // friend can't reach it
+  { file: "success.wav", at: S0 + KEY_POINT.on(T.summary) + 10, volume: 0.4 },
   { file: "confirm.wav", at: AT.build + 160, volume: 0.45 },
-  { file: "pop.wav", at: AT.end, volume: 0.4 },
 ];
 
 export const PortShort: React.FC = () => (
   <StoryShort
     marks={{ hook: AT.hook, pin: S0 + T.askEnd, build: AT.build, end: AT.end }}
     captions={CAPTIONS}
-    music="port-bgm.wav" // scripts/make-port-bgm.py (synthesized, free to use)
+    music="port-short-bgm.wav" // scripts/make-story-bgm.mjs, synthesized, free to use
     sfx={SFX}
+    hero3d
+    cuts={<HeroCuts hook={AT.hook} build={AT.build} />}
   >
-    <Sequence durationInFrames={LEN.intro + XFADE}>
-      <EpisodeOpener episode={3} title={"網址後面的「:3000」\n是什麼？"} duration={LEN.intro + XFADE} />
+    <Sequence durationInFrames={LEN.intro}>
+      <HeroOpener episode={3} title={"網址後面的「:3000」\n是什麼？"} />
     </Sequence>
     <Sequence from={AT.hook} durationInFrames={LEN.hook + XFADE}>
       <Hook />
     </Sequence>
-    <Sequence from={AT.stage} durationInFrames={LEN.stage + XFADE}>
-      <Scene duration={LEN.stage + XFADE}>
+    <Sequence from={AT.stage} durationInFrames={LEN.stage}>
+      <Scene duration={LEN.stage} fadeOut={false}>
         <Stage />
       </Scene>
     </Sequence>
@@ -682,6 +686,7 @@ export const PortShort: React.FC = () => (
         titleSize={76}
         subtitle="門牌找到哪台電腦，port 找到哪個程式"
         chips={["門牌 IP", "窗口 port", "localhost"]}
+        hero3d
       />
     </Sequence>
   </StoryShort>

@@ -3,6 +3,8 @@
 // TLS 1.2 RSA key exchange as a story: certificate, a secret sent in a locked
 // box, both sides turning it into the session key, sealed letters) → Build it
 // (look at a real connection with curl -v) → one warning → end card.
+// The hero plays the viewer's own computer, so captions say 電腦 and never
+// give him a name.
 //
 // Nothing slides in as a sticker: every object moves because something in
 // the story sends it somewhere, along the one route between the hero and
@@ -10,22 +12,31 @@
 import { AbsoluteFill, Easing, interpolate, Sequence, useCurrentFrame } from "remotion";
 import { COLORS, FONTS } from "../../brand/tokens";
 import { MonoLabel, Scene } from "../parts";
-import { clamp, fade, kf, pop, timeline } from "../../story/anim";
+import { clamp, fade, kf, lerp, pop, prog, timeline } from "../../story/anim";
 import type { Caption } from "../../story/Captions";
 import { EndCard } from "../../story/EndCard";
-import { EpisodeOpener, OPENER_FRAMES } from "../../story/EpisodeOpener";
-import { StoryShort } from "../../story/StoryShort";
+import { BLOCKS_CUT, HeroCuts, heroSounds, holdFor, KeyPoint, LENS_IN } from "../../story/hero3d/episode";
+import { Hero3D } from "../../story/hero3d/Hero3D";
+import { HeroSitting } from "../../story/hero3d/kit";
+import type { Mood } from "../../story/hero3d/model";
+import { HERO_OPENER_FRAMES, HeroOpener } from "../../story/hero3d/opener";
+import { type Sfx, StoryShort } from "../../story/StoryShort";
 import { TerminalCallouts } from "../../story/TerminalCallouts";
-import { At, Box, Bystander, Cross, Envelope, Hero, Key, Padlock, Postcard, Secret, Shop } from "./props";
+import { At, Box, Bystander, Cross, Envelope, Key, Padlock, Postcard, Secret, Shop } from "./props";
 
 export const FPS = 30;
 
+const HTTP = 450; // length of the http scene; the pin-it-down beats start here on the stage
+// The story holds still here, once both sides have the key, while the key
+// point card plays over it.
+const KEY_POINT = holdFor(HTTP + 855);
+
 // Scene lengths. Each scene starts where the previous one ends.
 const LEN = {
-  intro: OPENER_FRAMES, // channel opener: the dot + this episode's question
-  hook: 270, // the lock in the address bar: what is it locking?
-  http: 450, // http = a postcard everyone on the way can read and edit
-  pin: 1580, // how https locks it, then the three things the lock means
+  intro: HERO_OPENER_FRAMES, // channel opener: the dot + this episode's question
+  hook: 270 + LENS_IN, // the lock in the address bar: what is it locking?
+  http: HTTP, // http = a postcard everyone on the way can read and edit
+  pin: 1580 + KEY_POINT.len, // how https locks it, then the three things the lock means
   build: 330, // curl -v: the same steps, for real
   twist: 240, // phishing sites have the lock too
   end: 180,
@@ -41,29 +52,32 @@ const XFADE = 10;
 // ---------------------------------------------------------------------------
 
 const S = AT.http;
-const P = AT.pin;
+// Pin-it-down beat → frame of the video. `until` is for things that end there.
+const pin = (beat: number) => S + KEY_POINT.on(HTTP + beat);
+const pinUntil = (beat: number) => S + KEY_POINT.until(HTTP + beat);
+const H0 = AT.hook + LENS_IN;
 // The key-exchange story is the classic TLS 1.2 RSA one; say so on screen.
 const RSA = "// 經典示例｜TLS 1.2 的 RSA 金鑰交換";
 const CAPTIONS: Caption[] = [
-  { from: AT.hook, to: AT.hook + 125, label: "// Ask why", text: "每天都看到它\n但它到底在保護什麼？" },
-  { from: AT.hook + 125, to: AT.hook + 190, label: "// Ask why", text: "https 的「s」\n就是 Secure：有上鎖" },
-  { from: AT.hook + 190, to: AT.http, label: "// Ask why", text: "少了 s 的 http\n就是「沒有鎖」" },
+  { from: H0, to: H0 + 125, label: "// Ask why", text: "每天都看到它\n但它到底在保護什麼？" },
+  { from: H0 + 125, to: H0 + 190, label: "// Ask why", text: "https 的「s」\n就是 Secure：有上鎖" },
+  { from: H0 + 190, to: AT.http, label: "// Ask why", text: "少了 s 的 http\n就是「沒有鎖」" },
   { from: S, to: S + 110, label: "// Ask why · 先看沒有鎖的 http", text: "沒有鎖的 http\n就像寄一張「明信片」" },
   { from: S + 110, to: S + 280, label: "// Ask why · 先看沒有鎖的 http", text: "路上經過的每一站\n都看得到內容" },
-  { from: S + 280, to: P, label: "// Ask why · 先看沒有鎖的 http", text: "甚至可以\n偷偷「改掉」再送出去" },
-  { from: P, to: P + 120, label: RSA, text: "那就上鎖吧。\n可是，鑰匙要怎麼交給對方？" },
-  { from: P + 120, to: P + 215, label: RSA, text: "商店先把自己的鎖，拿去給\n「憑證機構」蓋章" },
-  { from: P + 215, to: P + 330, label: RSA, text: "這把蓋了章的鎖，就叫「憑證」\n印章是憑證機構的「簽名」" },
-  { from: P + 330, to: P + 420, label: RSA, text: "鎖寄到了，小點檢查憑證\n看網址上的「網域」對不對" },
-  { from: P + 420, to: P + 525, label: RSA, text: "小點準備一個「隨機秘密」\n放進盒子，用商店的鎖扣上" },
-  { from: P + 525, to: P + 640, label: RSA, text: "盒子寄回去：這把鎖誰都能扣上\n但「只有商店」有鑰匙打開" },
-  { from: P + 640, to: P + 765, label: RSA, text: "商店打開盒子，拿到同一份秘密\n雙方用它各自產生「通訊金鑰」" },
-  { from: P + 765, to: P + 855, label: "// 補充 · 以上是 TLS 1.2 的經典做法", text: "現在常用的 TLS 1.3\n已改用「其他方式」建立共同秘密" },
-  { from: P + 855, to: P + 990, label: "// Pin it down", text: "之後每封信都用它鎖起來、封好\n路上只看到「亂碼」" },
-  { from: P + 990, to: P + 1090, label: "// Pin it down", text: "如果路由器\n偷改這封信呢？" },
-  { from: P + 1090, to: P + 1175, label: "// Pin it down", text: "信被動過，封口就裂開\n商店一看就知道「被改過」，丟掉" },
-  { from: P + 1175, to: P + 1260, label: "// Pin it down", text: "那如果有人假冒商店\n寄自己的鎖來？" },
-  { from: P + 1260, to: P + 1350, label: "// Pin it down", text: "鎖上沒有憑證機構的「印章」\n小點就不收" },
+  { from: S + 280, to: pinUntil(0), label: "// Ask why · 先看沒有鎖的 http", text: "甚至可以\n偷偷「改掉」再送出去" },
+  { from: pin(0), to: pinUntil(120), label: RSA, text: "那就上鎖吧。\n可是，鑰匙要怎麼交給對方？" },
+  { from: pin(120), to: pinUntil(215), label: RSA, text: "商店先把自己的鎖，拿去給\n「憑證機構」蓋章" },
+  { from: pin(215), to: pinUntil(330), label: RSA, text: "這把蓋了章的鎖，就叫「憑證」\n印章是憑證機構的「簽名」" },
+  { from: pin(330), to: pinUntil(420), label: RSA, text: "鎖寄到了，電腦檢查憑證\n看網址上的「網域」對不對" },
+  { from: pin(420), to: pinUntil(525), label: RSA, text: "電腦準備一個「隨機秘密」\n放進盒子，用商店的鎖扣上" },
+  { from: pin(525), to: pinUntil(640), label: RSA, text: "盒子寄回去：這把鎖誰都能扣上\n但「只有商店」有鑰匙打開" },
+  { from: pin(640), to: pinUntil(765), label: RSA, text: "商店打開盒子，拿到同一份秘密\n雙方用它各自產生「通訊金鑰」" },
+  { from: pin(765), to: pinUntil(855), label: "// 補充 · 以上是 TLS 1.2 的經典做法", text: "現在常用的 TLS 1.3\n已改用「其他方式」建立共同秘密" },
+  { from: pin(855), to: pinUntil(990), label: "// Pin it down", text: "之後每封信都用它鎖起來、封好\n路上只看到「亂碼」" },
+  { from: pin(990), to: pinUntil(1090), label: "// Pin it down", text: "如果路由器\n偷改這封信呢？" },
+  { from: pin(1090), to: pinUntil(1175), label: "// Pin it down", text: "信被動過，封口就裂開\n商店一看就知道「被改過」，丟掉" },
+  { from: pin(1175), to: pinUntil(1260), label: "// Pin it down", text: "那如果有人假冒商店\n寄自己的鎖來？" },
+  { from: pin(1260), to: pinUntil(1350), label: "// Pin it down", text: "鎖上沒有憑證機構的「印章」\n電腦就不收" },
   { from: AT.build, to: AT.build + 130, label: "// Build it", text: "自己試試，在終端機輸入\ncurl -v https://example.com" },
   { from: AT.build + 130, to: AT.twist, label: "// Build it", text: "看這次連線用哪個「TLS 版本」\n憑證有沒有「驗證通過」" },
   { from: AT.twist, to: AT.twist + 115, label: "// 最後提醒 · 網址為示意", text: "但注意：\n釣魚網站「一樣有鎖頭」" },
@@ -161,15 +175,13 @@ const AddressBar: React.FC<{
 const HOOK = { markS: 130, tagS: 138, dropS: 190, warn: 196 };
 
 const Hook: React.FC = () => {
-  const f = useCurrentFrame();
+  const f = Math.max(0, useCurrentFrame() - LENS_IN);
   const dropped = f >= HOOK.dropS;
   const url = dropped ? "http://shop.example" : "https://shop.example";
   const typed = dropped
     ? url.length
     : Math.floor(interpolate(f, [8, 38], [0, url.length], clamp));
   const pulse = Math.sin(fade(f, 48, 78) * Math.PI);
-  const wonder = f >= 70;
-  const hop = Math.sin(fade(f, 70, 82) * Math.PI);
   const sTag = pop(f, HOOK.tagS) * (1 - fade(f, HOOK.dropS - 6, HOOK.dropS));
   const noLockTag = pop(f, HOOK.warn + 6);
   return (
@@ -228,12 +240,11 @@ const Hook: React.FC = () => {
           http = 沒有 S，沒有鎖
         </div>
       )}
-      <Hero
-        x={540}
-        y={1300 - hop * 40}
-        face={f >= HOOK.warn ? "(°ロ°)!" : wonder ? "(・_・?)" : "(・_・)"}
-        tilt={wonder && f < HOOK.warn ? 8 : 0}
-        squash={fade(f, 82, 86) - fade(f, 86, 94) + fade(f, HOOK.warn, HOOK.warn + 4) - fade(f, HOOK.warn + 4, HOOK.warn + 12)}
+      {/* walks off to his place on the stage */}
+      <Hero3D
+        {...lerp({ x: 540, y: 1420 }, HERO, prog(f, [242, 268]))}
+        size={200 + (HERO_SIZE - 200) * prog(f, [242, 268])}
+        beats={[[0, "calm"], [LENS_IN + 70, "wonder"], [LENS_IN + HOOK.warn, "alarmed"]]}
       />
     </Scene>
   );
@@ -291,12 +302,7 @@ const Twist: React.FC = () => {
           ，兩邊都有鎖頭
         </div>
       )}
-      <Hero
-        x={540}
-        y={1360}
-        face={marked ? "(°ロ°)!" : "(・ω・)"}
-        squash={fade(f, TWIST.mark, TWIST.mark + 4) - fade(f, TWIST.mark + 4, TWIST.mark + 14)}
-      />
+      <Hero3D x={540} y={1500} size={200} beats={[[0, "calm"], [TWIST.mark, "alarmed"]]} />
     </Scene>
   );
 };
@@ -305,7 +311,8 @@ const Twist: React.FC = () => {
 // The stage: hero at the top, shop at the bottom, three bystanders on the
 // route between them. Runs through the http and pin-it-down scenes.
 // ---------------------------------------------------------------------------
-const HERO = { x: 540, y: 600 };
+const HERO = { x: 540, y: 622 }; // leaves room for a hopping "!" under the captions
+const HERO_SIZE = 120;
 const SHOP = { x: 540, y: 1460 };
 const ROUTE: [number, number][] = [
   [540, 780],
@@ -370,10 +377,16 @@ const B = {
   summary: 1350,
 };
 const CA = { x: 905, y: 1480 };
+// What he feels, by story beat.
+const MOODS: [number, Mood][] = [
+  [0, "plain"], [H.shock, "alarmed"], [HTTP, "wonder"], [HTTP + B.check[0], "calm"], [HTTP + B.open[0], "happy"],
+  [HTTP + B.tamper[0], "worried"], [HTTP + B.reject + 20, "happy"], [HTTP + B.fakeIn, "wonder"], [HTTP + B.fakeCross, "alarmed"],
+];
 
 const Stage: React.FC = () => {
-  const L = useCurrentFrame();
-  const R = L - LEN.http; // frame inside the pin-it-down scene
+  const frame = useCurrentFrame();
+  const L = KEY_POINT.beatAt(frame);
+  const R = L - HTTP; // frame inside the pin-it-down scene
   const r = (a: number, b: number) => R >= a && R < b;
 
   // --- http: the postcard ---
@@ -420,30 +433,6 @@ const Stage: React.FC = () => {
     moving && Math.abs(moving.y - SPOTS[i].y) < 120
       ? Math.sign(moving.x - SPOTS[i].x) * 12
       : 0;
-
-  const heroFace =
-    L < H.shock
-      ? "(・_・)"
-      : R < 0
-        ? "(°ロ°)!"
-        : R < B.check[0]
-          ? "(・_・?)"
-          : R < B.secretIn
-            ? "(・ω・)"
-          : R < B.open[0]
-            ? "(・ω・)"
-            : R < B.tamper[0]
-              ? "(＾▽＾)"
-              : R < B.reject + 20
-                ? "(・_・;)"
-                : R < B.fakeIn
-                  ? "(＾▽＾)"
-                  : R < B.fakeCross
-                    ? "(・_・?)"
-                    : "(¬_¬)";
-  const heroSquash =
-    fade(L, H.shock, H.shock + 4) - fade(L, H.shock + 4, H.shock + 13) +
-    (fade(R, B.fakeCross, B.fakeCross + 4) - fade(R, B.fakeCross + 4, B.fakeCross + 13));
 
   const routeDraw = fade(L, 0, 30);
 
@@ -528,12 +517,12 @@ const Stage: React.FC = () => {
           </div>
         )}
 
-        <Hero
-          x={HERO.x}
-          y={HERO.y}
-          face={heroFace}
-          squash={heroSquash}
-          tilt={heroFace === "(・_・?)" ? 8 : 0}
+        <Hero3D
+          {...HERO}
+          size={HERO_SIZE}
+          beats={MOODS.map(([t, mood]) => [KEY_POINT.on(t), mood] as const)}
+          tricks={[[HTTP + B.check[0], HTTP + B.check[1], "search"]]} // looks at the stamp
+          opacity={KEY_POINT.heroOpacity(frame)}
         />
 
         {/* http: the postcard */}
@@ -700,6 +689,9 @@ const Stage: React.FC = () => {
       </AbsoluteFill>
 
       {R >= B.summary && <Summary frame={R - B.summary} />}
+
+      {/* the answer in one line, once both sides have the key */}
+      <KeyPoint hold={KEY_POINT} text={"只有「你和網站」有鑰匙\n路上的人「打不開」"} act="cheer" />
     </AbsoluteFill>
   );
 };
@@ -731,6 +723,7 @@ const Summary: React.FC<{ frame: number }> = ({ frame }) => (
         鎖頭鎖住的是
       </div>
     </div>
+    <HeroSitting x={655} size={130} ground={248} at={20} from={frame} until={LEN.http + LEN.pin - BLOCKS_CUT - KEY_POINT.on(HTTP + B.summary)} />
     <div
       style={{ marginTop: 80, display: "flex", flexDirection: "column", gap: 40 }}
     >
@@ -901,47 +894,47 @@ const LineLoupe: React.FC = () => {
 };
 
 // ---------------------------------------------------------------------------
-// Sound: placeholder SFX in public/sfx, each pinned to its story beat.
+// Sound: SFX in public/sfx, each pinned to its story beat.
 // ---------------------------------------------------------------------------
-const SFX = [
-  { file: "pop.wav", at: AT.intro + 4, volume: 0.45 }, // opener dot
-  { file: "confirm.wav", at: AT.intro + 22, volume: 0.35 }, // title lands
-  { file: "pop.wav", at: AT.hook + 70, volume: 0.4 }, // hero wonders
-  { file: "pop.wav", at: AT.hook + HOOK.tagS, volume: 0.4 }, // S = Secure
-  { file: "click.wav", at: AT.hook + HOOK.dropS, volume: 0.6 }, // s deleted
-  { file: "alert.wav", at: AT.hook + HOOK.warn, volume: 0.4 }, // 不安全
+const SFX: Sfx[] = [
+  ...heroSounds({ hook: AT.hook, point: S + KEY_POINT.at, build: AT.build, end: AT.end }),
+  { file: "pop.wav", at: H0 + 70, volume: 0.4 }, // hero wonders
+  { file: "pop.wav", at: H0 + HOOK.tagS, volume: 0.4 }, // S = Secure
+  { file: "click.wav", at: H0 + HOOK.dropS, volume: 0.6 }, // s deleted
+  { file: "alert.wav", at: H0 + HOOK.warn, volume: 0.4 }, // 不安全
   { file: "pop.wav", at: AT.http + H.cardIn, volume: 0.4 }, // postcard written
   { file: "alert.wav", at: AT.http + H.edit, volume: 0.4 }, // amount changed
-  { file: "pop.wav", at: AT.pin + B.lockIn, volume: 0.4 }, // shop takes out its lock
-  { file: "click.wav", at: AT.pin + B.stamp, volume: 0.6 }, // CA stamps it
-  { file: "confirm.wav", at: AT.pin + B.check[0] + 8, volume: 0.4 }, // hero checks the stamp
-  { file: "pop.wav", at: AT.pin + B.secretIn, volume: 0.35 }, // hero makes a secret
-  { file: "click.wav", at: AT.pin + B.snap, volume: 0.6 }, // lock snaps shut
-  { file: "confirm.wav", at: AT.pin + B.open[0], volume: 0.45 }, // shop opens it
-  { file: "pop.wav", at: AT.pin + B.derive[0] + 8, volume: 0.35 }, // both sides make the key
-  { file: "alert.wav", at: AT.pin + B.reject, volume: 0.4 }, // tampered letter rejected
-  { file: "alert.wav", at: AT.pin + B.fakeCross, volume: 0.4 }, // impostor rejected
-  { file: "success.wav", at: AT.pin + B.summary + 10, volume: 0.4 }, // summary
+  { file: "pop.wav", at: pin(B.lockIn), volume: 0.4 }, // shop takes out its lock
+  { file: "click.wav", at: pin(B.stamp), volume: 0.6 }, // CA stamps it
+  { file: "confirm.wav", at: pin(B.check[0] + 8), volume: 0.4 }, // hero checks the stamp
+  { file: "pop.wav", at: pin(B.secretIn), volume: 0.35 }, // hero makes a secret
+  { file: "click.wav", at: pin(B.snap), volume: 0.6 }, // lock snaps shut
+  { file: "confirm.wav", at: pin(B.open[0]), volume: 0.45 }, // shop opens it
+  { file: "pop.wav", at: pin(B.derive[0] + 8), volume: 0.35 }, // both sides make the key
+  { file: "alert.wav", at: pin(B.reject), volume: 0.4 }, // tampered letter rejected
+  { file: "alert.wav", at: pin(B.fakeCross), volume: 0.4 }, // impostor rejected
+  { file: "success.wav", at: pin(B.summary + 10), volume: 0.4 }, // summary
   { file: "confirm.wav", at: AT.build + CALLOUTS[2].at, volume: 0.45 }, // verify ok
   { file: "alert.wav", at: AT.twist + TWIST.mark, volume: 0.4 }, // look-alike URL
-  { file: "pop.wav", at: AT.end, volume: 0.4 }, // end card
 ];
 
 export const HttpsLockShort: React.FC = () => (
   <StoryShort
     marks={{ hook: AT.hook, pin: AT.pin, build: AT.build, end: AT.end }}
     captions={CAPTIONS}
-    music="https-lock-bgm.wav" // scripts/make-https-lock-bgm.py (synthesized, free to use)
+    music="https-lock-bgm.wav" // scripts/make-story-bgm.mjs, synthesized, free to use
     sfx={SFX}
+    hero3d
+    cuts={<HeroCuts hook={AT.hook} build={AT.build} />}
   >
-    <Sequence durationInFrames={LEN.intro + XFADE}>
-      <EpisodeOpener episode={1} title={"網址前面的「鎖頭」\n到底在鎖什麼？"} duration={LEN.intro + XFADE} />
+    <Sequence durationInFrames={LEN.intro}>
+      <HeroOpener episode={1} title={"網址前面的「鎖頭」\n到底在鎖什麼？"} />
     </Sequence>
     <Sequence from={AT.hook} durationInFrames={LEN.hook + XFADE}>
       <Hook />
     </Sequence>
-    <Sequence from={AT.http} durationInFrames={LEN.http + LEN.pin + XFADE}>
-      <Scene duration={LEN.http + LEN.pin + XFADE}>
+    <Sequence from={AT.http} durationInFrames={LEN.http + LEN.pin}>
+      <Scene duration={LEN.http + LEN.pin} fadeOut={false}>
         <Stage />
       </Scene>
     </Sequence>
@@ -959,6 +952,7 @@ export const HttpsLockShort: React.FC = () => (
         title="鎖頭在鎖什麼？"
         subtitle="https = 路上的信，只有你和網站看得懂"
         chips={["不被偷看", "不被偷改", "不被冒充"]}
+        hero3d
       />
     </Sequence>
   </StoryShort>

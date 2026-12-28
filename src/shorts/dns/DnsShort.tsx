@@ -7,7 +7,6 @@
 // out; a fake answer is caught because the lock has no certificate stamp) → Build it
 // (dig +trace) → end card. All timing is in frames at 30fps.
 import { AbsoluteFill, interpolate, Sequence, useCurrentFrame } from "remotion";
-import { BrandBackground } from "../../brand/BrandBackground";
 import { COLORS, FONTS } from "../../brand/tokens";
 import { MonoLabel, Scene } from "../parts";
 import { Cross, Padlock } from "../https-lock/props";
@@ -15,11 +14,11 @@ import { along, clamp, fade, inside, lerp, pop, prog, timeline, type XY } from "
 import type { Caption } from "../../story/Captions";
 import { At, Bystander, Shop } from "../../story/cast";
 import { EndCard } from "../../story/EndCard";
+import { BLOCKS_CUT, HeroCuts, heroSounds, holdFor, KeyPoint, LENS_IN } from "../../story/hero3d/episode";
 import { Hero3D } from "../../story/hero3d/Hero3D";
-import { HeroPoint, HeroSitting } from "../../story/hero3d/kit";
+import { HeroSitting } from "../../story/hero3d/kit";
 import type { Mood } from "../../story/hero3d/model";
-import { HERO_OPENER_FRAMES, HeroOpener, OPENER_HERO, OPENER_SOUND } from "../../story/hero3d/opener";
-import { LensGlass, TRANSITIONS } from "../../story/hero3d/transitions";
+import { HERO_OPENER_FRAMES, HeroOpener } from "../../story/hero3d/opener";
 import { type Sfx, StoryShort } from "../../story/StoryShort";
 import { TerminalCallouts } from "../../story/TerminalCallouts";
 import { Card, Letter, Notebook } from "./props";
@@ -84,16 +83,13 @@ const T = {
   summary: 2710,
 };
 
-const { blocks, lens } = TRANSITIONS;
 // The story holds still here while the key point card plays over it.
-const KEY_POINT = { at: T.nbIn, len: 100 };
-// Story beat → frame of the stage scene, and back.
-const on = (t: number) => (t >= KEY_POINT.at ? t + KEY_POINT.len : t);
-const beatAt = (frame: number) => (frame < KEY_POINT.at ? frame : Math.max(KEY_POINT.at, frame - KEY_POINT.len));
+const KEY_POINT = holdFor(T.nbIn);
+const { on, beatAt } = KEY_POINT;
 
 const LEN = {
   intro: HERO_OPENER_FRAMES, // channel opener
-  hook: 210 + 18, // address bar (after the opener has opened onto it): where is shop.example?
+  hook: 210 + LENS_IN, // address bar (after the opener has opened onto it): where is shop.example?
   stage: 2890 + KEY_POINT.len, // the story (ask + pin it down + summary)
   build: 450, // nslookup + dig +trace
   end: 180,
@@ -107,11 +103,11 @@ const XFADE = 10;
 // ---------------------------------------------------------------------------
 // Captions
 // ---------------------------------------------------------------------------
-const H0 = AT.hook + 18;
+const H0 = AT.hook + LENS_IN;
 const S0 = AT.stage;
 const st = (from: number, to: number, label: string, text: string): Caption => ({
   from: S0 + on(from),
-  to: S0 + (to === KEY_POINT.at ? to : on(to)), // a caption that ends at the card leaves before it
+  to: S0 + KEY_POINT.until(to),
   label,
   text,
 });
@@ -149,7 +145,7 @@ const CAPTIONS: Caption[] = [
 // Intro + hook
 // ---------------------------------------------------------------------------
 const Hook: React.FC = () => {
-  const f = Math.max(0, useCurrentFrame() - 18);
+  const f = Math.max(0, useCurrentFrame() - LENS_IN);
   const url = "https://shop.example";
   const typed = Math.floor(interpolate(f, [8, 38], [0, url.length], clamp));
   const enter = Math.sin(fade(f, 50, 62) * Math.PI);
@@ -217,7 +213,7 @@ const Hook: React.FC = () => {
       <Hero3D
         {...lerp({ x: 540, y: 1470 }, HERO, prog(f, [182, 208]), 60)}
         size={200 + (HERO_SIZE - 200) * prog(f, [182, 208])}
-        beats={[[0, "calm"], [18 + 105, "wonder"]]}
+        beats={[[0, "calm"], [LENS_IN + 105, "wonder"]]}
       />
     </Scene>
   );
@@ -367,8 +363,6 @@ const DnsGroup: React.FC<{ f: number }> = ({ f }) => (
 const Stage: React.FC = () => {
   const frame = useCurrentFrame();
   const f = beatAt(frame);
-  // He steps out while the card has him.
-  const away = fade(frame, KEY_POINT.at, KEY_POINT.at + 6) - fade(frame, KEY_POINT.at + KEY_POINT.len - 8, KEY_POINT.at + KEY_POINT.len);
   const r = (a: number, b: number) => inside(f, a, b);
   const dim = 1 - fade(f, T.summary, T.summary + 15);
 
@@ -511,7 +505,7 @@ const Stage: React.FC = () => {
             [on(T.lookup[0]), on(T.miss), "search"], // leafs through his notebook
             [on(T.unsure[0]), on(T.addrIn), "loading"], // waits for the resolver
           ]}
-          opacity={1 - away}
+          opacity={KEY_POINT.heroOpacity(frame)}
         />
 
         {/* the hero's own notebook (local cache): empty */}
@@ -613,23 +607,7 @@ const Stage: React.FC = () => {
       {f >= T.summary && <Summary frame={f - T.summary} />}
 
       {/* the answer in one line, halfway through */}
-      <Sequence from={KEY_POINT.at} durationInFrames={KEY_POINT.len}>
-        <KeyPoint />
-      </Sequence>
-    </AbsoluteFill>
-  );
-};
-
-const KeyPoint: React.FC = () => {
-  const f = useCurrentFrame();
-  const end = KEY_POINT.len;
-  // The stage is hidden before the card comes in, and stays so until it left.
-  return (
-    <AbsoluteFill style={{ opacity: Math.min(fade(f, 0, 6), 1 - fade(f, end - 8, end)) }}>
-      <BrandBackground />
-      <Sequence from={6} style={{ opacity: 1 - fade(f, end - 16, end - 8) }}>
-        <HeroPoint text={"DNS 把好記的「名字」\n換成「門牌號碼」"} act="cheer" />
-      </Sequence>
+      <KeyPoint hold={KEY_POINT} text={"DNS 把好記的「名字」\n換成「門牌號碼」"} act="cheer" />
     </AbsoluteFill>
   );
 };
@@ -649,7 +627,7 @@ const Summary: React.FC<{ frame: number }> = ({ frame }) => (
         按下 Enter 之後
       </div>
     </div>
-    <HeroSitting x={770} ground={232} at={20} from={frame} until={LEN.stage - blocks.cut - on(T.summary)} />
+    <HeroSitting x={770} ground={232} at={20} from={frame} until={LEN.stage - BLOCKS_CUT - on(T.summary)} />
     <div style={{ marginTop: 70, display: "flex", flexDirection: "column", gap: 32 }}>
       {SUMMARY.map((row, i) => (
         <div
@@ -724,11 +702,7 @@ const CALLOUTS = [
 // Sound
 // ---------------------------------------------------------------------------
 const SFX: Sfx[] = [
-  { ...OPENER_SOUND, length: 60 },
-  { file: lens.sound, at: AT.hook - lens.cut, volume: 0.6, length: 78 },
-  { file: "point.wav", at: S0 + KEY_POINT.at + 6, volume: 0.6, length: 54 },
-  { file: blocks.sound, at: AT.build - blocks.cut, volume: 0.6, length: 72 },
-  { file: "end.wav", at: AT.end + 6, volume: 0.6, length: 120 },
+  ...heroSounds({ hook: AT.hook, point: S0 + KEY_POINT.at, build: AT.build, end: AT.end }),
   { file: "click.wav", at: H0 + 52, volume: 0.6 }, // Enter
   { file: "pop.wav", at: H0 + 110, volume: 0.4 }, // where is it?
   { file: "pop.wav", at: S0 + on(T.letterIn), volume: 0.4 },
@@ -764,16 +738,7 @@ export const DnsShort: React.FC = () => (
     music="dns-bgm.wav" // scripts/make-story-bgm.mjs, one groove without a break (synthesized, free to use)
     sfx={SFX}
     hero3d
-    cuts={
-      <>
-        <Sequence from={AT.hook - lens.cut} durationInFrames={lens.frames}>
-          <LensGlass {...OPENER_HERO} />
-        </Sequence>
-        <Sequence from={AT.build - blocks.cut} durationInFrames={blocks.frames}>
-          <blocks.Piece />
-        </Sequence>
-      </>
-    }
+    cuts={<HeroCuts hook={AT.hook} build={AT.build} />}
   >
     <Sequence durationInFrames={LEN.intro}>
       <HeroOpener episode={2} title={"打網址，電腦怎麼知道\n要去「哪裡」？"} />

@@ -1,5 +1,6 @@
 // "傳資料前，為什麼要先「握手」？" — Ask why #04, a story Short about the TCP
-// three-way handshake. Same world as #03: the orange dot, a computer as a
+// three-way handshake. Same world as #03: the hero (the viewer's own computer,
+// never named on screen), a computer as a
 // building, a port as a numbered window, a program listening on it as a clerk.
 // Ask why (window found — but is anyone ready behind it?) → Pin it down
 // (three messages: SYN, SYN-ACK, ACK; then data; nobody listening = refused)
@@ -17,10 +18,14 @@ import { Cross } from "../https-lock/props";
 import { Building, type BuildingSpec, Clerk, PortLetter, windowXY } from "../port/props";
 import { fade, inside, lerp, pop, prog, timeline, type XY } from "../../story/anim";
 import { type Caption, Highlighted } from "../../story/Captions";
-import { At, Hero } from "../../story/cast";
+import { At } from "../../story/cast";
 import { EndCard } from "../../story/EndCard";
-import { EpisodeOpener, OPENER_FRAMES } from "../../story/EpisodeOpener";
-import { StoryShort } from "../../story/StoryShort";
+import { BLOCKS_CUT, HeroCuts, heroSounds, holdFor, KeyPoint, LENS_IN } from "../../story/hero3d/episode";
+import { Hero3D } from "../../story/hero3d/Hero3D";
+import { HeroSitting } from "../../story/hero3d/kit";
+import type { Mood } from "../../story/hero3d/model";
+import { HERO_OPENER_FRAMES, HeroOpener } from "../../story/hero3d/opener";
+import { type Sfx, StoryShort } from "../../story/StoryShort";
 import { TerminalCallouts } from "../../story/TerminalCallouts";
 
 export const FPS = 30;
@@ -68,10 +73,13 @@ const T = {
   summary: 1390,
 };
 
+// The story holds still here while the key point card plays over it.
+const KEY_POINT = holdFor(T.refuseIn);
+
 const LEN = {
-  intro: OPENER_FRAMES, // channel opener
-  hook: 180, // the letter flies off before the other side is ready
-  stage: 1700, // the story (ask + pin it down + summary)
+  intro: HERO_OPENER_FRAMES, // channel opener
+  hook: 180 + LENS_IN, // the letter flies off before the other side is ready
+  stage: 1700 + KEY_POINT.len, // the story (ask + pin it down + summary)
   build: 970, // the demo, split over seven screens (see BUILD below)
   end: 180,
 };
@@ -98,11 +106,11 @@ const XFADE = 10;
 // ---------------------------------------------------------------------------
 // Captions
 // ---------------------------------------------------------------------------
-const H0 = AT.hook;
+const H0 = AT.hook + LENS_IN;
 const S0 = AT.stage;
 const st = (from: number, to: number, label: string, text: string): Caption => ({
-  from: S0 + from,
-  to: S0 + to,
+  from: S0 + KEY_POINT.on(from),
+  to: S0 + KEY_POINT.until(to),
   label,
   text,
 });
@@ -114,12 +122,12 @@ const CAPTIONS: Caption[] = [
   st(0, T.letterIn, ASK, "「IP」找到這台電腦\n「Port」找到哪個程式"),
   st(T.letterIn, T.askEnd, ASK, "信送到窗口了\n但對方準備好了嗎？"),
   st(T.askEnd, T.m1[0], PIN, "TCP 用三個訊息建立連線\n這叫做「三次握手」"),
-  st(T.m1[0], T.m2[0], PIN, "①「小點」先說：SYN\n意思是「我想連線，你在嗎？」"),
+  st(T.m1[0], T.m2[0], PIN, "①「你的電腦」先說：SYN\n意思是「我想連線，你在嗎？」"),
   st(T.m2[0], T.m3[0], PIN, "②「窗口」回：SYN-ACK\n意思是「聽到了，我也準備好了」"),
-  st(T.m3[0], T.done, PIN, "③「小點」再回：ACK\n意思是「收到，那我開始了」"),
+  st(T.m3[0], T.done, PIN, "③「你的電腦」再回：ACK\n意思是「收到，那我開始了」"),
   st(T.done, T.data[0], PIN, "三個訊息交換完\n「連線建立」"),
   st(T.data[0], T.why, PIN, "這時候，信才真的遞進窗口"),
-  st(T.why, T.refuseIn, PIN, "第③個訊息很重要\n窗口要確認小點也聽得到"),
+  st(T.why, T.refuseIn, PIN, "第③個訊息很重要\n窗口要確認你的電腦也聽得到"),
   st(T.refuseIn, T.refuse, PIN, "再試一次：這次\n服務已經停止了"),
   st(T.refuse, T.summary, PIN, "沒有程式接這個 SYN\n握不成手 →「拒絕連線」"),
   ...BUILD_CAPTIONS(),
@@ -151,7 +159,7 @@ const HOOK_HERO = { x: 220, y: 1080 };
 const HOOK_SHOP: BuildingSpec = { x: 760, y: 1080, width: 440, ports: ["443"] };
 
 const Hook: React.FC = () => {
-  const f = useCurrentFrame();
+  const f = Math.max(0, useCurrentFrame() - LENS_IN);
   const win = windowXY(HOOK_SHOP, 0);
   const send = prog(f, [30, 85]);
   const from: XY = { x: HOOK_HERO.x + 60, y: HOOK_HERO.y + 130 };
@@ -173,12 +181,11 @@ const Hook: React.FC = () => {
           <Tag text="窗口沒人，信掉了？" accent />
         </At>
       )}
-      <Hero
-        x={HOOK_HERO.x}
-        y={HOOK_HERO.y}
-        face={wonder ? "(・_・;)" : "(・ω・)"}
-        tilt={wonder ? 8 : 0}
-        squash={fade(f, 95, 99) - fade(f, 99, 108)}
+      {/* walks off to his place on the stage */}
+      <Hero3D
+        {...lerp(HOOK_HERO, HERO, prog(f, [152, 178]))}
+        size={160 + (HERO_SIZE - 160) * prog(f, [152, 178])}
+        beats={[[0, "calm"], [LENS_IN + 95, "worried"]]}
       />
     </Scene>
   );
@@ -188,6 +195,11 @@ const Hook: React.FC = () => {
 // The stage
 // ---------------------------------------------------------------------------
 const HERO = { x: 240, y: 800 };
+const HERO_SIZE = 130;
+// What he feels, by story beat.
+const MOODS: [number, Mood][] = [
+  [0, "calm"], [T.letterIn, "wonder"], [T.askEnd, "calm"], [T.m2[1], "happy"], [T.why, "sure"], [T.refuseIn, "calm"], [T.refuse, "worried"],
+];
 const SHOP: BuildingSpec = { x: 740, y: 800, width: 440, ports: ["443"] };
 const SHOP_IP = "203.0.113.10";
 const LANE = { c: 240, s: 740 }; // x of the client / server lifelines
@@ -217,13 +229,14 @@ const arrowEnds = (i: number, dir: 1 | -1): { a: XY; b: XY } => {
 
 // What each side has learned once a message arrives (shown beside the lifeline).
 const NOTES = [
-  { at: T.note1, side: "s" as const, row: 0, text: "收到 SYN\n我聽得到小點" },
+  { at: T.note1, side: "s" as const, row: 0, text: "收到 SYN\n我聽得到你" },
   { at: T.note2, side: "c" as const, row: 1, text: "收到 SYN-ACK\n雙向都通了" },
-  { at: T.note3, side: "s" as const, row: 2, text: "收到 ACK\n小點也聽得到我" },
+  { at: T.note3, side: "s" as const, row: 2, text: "收到 ACK\n你也聽得到我" },
 ];
 
 const Stage: React.FC = () => {
-  const f = useCurrentFrame();
+  const frame = useCurrentFrame();
+  const f = KEY_POINT.beatAt(frame);
   const r = (a: number, b: number) => inside(f, a, b);
   const dim = 1 - fade(f, T.summary, T.summary + 15);
   const win = windowXY(SHOP, 0);
@@ -245,22 +258,7 @@ const Stage: React.FC = () => {
   const refXY = lerp(from, to, prog(f, T.refuseSend), 40);
   const refBack = fade(f, T.refuse + 70, T.refuse + 100);
 
-  const heroFace =
-    f < T.letterIn
-      ? "(・ω・)"
-      : f < T.askEnd
-        ? "(・_・?)"
-        : f < T.m2[1]
-          ? "(・ω・)"
-          : f < T.dataGot
-            ? "(＾▽＾)"
-            : f < T.refuseIn
-              ? "(・ω・)b"
-              : f < T.refuse
-                ? "(・ω・)"
-                : "(・_・;)";
   const clerkFace = !open[0] ? "(－_－)zzz" : f < T.m2[1] ? "(・ω・)?" : f < T.dataGot ? "(・ω・)b" : "(・ω・)";
-  const heroSquash = fade(f, T.done, T.done + 4) - fade(f, T.done + 4, T.done + 13);
 
   return (
     <AbsoluteFill>
@@ -449,17 +447,29 @@ const Stage: React.FC = () => {
           </At>
         )}
 
-        <Hero {...HERO} face={heroFace} squash={heroSquash} tilt={heroFace === "(・_・?)" ? 8 : 0} />
+        <Hero3D
+          {...HERO}
+          size={HERO_SIZE}
+          beats={MOODS.map(([t, mood]) => [KEY_POINT.on(t), mood] as const)}
+          tricks={[
+            [T.m1[0], T.m1[1], "signal"], // calls out
+            [T.note1, T.m2[1], "loading"], // waits for the answer
+          ]}
+          opacity={KEY_POINT.heroOpacity(frame)}
+        />
       </AbsoluteFill>
 
       {f >= T.summary && <Summary frame={f - T.summary} />}
+
+      {/* the answer in one line, before the second try */}
+      <KeyPoint hold={KEY_POINT} text={"先確認「雙方都準備好」\n再開始傳資料"} act="thumb" />
     </AbsoluteFill>
   );
 };
 
 const SUMMARY = [
   { n: "1", title: "傳資料前，先「握手」", detail: "確認雙方都準備好了" },
-  { n: "2", title: "三個訊息：SYN → SYN-ACK → ACK", detail: "小點→窗口、窗口→小點、小點→窗口" },
+  { n: "2", title: "三個訊息：SYN → SYN-ACK → ACK", detail: "電腦→窗口、窗口→電腦、電腦→窗口" },
   { n: "3", title: "服務停了 →「拒絕連線」", detail: "這次沒有程式接 SYN，本機連線被拒" },
   { n: "4", title: "使用 TCP 的 HTTPS", detail: "先建立 TCP 連線，再協商加密" },
 ];
@@ -472,6 +482,7 @@ const Summary: React.FC<{ frame: number }> = ({ frame }) => (
         三次握手
       </div>
     </div>
+    <HeroSitting x={770} ground={232} at={20} from={frame} until={LEN.stage - BLOCKS_CUT - KEY_POINT.on(T.summary)} />
     <div style={{ marginTop: 70, display: "flex", flexDirection: "column", gap: 32 }}>
       {SUMMARY.map((row, i) => (
         <div
@@ -522,10 +533,10 @@ const Summary: React.FC<{ frame: number }> = ({ frame }) => (
 // loopback (previous revision e5ce817) with
 //   sudo tcpdump -i lo -n -c 3 'tcp port 3000'
 // while `curl http://127.0.0.1:3000` talked to `python3 -m http.server 3000`,
-// then curl again after the server was stopped. The extra setup lines (lsof,
-// bind flag, "Serving..." / "Keyboard interrupt" messages) were NOT re-run in
-// revision 2 (no shell access); see the PR. Shown trimmed: timestamps,
-// IP prefixes and TCP options are dropped; `ack 1` is tcpdump's relative number.
+// then curl again after the server was stopped. The setup lines (lsof, bind
+// flag, "Serving...", the refused curl) were run again on macOS on 2026-12-28
+// without tcpdump. Shown trimmed: timestamps, IP prefixes, TCP options and the
+// URL after "port 3000" are dropped; `ack 1` is tcpdump's relative number.
 // ---------------------------------------------------------------------------
 // The demo runs in three terminals (A: server, B: tcpdump, C: curl). Terminal
 // text is ASCII only: the mono font has no Chinese glyphs.
@@ -576,9 +587,9 @@ const STEPS: Record<(typeof BUILD)[number][0], Step> = {
       "44840 > 3000: Flags [.], ack 1",
     ],
     callouts: [
-      { line: 1, at: 70, tag: "[S]", text: "第①個：小點 → 窗口，「SYN」" },
-      { line: 2, at: 115, tag: "[S.]", text: "第②個：窗口 → 小點，「SYN-ACK」" },
-      { line: 3, at: 160, tag: "[.]", text: "第③個：小點 → 窗口，「ACK」" },
+      { line: 1, at: 70, tag: "[S]", text: "第①個：電腦 → 窗口，「SYN」" },
+      { line: 2, at: 115, tag: "[S.]", text: "第②個：窗口 → 電腦，「SYN-ACK」" },
+      { line: 3, at: 160, tag: "[.]", text: "第③個：電腦 → 窗口，「ACK」" },
     ],
   },
   stop: {
@@ -597,48 +608,48 @@ const STEPS: Record<(typeof BUILD)[number][0], Step> = {
 };
 
 // ---------------------------------------------------------------------------
-// Sound (existing sound effects and the #03 track; no new audio assets)
+// Sound
 // ---------------------------------------------------------------------------
-const SFX = [
-  { file: "pop.wav", at: AT.intro + 4, volume: 0.45 },
-  { file: "confirm.wav", at: AT.intro + 22, volume: 0.35 },
-  { file: "click.wav", at: AT.hook + 28, volume: 0.6 }, // send
-  { file: "alert.wav", at: AT.hook + 98, volume: 0.35 }, // nobody there
-  { file: "pop.wav", at: S0 + T.recapGlow[0], volume: 0.3 },
-  { file: "pop.wav", at: S0 + T.letterIn, volume: 0.4 },
-  { file: "alert.wav", at: S0 + T.asleep, volume: 0.3 },
-  { file: "click.wav", at: S0 + T.m1[0], volume: 0.5 }, // ① SYN
-  { file: "pop.wav", at: S0 + T.note1, volume: 0.3 },
-  { file: "click.wav", at: S0 + T.m2[0], volume: 0.5 }, // ② SYN-ACK
-  { file: "pop.wav", at: S0 + T.note2, volume: 0.3 },
-  { file: "click.wav", at: S0 + T.m3[0], volume: 0.5 }, // ③ ACK
-  { file: "pop.wav", at: S0 + T.note3, volume: 0.3 },
-  { file: "success.wav", at: S0 + T.done, volume: 0.45 }, // established
-  { file: "confirm.wav", at: S0 + T.dataGot, volume: 0.4 },
-  { file: "pop.wav", at: S0 + T.why, volume: 0.35 },
-  { file: "pop.wav", at: S0 + T.refuseIn, volume: 0.4 },
-  { file: "alert.wav", at: S0 + T.refuse, volume: 0.4 }, // refused
-  { file: "success.wav", at: S0 + T.summary + 10, volume: 0.4 },
+const SFX: Sfx[] = [
+  ...heroSounds({ hook: AT.hook, point: S0 + KEY_POINT.at, build: AT.build, end: AT.end }),
+  { file: "click.wav", at: H0 + 28, volume: 0.6 }, // send
+  { file: "alert.wav", at: H0 + 98, volume: 0.35 }, // nobody there
+  { file: "pop.wav", at: S0 + KEY_POINT.on(T.recapGlow[0]), volume: 0.3 },
+  { file: "pop.wav", at: S0 + KEY_POINT.on(T.letterIn), volume: 0.4 },
+  { file: "alert.wav", at: S0 + KEY_POINT.on(T.asleep), volume: 0.3 },
+  { file: "click.wav", at: S0 + KEY_POINT.on(T.m1[0]), volume: 0.5 }, // ① SYN
+  { file: "pop.wav", at: S0 + KEY_POINT.on(T.note1), volume: 0.3 },
+  { file: "click.wav", at: S0 + KEY_POINT.on(T.m2[0]), volume: 0.5 }, // ② SYN-ACK
+  { file: "pop.wav", at: S0 + KEY_POINT.on(T.note2), volume: 0.3 },
+  { file: "click.wav", at: S0 + KEY_POINT.on(T.m3[0]), volume: 0.5 }, // ③ ACK
+  { file: "pop.wav", at: S0 + KEY_POINT.on(T.note3), volume: 0.3 },
+  { file: "success.wav", at: S0 + KEY_POINT.on(T.done), volume: 0.45 }, // established
+  { file: "confirm.wav", at: S0 + KEY_POINT.on(T.dataGot), volume: 0.4 },
+  { file: "pop.wav", at: S0 + KEY_POINT.on(T.why), volume: 0.35 },
+  { file: "pop.wav", at: S0 + KEY_POINT.on(T.refuseIn), volume: 0.4 },
+  { file: "alert.wav", at: S0 + KEY_POINT.on(T.refuse), volume: 0.4 }, // refused
+  { file: "success.wav", at: S0 + KEY_POINT.on(T.summary) + 10, volume: 0.4 },
   { file: "confirm.wav", at: AT.build + BUILD_AT.packets + 70, volume: 0.45 },
   { file: "alert.wav", at: AT.build + BUILD_AT.refused + 60, volume: 0.4 },
-  { file: "pop.wav", at: AT.end, volume: 0.4 },
 ];
 
 export const TcpShort: React.FC = () => (
   <StoryShort
     marks={{ hook: AT.hook, pin: S0 + T.askEnd, build: AT.build, end: AT.end }}
     captions={CAPTIONS}
-    music="port-bgm.wav" // reused from #03 (scripts/make-port-bgm.py, synthesized, free to use)
+    music="tcp-bgm.wav" // scripts/make-story-bgm.mjs, synthesized, free to use
     sfx={SFX}
+    hero3d
+    cuts={<HeroCuts hook={AT.hook} build={AT.build} />}
   >
-    <Sequence durationInFrames={LEN.intro + XFADE}>
-      <EpisodeOpener episode={4} title={"傳資料前\n為什麼要先「握手」？"} duration={LEN.intro + XFADE} />
+    <Sequence durationInFrames={LEN.intro}>
+      <HeroOpener episode={4} title={"傳資料前\n為什麼要先「握手」？"} />
     </Sequence>
     <Sequence from={AT.hook} durationInFrames={LEN.hook + XFADE}>
       <Hook />
     </Sequence>
-    <Sequence from={AT.stage} durationInFrames={LEN.stage + XFADE}>
-      <Scene duration={LEN.stage + XFADE}>
+    <Sequence from={AT.stage} durationInFrames={LEN.stage}>
+      <Scene duration={LEN.stage} fadeOut={false}>
         <Stage />
       </Scene>
     </Sequence>
@@ -671,6 +682,7 @@ export const TcpShort: React.FC = () => (
         titleSize={80}
         subtitle="SYN → SYN-ACK → ACK。如果資料在路上掉了，怎麼辦？"
         chips={["SYN", "SYN-ACK", "ACK"]}
+        hero3d
       />
     </Sequence>
   </StoryShort>
