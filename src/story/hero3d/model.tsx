@@ -30,6 +30,15 @@ export type Legs = {
   right?: Step;
 };
 
+// Short round arms. Angles in radians.
+export type Reach = { raise?: number; forward?: number }; // 0 = hanging, PI = straight up; toward the camera
+export type Arms = {
+  grow?: number; // 0 = tucked inside the body, 1 = out
+  left?: Reach; // the viewer's left while it faces the camera
+  right?: Reach;
+};
+const ARM_REST = 0.5;
+
 const LEG = 0.34; // how far standing legs raise the body, in body radii
 export const riseOf = (legs?: Legs | null, squash = 0) =>
   legs ? LEG * (legs.grow ?? 1) * (1 - (legs.sit ?? 0)) * (1 - 0.45 * Math.min(1, Math.max(0, squash))) : 0;
@@ -184,13 +193,13 @@ const Face: React.FC<{ mood: Mood; blink: number }> = ({ mood, blink }) => {
 // hidden inside the body. y = 0 is the sole.
 const LEG_R = 0.29;
 const EDGE = 0.11;
-const legShape = (height: number) => {
+const limbShape = (height: number, radius: number, edge: number) => {
   const quarter = Array.from({ length: 13 }, (_, i) => (i / 12) * (Math.PI / 2));
   return new THREE.LatheGeometry(
     [
       new THREE.Vector2(0, 0),
-      ...quarter.map((a) => new THREE.Vector2(LEG_R - EDGE + EDGE * Math.sin(a), EDGE - EDGE * Math.cos(a))),
-      ...quarter.map((a) => new THREE.Vector2(LEG_R * Math.cos(a), height + LEG_R * Math.sin(a))),
+      ...quarter.map((a) => new THREE.Vector2(radius - edge + edge * Math.sin(a), edge - edge * Math.cos(a))),
+      ...quarter.map((a) => new THREE.Vector2(radius * Math.cos(a), height + radius * Math.sin(a))),
     ],
     48,
   );
@@ -201,7 +210,7 @@ const Leg: React.FC<{
 }> = ({ side, rise, wide, grow, sit, step, toon }) => {
   const hip = 0.24; // starts inside the body, so the joint never shows
   const long = (hip + rise) * (1 - sit) + 0.5 * sit;
-  const geometry = useMemo(() => legShape(long), [long]);
+  const geometry = useMemo(() => limbShape(long, LEG_R, EDGE), [long]);
   useEffect(() => () => geometry.dispose(), [geometry]);
   return (
     <group
@@ -214,6 +223,21 @@ const Leg: React.FC<{
   );
 };
 
+const ARM = 0.5;
+const Arm: React.FC<{ side: number; grow: number; reach?: Reach; toon: THREE.Material }> = ({ side, grow, reach, toon }) => {
+  const geometry = useMemo(() => limbShape(ARM, 0.18, 0.12), []);
+  useEffect(() => () => geometry.dispose(), [geometry]);
+  return (
+    <group
+      position={[side * 0.86, -0.12, 0.12]}
+      rotation={[-(reach?.forward ?? 0), 0, side * (reach?.raise ?? ARM_REST), "XYZ"]}
+      scale={Math.max(0.001, grow)}
+    >
+      <mesh geometry={geometry} material={toon} position={[0, -ARM, 0]} />
+    </group>
+  );
+};
+
 // The body with its face. Stands on y = 0; one unit is the body radius.
 export const Hero3DModel: React.FC<
   Pose & {
@@ -222,6 +246,7 @@ export const Hero3DModel: React.FC<
     shadow?: boolean;
     face?: boolean;
     legs?: Legs | null;
+    arms?: Arms | null;
   }
 > = ({
   worn,
@@ -229,6 +254,7 @@ export const Hero3DModel: React.FC<
   shadow = true,
   face = true,
   legs,
+  arms,
   mood,
   yaw = 0,
   pitch = 0,
@@ -257,6 +283,12 @@ export const Hero3DModel: React.FC<
             </mesh>
             {face && <Face mood={mood} blink={blink} />}
             {worn}
+            {arms && (
+              <>
+                <Arm side={-1} grow={arms.grow ?? 1} reach={arms.left} toon={toon} />
+                <Arm side={1} grow={arms.grow ?? 1} reach={arms.right} toon={toon} />
+              </>
+            )}
           </group>
         </group>
         {legs && (
