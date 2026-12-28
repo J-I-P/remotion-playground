@@ -100,3 +100,9 @@ tone(0, 0.15, (t) => 320 + 1400 * t, (t) => 0.2 * Math.exp(-t / 0.06)); // card 
 thud(at(16), 0.6); // lands on it
 [783.99, 1046.5].forEach((n, i) => bell(at(27 + i * 3), n, 0.16)); // thumbs up
 save("point");
+
+begin(4);
+[523.25, 659.25, 783.99, 1046.5].forEach((n, i) => bell(at(4 + i * 5), n, 0.15)); // the answer
+tone(at(46), 0.15, (t) => 320 + 1400 * t, (t) => 0.18 * Math.exp(-t / 0.06)); // he shows up
+[1046.5, 1318.5].forEach((n, i) => bell(at(61 + i * 4), n, 0.12)); // sends a heart
+save("end");

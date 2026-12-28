@@ -6,6 +6,7 @@ import { ARMS_FRAMES, Hero3DArms } from "./Arms";
 import { CUTS_FRAMES, Hero3DCuts } from "./Cuts";
 import { ELEMENTS_FRAMES, Hero3DElements } from "./Elements";
 import { Hero3DIris, IRIS_DEMO_FRAMES } from "./Iris";
+import { END_FRAMES, Hero3DEnd } from "./End";
 import { Hero3DKit, KIT_FRAMES } from "./Kit";
 import { Hero3DLegs, LEGS_FRAMES } from "./Legs";
 import { Hero3DMoods, MOODS_FRAMES } from "./Moods";
@@ -29,6 +30,7 @@ registerRoot(() => (
     <Composition id="Hero3DIris" component={Hero3DIris} durationInFrames={IRIS_DEMO_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="Hero3DCuts" component={Hero3DCuts} durationInFrames={CUTS_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="Hero3DPoint" component={Hero3DPoint} durationInFrames={POINT_FRAMES} fps={30} width={1080} height={1920} />
+    <Composition id="Hero3DEnd" component={Hero3DEnd} durationInFrames={END_FRAMES} fps={30} width={1080} height={1920} />
     <Still
       id="Hero3DStill"
       component={Hero3DStill}

@@ -48,7 +48,7 @@ things. Finished episodes keep the 2D `Hero` from `cast.tsx`.
 | `HeroCarry` | Hops from A to B with anything on its head (a letter, a key…). |
 | `HeroWaiting` | Waiting or stuck: a loading ring while it melts. |
 | `HeroPeek` | A short reminder: leans in from the side with a speech bubble. |
-| `HeroPoint` | Key point: lands on a card, then gives a "b". |
+| `HeroPoint` | Key point: lands on a card, then acts. `act` picks how: `thumb`, `cheer`, `sit`, `look` or `warn`. Match it to the line. |
 | `<EndCard hero3d />` | End card: stands on the comment card with a heart. |
 
 - He stands on short round legs. `legs={null}` gives the plain ball (use it
