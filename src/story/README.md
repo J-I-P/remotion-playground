@@ -65,3 +65,9 @@ things. Finished episodes keep the 2D `Hero` from `cast.tsx`.
   `Hero3DElements` plays the shared pieces in the order an episode uses them.
 
 Examples: `src/shorts/https-lock` (#01) and `src/shorts/dns` (#02).
+
+## Music
+
+`node scripts/make-story-bgm.mjs <episode>` writes one groove that runs through the
+whole episode. Put the episode's frames in its `EPISODES` table. Never restart or
+seek the music at a scene change: it sounds like the track starts over.

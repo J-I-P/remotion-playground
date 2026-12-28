@@ -787,24 +787,11 @@ const SFX: Sfx[] = [
   { file: "confirm.wav", at: AT.build + 250, volume: 0.45 },
 ];
 
-// The track was made for an earlier cut of this episode (66 + 210 + 2890 + 450
-// frames before the end card), so each part starts at its own place in it.
-const WAS = { hook: 66, stage: 276, build: 3166, end: 3616 };
-const CUES = [
-  { at: 0, from: 0 },
-  { at: H0, from: WAS.hook },
-  { at: S0, from: WAS.stage },
-  ...HOLDS.map((h) => ({ at: S0 + on(h.at), from: WAS.stage + h.at })),
-  { at: AT.build, from: WAS.build },
-  { at: AT.end, from: WAS.end },
-];
-
 export const DnsShort: React.FC = () => (
   <StoryShort
     marks={{ hook: AT.hook, pin: S0 + until(T.askEnd), build: AT.build, end: AT.end }}
     captions={CAPTIONS}
-    music="dns-bgm.wav" // scripts/make-dns-bgm.py (synthesized, free to use)
-    cues={CUES}
+    music="dns-bgm.wav" // scripts/make-story-bgm.mjs, one groove without a break (synthesized, free to use)
     sfx={SFX}
     hero3d
     cuts={
