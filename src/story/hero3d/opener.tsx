@@ -18,7 +18,7 @@ import { moodAt } from "./MarkHero";
 
 export const HERO_OPENER_FRAMES = 92;
 export const OPENER_HERO = { x: 540, y: 650, size: 240 };
-export const OPENER_SOUND = { file: "opener.wav", at: 0, volume: 0.7 }; // scripts/make-opener-sfx.mjs
+export const OPENER_SOUND = { file: "opener.wav", at: 0, volume: 0.7 }; // scripts/make-hero-sfx.mjs
 
 // The beats, shared with the sound script.
 const LAND = 8;

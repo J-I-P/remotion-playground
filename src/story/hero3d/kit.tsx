@@ -40,8 +40,8 @@ export const HeroRollIn: React.FC<{ x?: number; y?: number; size?: number }> = (
 };
 
 // --- Transition: rolls across and pulls a curtain over the cut ---------------
-export const WIPE_FRAMES = 36;
-export const WIPE_CUT = 18; // the screen is fully covered here: switch scenes
+export const WIPE_FRAMES = 50;
+export const WIPE_CUT = 26; // the screen is fully covered here: switch scenes
 
 export const HeroWipe: React.FC<{ y?: number; size?: number }> = ({ y = 1080, size = 420 }) => {
   const f = useCurrentFrame();

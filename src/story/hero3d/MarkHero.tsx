@@ -144,6 +144,7 @@ export type MarkHeroProps = Pose & {
     legs?: Legs | null; // stands on them by default; null = the plain ball, for rolling
     arms?: Arms | null; // poses the arms by hand; by default they follow the mood. null = none
     markScale?: number; // grows the mark from its base
+    shadow?: boolean; // false while it is in the air for long
     marked?: boolean; // false while something else sits on its head
 };
 
