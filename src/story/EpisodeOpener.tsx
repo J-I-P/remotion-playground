@@ -7,6 +7,7 @@ import { MonoLabel, Scene } from "../shorts/parts";
 import { fade, pop } from "./anim";
 import { Highlighted } from "./Captions";
 import { Hero } from "./cast";
+import { HeroRollIn } from "./hero3d/kit";
 
 export const OPENER_FRAMES = 66;
 
@@ -14,19 +15,24 @@ export const EpisodeOpener: React.FC<{
   episode: number;
   title: string;
   duration: number;
-}> = ({ episode, title, duration }) => {
+  hero3d?: boolean; // new episodes: open with the 3D hero
+}> = ({ episode, title, duration, hero3d = false }) => {
   const f = useCurrentFrame();
   return (
     <Scene duration={duration}>
-      <Hero
-        x={540}
-        y={700}
-        size={150}
-        face={f >= 14 ? "(・_・?)" : ""}
-        tilt={f >= 14 ? 8 : 0}
-        squash={fade(f, 4, 8) - fade(f, 8, 16)}
-        opacity={pop(f, 4)}
-      />
+      {hero3d ? (
+        <HeroRollIn />
+      ) : (
+        <Hero
+          x={540}
+          y={700}
+          size={150}
+          face={f >= 14 ? "(・_・?)" : ""}
+          tilt={f >= 14 ? 8 : 0}
+          squash={fade(f, 4, 8) - fade(f, 8, 16)}
+          opacity={pop(f, 4)}
+        />
+      )}
       <div style={{ position: "absolute", top: 900, left: 0, right: 0, textAlign: "center", opacity: fade(f, 20, 30) }}>
         <MonoLabel size={28} style={{ letterSpacing: 8 }}>
           {`Ask why #${String(episode).padStart(2, "0")}`}

@@ -12,6 +12,51 @@ stage (characters moving through the story), captions and timing.
 | `TerminalCallouts.tsx` | Build it: typed command, output line by line, callout cards that light up their line. `layout` tweaks spacing. |
 | `EndCard.tsx` | Logo, one-line answer, chips, comment CTA. |
 | `cast.tsx` | Hero (orange dot), Bystander (slate dot), Shop, At (place by center). |
+| `hero3d/` | The 3D hero for new episodes (three.js). See below. |
 | `anim.ts` | `kf`, `pop`, `fade`, `prog`, `lerp`, `along`, `timeline`. |
+
+## 3D hero
+
+`hero3d/Hero3D.tsx` is the hero for new episodes. Its body is the dot of the
+"?" or "!" it carries, and that mark can move to its side or turn into other
+things. Finished episodes keep the 2D `Hero` from `cast.tsx`.
+
+```tsx
+<Hero3D
+  x={240} y={800}
+  beats={[[0, "calm"], [90, "wonder"], [200, "sure"]]}
+  tricks={[[120, 180, "loading"]]}
+/>
+```
+
+- Moods: calm, plain, wonder, worried, alarmed, sure (a "b" at its side), happy.
+- Tricks: search, signal, love, spark, loading. Add a shape to `TRICK` in
+  `MarkHero.tsx` for a new one; it has to be one stroke.
+- `energy` sets how big the body acts. Keep it around 0.5 while captions
+  explain something; save 1 for the opener and scene changes.
+- `hero3d/kit.tsx` has ready-made pieces. Each plays from its own frame 0, so
+  put it in a `<Sequence>`.
+
+| Piece | Use it for |
+| --- | --- |
+| `<EpisodeOpener hero3d />` | Opener: rolls in and asks the question. |
+| `HeroWipe` | Scene change. Start it `WIPE_CUT` frames before the cut, for `WIPE_FRAMES`. |
+| `HeroCarry` | Hops from A to B with anything on its head (a letter, a key…). |
+| `HeroWaiting` | Waiting or stuck: a loading ring while it melts. |
+| `HeroPeek` | A short reminder: leans in from the side with a speech bubble. |
+| `HeroPoint` | Key point: lands on a card, then gives a "b". |
+| `<EndCard hero3d />` | End card: stands on the comment card with a heart. |
+
+- He stands on short round legs. `legs={null}` gives the plain ball (use it
+  while he rolls), `legs={{ grow }}` slides them in and out, `legs={{ sit: 1 }}`
+  sits him down, and `walk()` in `acting.ts` returns a walking pose for
+  `HeroPose` or `MarkHeroModel`.
+- His short arms hang at his sides and follow the mood: they hold the "b" and
+  the magnifier, and go up when he is happy or alarmed. They tuck in together
+  with the legs. Pass `arms` to pose them yourself (see `demo/Arms.tsx` for
+  waving and holding a letter).
+- `HeroPose` places the hero in one exact pose when no piece fits.
+- Colors are flat bands, no gradients (brand rule).
+- Reference clips: `npx remotion studio src/story/hero3d/demo/index.tsx`.
 
 Examples: `src/shorts/https-lock` (#01) and `src/shorts/dns` (#02).
