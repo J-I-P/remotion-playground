@@ -37,7 +37,7 @@ export type Arms = {
   left?: Reach; // the viewer's left while it faces the camera
   right?: Reach;
 };
-const ARM_REST = 0.5;
+const ARM_REST = 0.65;
 
 const LEG = 0.34; // how far standing legs raise the body, in body radii
 export const riseOf = (legs?: Legs | null, squash = 0) =>
@@ -229,7 +229,7 @@ const Arm: React.FC<{ side: number; grow: number; reach?: Reach; toon: THREE.Mat
   useEffect(() => () => geometry.dispose(), [geometry]);
   return (
     <group
-      position={[side * 0.86, -0.12, 0.12]}
+      position={[side * 0.77, -0.42, 0.12]} // about 4 and 8 o'clock
       rotation={[-(reach?.forward ?? 0), 0, side * (reach?.raise ?? ARM_REST), "XYZ"]}
       scale={Math.max(0.001, grow)}
     >

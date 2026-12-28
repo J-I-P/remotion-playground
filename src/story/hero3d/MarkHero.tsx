@@ -44,7 +44,7 @@ export type Trick = (typeof TRICKS)[number];
 // through it.
 type Spot = { angle: number; far: number };
 const ABOVE: Spot = { angle: 90, far: 1.34 };
-type Shape = { points: THREE.Vector3[]; width: number; spot?: Spot };
+type Shape = { points: THREE.Vector3[]; width: number; spot?: Spot; held?: Spot }; // held: within reach of its hand
 
 const CLOCKWISE = new THREE.Vector3(0, 0, -1);
 const RING = { r: 0.44, y: 0.52 };
@@ -52,6 +52,7 @@ const RING = { r: 0.44, y: 0.52 };
 const TRICK: Record<Trick, Shape> = {
   search: {
     spot: { angle: -8, far: 1.4 },
+    held: { angle: -12.5, far: 1.25 },
     width: 0.12,
     points: shape([
       [0, 0], [0.06, 0.18], [0.12, 0.36],
@@ -90,7 +91,7 @@ const MARK: Record<Mood, Shape> = {
   wonder: { points: ASK, width: 0.15 },
   worried: { points: DROOP, width: 0.14 },
   alarmed: { points: UP, width: 0.2 },
-  sure: { points: THUMB, width: 0.16, spot: { angle: -9, far: 1.72 } },
+  sure: { points: THUMB, width: 0.16, spot: { angle: -9, far: 1.72 }, held: { angle: -13, far: 1.59 } },
   happy: { points: SPRING, width: 0.15 },
 };
 
@@ -158,8 +159,9 @@ export const MarkHeroModel: React.FC<MarkHeroProps> = ({ from, turn = 1, trick, 
     const v = get(a) + (get(b) - get(a)) * turn;
     return c ? v + (get(c) - v) * morph : v;
   };
-  const angle = (mix((s) => (s.spot ?? ABOVE).angle) * Math.PI) / 180;
-  const far = mix((s) => (s.spot ?? ABOVE).far);
+  const spot = (s: Shape) => (arms && s.held) || s.spot || ABOVE;
+  const angle = (mix((s) => spot(s).angle) * Math.PI) / 180;
+  const far = mix((s) => spot(s).far);
   // Follow the outline as the body squashes or stretches.
   const tall = 1 - squash * 0.25;
   const wide = 1 + squash * 0.25;

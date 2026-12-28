@@ -29,19 +29,19 @@ type Angles = [number, number, number, number]; // left raise, left forward, rig
 const armsIn = (part: number, t: number): Angles => {
   switch (part) {
     case WAVE:
-      return [0.5, 0, 2.45 + 0.4 * Math.sin(t / 2.2), 0];
+      return [0.65, 0, 2.2 + 0.4 * Math.sin(t / 2.2), 0];
     case SEARCH:
-      return [0.45, 0, 1.5, 0.15];
+      return [0.65, 0, 1.9, 0.15];
     case SCARED:
-      return [2.55 + 0.1 * Math.sin(t * 2.4), 0, 2.55 - 0.1 * Math.sin(t * 2.4), 0];
+      return [2.3 + 0.1 * Math.sin(t * 2.4), 0, 2.3 - 0.1 * Math.sin(t * 2.4), 0];
     case CARRY:
       return [0.36, 1.05, 0.36, 1.05];
     case SURE:
-      return [0.55, 0, 1.65, 0.1];
+      return [0.65, 0, 1.85, 0.1];
     case GROW: // flaps both, pleased with them
-      return [1.1 + 0.6 * Math.sin(t / 2), 0, 1.1 + 0.6 * Math.sin(t / 2), 0];
+      return [1.2 + 0.6 * Math.sin(t / 2), 0, 1.2 + 0.6 * Math.sin(t / 2), 0];
     default:
-      return [0.5, 0, 0.5, 0];
+      return [0.65, 0, 0.65, 0];
   }
 };
 
