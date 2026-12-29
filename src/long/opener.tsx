@@ -31,14 +31,21 @@ const SIZE = 200;
 const WALK = 104; // he arrives
 const ASK = 112;
 const HIT = 130; // the first word lands on the road
-const WORD = 44; // always this size, so every film's road looks the same
+// Sizes always go title > line > words on the road. The line never wraps or shrinks,
+// so it has to be written short. The words wrap first, and only then shrink a little.
+const LINE = 58;
+const WORD = { max: 44, min: 36, rows: 2 };
 const EVERY = 7; // frames between words, at most; many stops go faster
 const FOLD = 204; // the road leaves
 const JUMP = 210;
 const END_X = 1706;
 // The title sits left of where he stops, on one or two lines, as big as fits.
-const TITLE = { x: ROAD.x, y: 205, w: 1400, h: 430, max: 250, line: 1.2 };
+const TITLE = { x: ROAD.x, y: 205, w: 1400, h: 430, max: 250, min: 100, line: 1.2 };
 const em = (c: string) => (c.charCodeAt(0) < 256 ? 0.6 : 1);
+
+const width = (t: string) => [...t].reduce((n, c) => n + em(c), 0);
+const wordFits = (label: string, room: number, size: number) =>
+  label.split("\n").reduce((n, part) => n + Math.ceil(width(part) / Math.floor(room / size)), 0) <= WORD.rows;
 
 const walkX = (f: number) => interpolate(f, [0, WALK], [-140, END_X], { ...clamp, easing: Easing.out(Easing.sin) });
 const passes = (x: number) => {
@@ -47,15 +54,15 @@ const passes = (x: number) => {
 };
 
 // Words on the road say what each chapter does for the viewer, in four to
-// seven characters: a promise, not a topic name, and not the answer. The size is
-// fixed, so a word must fit before the next stop.
+// seven characters: a promise, not a topic name, and not the answer. A longer
+// one wraps; put \n where it should break.
 export type Stop = { label: string; share: number; hot?: boolean }; // share of the whole film, 0..1
 
 export type LongOpenerProps = {
   field: string; // what the film is about, in the viewer's words: 網路
   title: string; // break it with \n when it is longer than about 8 characters
   hot: string; // the part of the title in orange
-  line?: string; // one small line under the title, such as what makes it puzzling
+  line?: string; // one small line under the title, 24 characters at most
   stops: Stop[]; // one per chapter; "" for no word. Four or five stops read best
 };
 export const LongOpener: React.FC<LongOpenerProps & { still?: number }> = ({ field, title, hot, line, stops, still }) => {
@@ -84,8 +91,10 @@ export const LongOpener: React.FC<LongOpenerProps & { still?: number }> = ({ fie
   });
   const mix = (a: number, b: number) => a + (b - a) * fold;
   const rows = title.split("\n").map((r) => [...r]);
-  const widest = Math.max(...rows.map((r) => r.reduce((n, c) => n + em(c), 0)));
+  const widest = Math.max(...title.split("\n").map(width));
   const size = Math.min(TITLE.max, TITLE.w / widest, TITLE.h / (rows.length * TITLE.line));
+  if (size < TITLE.min) throw new Error(`Long opener: the title "${title}" is too long; break it with \\n or shorten it`);
+  if (line && width(line) * LINE > TITLE.w) throw new Error(`Long opener: the line "${line}" must fit on one row, ${Math.floor(TITLE.w / LINE)} characters at most`);
   const top = (TITLE.h - rows.length * size * TITLE.line) * 0.35; // a short title sits lower
   const hotFrom = title.replace("\n", "").indexOf(hot);
   const count = rows.flat().length;
@@ -110,6 +119,11 @@ export const LongOpener: React.FC<LongOpenerProps & { still?: number }> = ({ fie
   const named = segs.filter((s) => s.label);
   const every = Math.min(EVERY, 24 / Math.max(1, named.length - 1));
   const words = named.map((s, i) => ({ ...s, lit: passes(s.x), at: Math.round(HIT + i * every) }));
+  const rooms = words.map((w, i) => (words[i + 1]?.x ?? 1880) - w.x - 28);
+  let word = WORD.max;
+  while (word > WORD.min && !words.every((w, i) => wordFits(w.label, rooms[i], word))) word--;
+  const tooLong = words.find((w, i) => !wordFits(w.label, rooms[i], word));
+  if (tooLong) throw new Error(`Long opener: "${tooLong.label}" is too long for its chapter on the road`);
   const last = words.filter((w) => f >= w.at).pop();
   const shake = last ? (last.hot ? 14 : 7) * Math.exp(-(f - last.at) / 2.5) * Math.cos((f - last.at) * 2.4) : 0;
 
@@ -164,13 +178,13 @@ export const LongOpener: React.FC<LongOpenerProps & { still?: number }> = ({ fie
         ))}
         <div
           style={{
-            position: "absolute", left: ROAD.x, top: lineY, whiteSpace: "nowrap", fontFamily: FONTS.body, fontWeight: 700, fontSize: 58, color: COLORS.fg,
+            position: "absolute", left: ROAD.x, top: lineY, whiteSpace: "nowrap", fontFamily: FONTS.body, fontWeight: 700, fontSize: LINE, color: COLORS.fg,
             opacity: fade(f, ASK + 6, ASK + 14), transform: `translateY(${(1 - pop(f, ASK + 6)) * 24}px)`,
           }}
         >
           {line}
         </div>
-        {words.map((w) => (
+        {words.map((w, i) => (
           <React.Fragment key={w.x}>
             <div
               style={{
@@ -180,8 +194,8 @@ export const LongOpener: React.FC<LongOpenerProps & { still?: number }> = ({ fie
             />
             <div
               style={{
-                position: "absolute", left: w.x - 17, top: ROAD.y + 46, whiteSpace: "nowrap", fontFamily: FONTS.body, fontWeight: 700, fontSize: WORD, lineHeight: 1.2,
-                color: w.hot ? ORANGE : COLORS.fg, transformOrigin: "0% 50%", opacity: fade(f, w.at - 3, w.at - 1),
+                position: "absolute", left: w.x - 17, top: ROAD.y + 46, width: rooms[i], whiteSpace: "pre-line", wordBreak: "break-all", fontFamily: FONTS.body, fontWeight: 700, fontSize: word, lineHeight: 1.2,
+                color: w.hot ? ORANGE : COLORS.fg, transformOrigin: "0% 27px", opacity: fade(f, w.at - 3, w.at - 1),
                 transform: `scale(${kf(f, [[w.at - 3, 1.8], [w.at, 0.92], [w.at + 3, 1.04], [w.at + 6, 1]])})`,
               }}
             >
