@@ -206,7 +206,7 @@ export const Ending: React.FC = () => {
       <Show f={f} a={-10} b={on(2)}>
         <Call stuck={false} face={Math.floor(f / 9) % 2 ? "・∀・" : "・o・"} bob={6 * Math.sin(f / 7)} />
         <Uploading x={1330} y={150} share={0.62 + f / 9000} />
-        <Bubble x={1500} y={420} right text="那下週二可以嗎？" hot f={f} a={on(1) + 6} b={on(1, 0.5)} />
+        <Bubble x={1830} y={420} right text="那下週二可以嗎？" hot f={f} a={on(1) + 6} b={on(1, 0.5)} />
         <Bubble x={230} y={250} text="可以！" f={f} a={on(1, 0.42)} b={on(2)} size={52} />
       </Show>
       <Show f={f} a={on(2)} b={on(4)}>
