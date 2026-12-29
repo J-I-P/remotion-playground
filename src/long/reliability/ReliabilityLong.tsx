@@ -7,8 +7,8 @@ import { useFontsSettled } from "../../brand/fonts";
 import { Hero3D } from "../../story/hero3d/Hero3D";
 import type { Trick } from "../../story/hero3d/MarkHero";
 import type { Mood } from "../../story/hero3d/model";
+import { CORNER, LongOpener } from "../opener";
 import { Cards, covered, TermTag } from "./cards";
-import { CORNER, Intro } from "./Intro";
 import { ChapterHead, Chrome } from "./kit";
 import { Numbering, Opening, Setup, Window } from "./part1";
 import { Blocking, Congestion, Ending, Quic } from "./part2";
@@ -33,6 +33,9 @@ const BEATS: [string, Mood][] = [
   ["quic-01", "calm"], ["quic-03", "alarmed"], ["quic-05", "sure"], ["quic-07", "happy"], ["quic-09", "calm"], ["quic-12", "worried"], ["quic-14", "sure"],
   ["end-01", "calm"], ["end-06", "happy"],
 ];
+// One short word per chapter for the opener's road.
+const STOPS = ["", "先等", "掉了", "寄多少", "用猜的", "全部等", "分開等", "怎麼選"];
+const stops = sections.map((s, i) => ({ label: STOPS[i], share: (s.to - s.from) / total }));
 const beats = BEATS.map(([id, m]) => [at(id), m] as const);
 const TRICKS: [string, number, Trick][] = [
   ["setup-02", 90, "search"], ["setup-10", 100, "signal"], ["number-08", 120, "loading"], ["window-10", 80, "spark"], ["congestion-03", 90, "signal"], ["blocking-09", 90, "loading"], ["quic-07", 100, "spark"], ["end-06", 120, "love"],
@@ -59,7 +62,7 @@ export const ReliabilityLong: React.FC = () => {
       })}
       <Cards f={f} />
       <Sequence durationInFrames={INTRO} name="片頭">
-        <Intro />
+        <LongOpener title="可靠的" hot="代價" line="同一份資料、同樣的路，為什麼差了 20 倍？" stops={stops} />
       </Sequence>
       {f >= INTRO && <Hero3D {...CORNER} beats={beats} tricks={tricks} energy={0.6} yaw={0.4} />}
       <Chrome />

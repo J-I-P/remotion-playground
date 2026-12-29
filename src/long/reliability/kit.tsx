@@ -6,6 +6,7 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { Logo } from "../../brand/Logo";
 import { BRAND, COLORS, FONTS } from "../../brand/tokens";
 import { fade, kf, pop, prog, type XY } from "../../story/anim";
+import { BAR } from "../opener";
 import { cues, INTRO, type Section, sections, total } from "./script";
 
 export const W = 1920;
@@ -219,15 +220,15 @@ export const Chrome: React.FC = () => {
   const f = useCurrentFrame();
   const now = sections.findIndex((s) => f < s.to);
   const cue = cues.find((c) => f >= c.from && f < c.to + 6 && !(f >= c.to && cues.some((d) => d.from <= f && d.from > c.from)));
-  const o = Math.min(fade(f, INTRO - 10, INTRO), 1 - fade(f, total - 20, total));
+  const o = Math.min(f < INTRO ? 0 : 1, 1 - fade(f, total - 20, total));
   return (
     <AbsoluteFill style={{ opacity: o }}>
       <div style={{ position: "absolute", left: 80, top: 44 }}>
         <Logo variant="horizontal" height={50} />
       </div>
-      <div style={{ position: "absolute", right: 80, top: 62, display: "flex", gap: 10 }}>
+      <div style={{ position: "absolute", right: 1920 - BAR.right, top: BAR.y, display: "flex", gap: BAR.gap }}>
         {sections.map((s) => (
-          <div key={s.id} style={{ width: (820 * (s.to - s.from)) / total, height: 8, borderRadius: 4, backgroundColor: "rgba(255,255,255,0.16)", overflow: "hidden" }}>
+          <div key={s.id} style={{ width: (BAR.w * (s.to - s.from)) / total, height: BAR.h, borderRadius: 4, backgroundColor: "rgba(255,255,255,0.16)", overflow: "hidden" }}>
             <div style={{ width: `${100 * fade(f, s.from, s.to)}%`, height: "100%", backgroundColor: ORANGE }} />
           </div>
         ))}

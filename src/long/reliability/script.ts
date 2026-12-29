@@ -4,6 +4,7 @@
 //
 // A line lasts as long as its take in takes.json. Lines that have no take yet
 // get an estimate from their length, so the film can be built before recording.
+import { OPENER_FRAMES } from "../opener";
 import takes from "./takes.json";
 
 export const FPS = 30;
@@ -197,7 +198,7 @@ const weight = (s: string) => [...s].reduce((n, c) => n + (/[，。：？、|（
 export type Cue = { id: string; from: number; to: number; text: string }; // frames, film time
 export type Section = { id: string; title: string; from: number; to: number; at: Record<string, Cue> };
 
-export const INTRO = 138; // frames of title (Intro.tsx) before the first chapter
+export const INTRO = OPENER_FRAMES; // title before the first chapter
 const HEAD = 1.6; // seconds of chapter title before the first word
 
 export const { sections, cues, total } = (() => {
