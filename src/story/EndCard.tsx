@@ -46,7 +46,7 @@ export const EndCard: React.FC<{
         你最近好奇的「為什麼」是什麼？
       </div>
       <div style={{ marginTop: 14, fontFamily: FONTS.body, fontSize: 32, color: COLORS.muted }}>
-        {hero3d ? "留言告訴我，一起把它弄懂" : "留言告訴我，下一集一起把它弄懂"}
+        {hero3d ? "歡迎留言，一起把它弄懂" : "歡迎留言，下一集一起把它弄懂"}
       </div>
     </Reveal>
     {hero3d && <HeroThanks x={850} ground={1290} />}
