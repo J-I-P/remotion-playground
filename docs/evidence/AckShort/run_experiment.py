@@ -114,6 +114,8 @@ def read_dump(path):
     """從原始輸出讀出：資料每次寄出的時間、之後第一張回條，都相對第一次寄出。"""
     sent, ack = [], None
     for line in open(path):
+        if not line.strip():  # tcpdump 收到結束訊號時會多印一個空行
+            continue
         t = float(line.split()[0])
         if f"{SRC}." in line.split(">")[0] and re.search(rf"seq 1:{SIZE + 1}\b", line):
             sent.append(t)

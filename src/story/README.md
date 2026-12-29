@@ -66,7 +66,7 @@ things. The 2D `Hero` in `cast.tsx` is only for older branches.
 - Reference clips: `npx remotion studio src/story/hero3d/demo/index.tsx`.
   `Hero3DElements` plays the shared pieces in the order an episode uses them.
 
-Examples: `src/shorts/https-lock` (#01), `dns` (#02), `port` (#03) and `tcp` (#04).
+Examples: `src/shorts/https-lock` (#01), `dns` (#02), `port` (#03), `tcp` (#04), `ack` (#05) and `window` (#06).
 The hero has no name: captions call him 電腦 or 你.
 
 ## Music

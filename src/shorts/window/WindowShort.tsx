@@ -1,5 +1,6 @@
 // "資料要來回確認，為什麼不會很慢？" — Ask why #06, a story Short about the TCP
-// send window. The orange dot sends a photo to an album server as numbered letters.
+// send window. The hero (the viewer's own
+// computer, never named on screen) sends a photo to an album server as numbered letters.
 // Ask why (one letter, wait for its receipt, next letter: mostly waiting)
 // → Pin it down (send a batch first; the amount allowed on the way is the
 //   window; every receipt slides it; its size is the smaller of two limits)
@@ -18,10 +19,14 @@ import { MonoLabel, Scene } from "../parts";
 import { Building, type BuildingSpec, Clerk, windowXY } from "../port/props";
 import { fade, inside, kf, lerp, pop, timeline, type XY } from "../../story/anim";
 import { type Caption, Highlighted } from "../../story/Captions";
-import { At, Hero } from "../../story/cast";
+import { At } from "../../story/cast";
 import { EndCard } from "../../story/EndCard";
-import { EpisodeOpener, OPENER_FRAMES } from "../../story/EpisodeOpener";
-import { StoryShort } from "../../story/StoryShort";
+import { BLOCKS_CUT, HeroCuts, heroSounds, holdFor, KeyPoint, LENS_IN } from "../../story/hero3d/episode";
+import { Hero3D } from "../../story/hero3d/Hero3D";
+import { HeroSitting } from "../../story/hero3d/kit";
+import type { Mood } from "../../story/hero3d/model";
+import { HERO_OPENER_FRAMES, HeroOpener } from "../../story/hero3d/opener";
+import { type Sfx, StoryShort } from "../../story/StoryShort";
 import { ONE_AT_A_TIME, WINDOWED } from "./measured";
 
 export const FPS = 30;
@@ -29,10 +34,6 @@ export const FPS = 30;
 // ---------------------------------------------------------------------------
 // Timing
 // ---------------------------------------------------------------------------
-const LEN = { intro: OPENER_FRAMES, hook: 180, stage: 1390, build: 640, end: 180 };
-const { at: AT, total } = timeline(["intro", "hook", "stage", "build", "end"] as const, LEN);
-export const WINDOW_FRAMES = total;
-const XFADE = 10;
 
 const LETTERS = 8;
 const WINDOW = 4;
@@ -50,6 +51,20 @@ const T = {
   summary: 1180,
 };
 
+// The story holds still here while the key point card plays over it.
+const KEY_POINT = holdFor(T.size);
+
+const LEN = {
+  intro: HERO_OPENER_FRAMES,
+  hook: 200 + LENS_IN,
+  stage: T.summary + KEY_POINT.len + 230,
+  build: 655,
+  end: 180,
+};
+const { at: AT, total } = timeline(["intro", "hook", "stage", "build", "end"] as const, LEN);
+export const WINDOW_FRAMES = total;
+const XFADE = 10;
+
 // A letter's trip: leaves, arrives, and its receipt is back.
 type Trip = { n: number; out: number; there: number; back: number };
 const trip = (n: number, out: number, oneWay: number): Trip => ({ n, out, there: out + oneWay, back: out + 2 * oneWay });
@@ -66,6 +81,7 @@ const BATCH_TRIPS = Array.from({ length: LETTERS }, (_, i) =>
 // ---------------------------------------------------------------------------
 // Captions
 // ---------------------------------------------------------------------------
+const H0 = AT.hook + LENS_IN;
 const S0 = AT.stage;
 const B0 = AT.build;
 const ASK = "// Ask why";
@@ -77,18 +93,18 @@ const cap = (base: number) => (from: number, to: number, label: string, text: st
   label,
   text,
 });
-const hk = cap(AT.hook);
-const st = cap(S0);
+const hk = cap(H0);
+const st = (from: number, to: number, label: string, text: string) => cap(S0)(KEY_POINT.on(from), KEY_POINT.until(to), label, text);
 const bd = cap(B0);
-const RACE = 120; // the two transfers start (frames into build)
+const RACE = 135; // the two transfers start (frames into build)
 const raceEnd = RACE + Math.round(ONE_AT_A_TIME[99] * FPS);
 const CAPTIONS: Caption[] = [
-  hk(0, 85, ASK, "怕資料弄丟\n就請對方回報一聲「收到」"),
-  hk(85, 180, ASK, "但每寄一份都停下來等\n不是很慢嗎？"),
+  hk(0, 95, ASK, "怕資料弄丟\n就請對方回報一聲「收到」"),
+  hk(95, 200, ASK, "但每寄一份都停下來等\n不是很慢嗎？"),
   st(0, T.one, ASK, "你傳出一張照片\n它會拆成一封封編號的小信"),
   st(T.one, 300, ASK, "最單純的寄法：寄一封\n等「回條」回來，再寄下一封"),
-  st(300, T.pin, ASK, "信和回條在路上時\n小點只能乾等"),
-  st(T.pin, T.name, PIN, "其實不用等\n先連續寄出一批"),
+  st(300, T.pin, ASK, "信和回條在路上時\n你的電腦只能「乾等」"),
+  st(T.pin, T.name, PIN, "其實不用等\n先連續寄出「一批」"),
   st(T.name, T.slide, PIN, "還沒等到回條，最多能先寄幾封\n這個範圍叫「視窗」"),
   st(T.slide, T.flow, PIN, "每回來一張回條\n視窗往前滑，再寄一封"),
   st(T.flow, T.size, PIN, "路上一直有信在跑\n就不會白白空等"),
@@ -184,6 +200,7 @@ const Photo: React.FC = () => (
 // The road between the dot and the server
 // ---------------------------------------------------------------------------
 const HERO = { x: 150, y: 720 };
+const HERO_SIZE = 120;
 const SERVER: BuildingSpec = { x: 880, y: 720, width: 280, ports: ["收件"] };
 const ROAD = { from: 270, to: 690, out: 660, back: 790 };
 
@@ -225,16 +242,15 @@ const Trips: React.FC<{ f: number; trips: Trip[] }> = ({ f, trips }) => (
 // Hook: letter out, receipt back, and a lot of waiting
 // ---------------------------------------------------------------------------
 const Hook: React.FC = () => {
-  const f = useCurrentFrame();
-  const trips = [trip(1, 14, 34), trip(2, 90, 34)];
-  const waiting = f >= 85;
+  const f = Math.max(0, useCurrentFrame() - LENS_IN);
+  const trips = [trip(1, 14, 38), trip(2, 104, 38)];
   return (
     <Scene duration={LEN.hook + XFADE}>
       <Road />
       <Server face="(・ω・)" />
       <Trips f={f} trips={trips} />
-      <Hero x={HERO.x} y={HERO.y} face={waiting ? "(-_-;)" : "(・ω・)"} tilt={waiting ? 8 : 0} />
-      <At x={540} y={1150} scale={pop(f, 95)}>
+      <Hero3D {...HERO} size={HERO_SIZE} beats={[[0, "calm"], [LENS_IN + 100, "worried"]]} />
+      <At x={540} y={1150} scale={pop(f, 108)}>
         <Tag text="寄 → 等 → 寄 → 等 → …" accent size={52} />
       </At>
     </Scene>
@@ -385,21 +401,31 @@ const Limits: React.FC<{ f: number }> = ({ f }) => (
   </div>
 );
 
+// What he feels, by story beat.
+const MOODS: [number, Mood][] = [
+  [0, "calm"], [300, "worried"], [T.pin, "wonder"], [T.pin + 40, "sure"], [T.slide, "happy"], [T.size, "wonder"], [T.smaller, "sure"],
+];
+
 const Stage: React.FC = () => {
-  const f = useCurrentFrame();
+  const frame = useCurrentFrame();
+  const f = KEY_POINT.beatAt(frame);
   const batch = f >= T.pin;
   const sizing = f >= T.size;
   const trips = batch ? BATCH_TRIPS : ONE_TRIPS;
   const arrived = trips.reduce((a, t) => Math.max(a, inside(f, t.there, t.there + 14) ? 1 - fade(f, t.there, t.there + 14) : 0), 0);
-  const waiting = !batch && ONE_TRIPS.some((t) => inside(f, t.out + 20, t.back));
-  const heroFace = f < T.one ? "(・ω・)" : batch ? (f >= T.slide ? "(＾▽＾)" : "(・ω・)!") : waiting ? "(-_-;)" : "(・ω・)";
   const queueIn = fade(f, T.split + 26, T.split + 34);
   return (
     <AbsoluteFill>
       <AbsoluteFill style={{ opacity: 1 - fade(f, T.summary, T.summary + 14) }}>
         <Road opacity={fade(f, 60, 80)} />
         <Server face="(・ω・)" glow={arrived} />
-        <Hero {...HERO} face={heroFace} tilt={waiting ? 8 : 0} />
+        <Hero3D
+          {...HERO}
+          size={HERO_SIZE}
+          beats={MOODS.map(([t, mood]) => [KEY_POINT.on(t), mood] as const)}
+          tricks={ONE_TRIPS.map((t) => [t.out + 16, t.back, "loading"] as const)} // waits for each receipt
+          opacity={KEY_POINT.heroOpacity(frame)}
+        />
         <Trips f={f} trips={trips} />
 
         {f < T.split + 34 && (
@@ -421,6 +447,9 @@ const Stage: React.FC = () => {
         {sizing && <Limits f={f} />}
       </AbsoluteFill>
       {f >= T.summary && <Summary frame={f - T.summary} />}
+
+      {/* the answer in one line, before how big the window gets */}
+      <KeyPoint hold={KEY_POINT} text={"不用每封都等回條\n先寄「一批」，邊收邊寄"} act="cheer" />
     </AbsoluteFill>
   );
 };
@@ -438,6 +467,7 @@ const Summary: React.FC<{ frame: number }> = ({ frame }) => (
       <MonoLabel>// Pin it down</MonoLabel>
       <div style={{ marginTop: 20, fontFamily: FONTS.body, fontWeight: 700, fontSize: 72, color: COLORS.fg }}>視窗，讓路上不空著</div>
     </div>
+    <HeroSitting x={810} ground={232} at={20} from={frame} until={LEN.stage - BLOCKS_CUT - KEY_POINT.on(T.summary)} />
     <div style={{ marginTop: 70, display: "flex", flexDirection: "column", gap: 32 }}>
       {SUMMARY.map((row, i) => (
         <div
@@ -554,47 +584,47 @@ const Race: React.FC = () => {
 };
 
 // ---------------------------------------------------------------------------
-// Sound (existing sound effects; the track is scripts/make-window-bgm.py)
+// Sound
 // ---------------------------------------------------------------------------
-const SFX = [
-  { file: "pop.wav", at: AT.intro + 4, volume: 0.45 },
-  { file: "confirm.wav", at: AT.intro + 22, volume: 0.35 },
-  { file: "click.wav", at: AT.hook + 14, volume: 0.5 },
-  { file: "pop.wav", at: AT.hook + 95, volume: 0.4 },
+const SFX: Sfx[] = [
+  ...heroSounds({ hook: AT.hook, point: S0 + KEY_POINT.at, build: AT.build, end: AT.end }),
+  { file: "click.wav", at: H0 + 14, volume: 0.5 },
+  { file: "pop.wav", at: H0 + 108, volume: 0.4 },
   { file: "pop.wav", at: S0 + 4, volume: 0.35 },
-  { file: "click.wav", at: S0 + T.split + 28, volume: 0.45 },
+  { file: "click.wav", at: S0 + KEY_POINT.on(T.split + 28), volume: 0.45 },
   ...ONE_TRIPS.flatMap((t) => [
-    { file: "click.wav", at: S0 + t.out, volume: 0.5 },
-    { file: "pop.wav", at: S0 + t.back, volume: 0.35 },
+    { file: "click.wav", at: S0 + KEY_POINT.on(t.out), volume: 0.5 },
+    { file: "pop.wav", at: S0 + KEY_POINT.on(t.back), volume: 0.35 },
   ]),
-  ...BATCH_TRIPS.slice(0, WINDOW).map((t) => ({ file: "click.wav", at: S0 + t.out, volume: 0.45 })),
-  { file: "confirm.wav", at: S0 + T.name, volume: 0.35 },
-  ...BATCH_TRIPS.slice(0, WINDOW).map((t) => ({ file: "pop.wav", at: S0 + t.back, volume: 0.4 })),
-  { file: "pop.wav", at: S0 + LIMITS[0].at, volume: 0.35 },
-  { file: "pop.wav", at: S0 + LIMITS[1].at, volume: 0.35 },
-  { file: "confirm.wav", at: S0 + T.smaller + 12, volume: 0.4 },
-  { file: "success.wav", at: S0 + T.summary + 10, volume: 0.4 },
+  ...BATCH_TRIPS.slice(0, WINDOW).map((t) => ({ file: "click.wav", at: S0 + KEY_POINT.on(t.out), volume: 0.45 })),
+  { file: "confirm.wav", at: S0 + KEY_POINT.on(T.name), volume: 0.35 },
+  ...BATCH_TRIPS.slice(0, WINDOW).map((t) => ({ file: "pop.wav", at: S0 + KEY_POINT.on(t.back), volume: 0.4 })),
+  { file: "pop.wav", at: S0 + KEY_POINT.on(LIMITS[0].at), volume: 0.35 },
+  { file: "pop.wav", at: S0 + KEY_POINT.on(LIMITS[1].at), volume: 0.35 },
+  { file: "confirm.wav", at: S0 + KEY_POINT.on(T.smaller + 12), volume: 0.4 },
+  { file: "success.wav", at: S0 + KEY_POINT.on(T.summary + 10), volume: 0.4 },
   { file: "click.wav", at: B0 + RACE, volume: 0.6 },
   { file: "success.wav", at: B0 + RACE + Math.round(WINDOWED[99] * FPS), volume: 0.45 },
   { file: "confirm.wav", at: B0 + raceEnd, volume: 0.45 },
-  { file: "pop.wav", at: AT.end, volume: 0.4 },
 ];
 
 export const WindowShort: React.FC = () => (
   <StoryShort
     marks={{ hook: AT.hook, pin: S0 + T.pin, build: AT.build, end: AT.end }}
     captions={CAPTIONS}
-    music="window-bgm.mp3" // scripts/make-window-bgm.py (synthesized, free to use)
+    music="window-bgm.wav" // scripts/make-story-bgm.mjs, synthesized, free to use
     sfx={SFX}
+    hero3d
+    cuts={<HeroCuts hook={AT.hook} build={AT.build} />}
   >
-    <Sequence durationInFrames={LEN.intro + XFADE}>
-      <EpisodeOpener episode={6} title={"資料要來回確認\n為什麼不會「很慢」？"} duration={LEN.intro + XFADE} />
+    <Sequence durationInFrames={LEN.intro}>
+      <HeroOpener episode={6} title={"資料要來回確認\n為什麼不會「很慢」？"} />
     </Sequence>
     <Sequence from={AT.hook} durationInFrames={LEN.hook + XFADE}>
       <Hook />
     </Sequence>
-    <Sequence from={AT.stage} durationInFrames={LEN.stage + XFADE}>
-      <Scene duration={LEN.stage + XFADE}>
+    <Sequence from={AT.stage} durationInFrames={LEN.stage}>
+      <Scene duration={LEN.stage} fadeOut={false}>
         <Stage />
       </Scene>
     </Sequence>
@@ -608,6 +638,7 @@ export const WindowShort: React.FC = () => (
         titleSize={76}
         subtitle="路上突然塞車，寄信的人怎麼知道要慢下來？"
         chips={["先寄一批", "收回條", "視窗往前滑"]}
+        hero3d
       />
     </Sequence>
   </StoryShort>

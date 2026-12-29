@@ -1,15 +1,33 @@
 # AckShort 實測證據
 
-狀態：**尚未實測**。`run_experiment.py` 已寫好，但執行 `sudo python3` 時被這次 Claude 執行環境的權限規則擋下，因此沒有 `tcpdump_raw.txt`、`server_output.txt`、`versions.txt`。片中「約 0.2 秒」仍是 PR 說明記載的上次實測，未經本次重跑確認。
+狀態：已實測。片中卡片的數字都取自這裡的原始輸出。
 
-## 執行步驟
+| 檔案 | 內容 |
+| --- | --- |
+| `run_experiment.py` | 建立兩個 network namespace，在中間轉送封包，並丟掉第一個有資料的封包 |
+| `tcpdump_1.txt`～`tcpdump_3.txt` | 三輪的原始輸出，寄件端擷取 |
+| `result.json` | 三輪的時間與軟體版本 |
 
-需求：Linux、root、iptables、tcpdump、Python 3。
+## 條件與結果
+
+寄出 100 位元組，第一次寄出的封包在路上丟掉，其他封包照常轉送，不加延遲。兩端都是 Linux 核心真正的 TCP，重寄的時機由核心決定。
+
+| 片中的說法 | 三輪結果 |
+| --- | --- |
+| 寄出第 1～100 個位元組，沒收到 | `seq 1:101` 第一次寄出後被丟掉 |
+| 約 0.2 秒後重寄，收到了 | 三輪都在 0.205 秒後再寄一次 `seq 1:101`，收件端收滿 100 位元組 |
+| 回條：下一個請寄第 101 個 | 三輪都隨即收到 `ack 101` |
+
+## 限制
+
+- 丟封包由程式模擬，不是真實網路。
+- 約 0.2 秒是這個環境的結果。往返時間或作業系統不同，等待時間就會不同。
+- 一次只寄一個封包。實際 TCP 可以同時有很多封包在路上。
+
+## 重跑
+
+需要 Linux、root、iproute2、tcpdump、`/dev/net/tun`，約 10 秒。
 
 ```text
 sudo python3 docs/evidence/AckShort/run_experiment.py
 ```
-
-腳本依序啟動本機 server（127.0.0.1:4000）與 tcpdump（`-i lo -n -tt`），客戶端連線後加入 iptables 規則丟掉長度 120 以上的資料包，寄 100 位元組，0.1 秒後刪除規則。結果寫入同資料夾：`tcpdump_raw.txt`、`server_output.txt`、`versions.txt`。
-
-跑完後請核對：同一段 `seq 1:101` 是否出現兩次、間隔秒數、之後是否有 `ack 101`。數字不同，就修改 `src/shorts/ack/AckShort.tsx` 的 `RECORD` 卡片。

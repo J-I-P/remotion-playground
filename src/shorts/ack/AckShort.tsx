@@ -1,6 +1,6 @@
 // "下載到一半網路抖了一下，檔案為什麼沒缺一塊？" — Ask why #05, a story Short about
-// TCP acknowledgements (ACK) and retransmission. Same world as #03/#04: the orange
-// dot, a computer as a building, a port as a numbered window, a program as a clerk.
+// TCP acknowledgements (ACK) and retransmission. Same world as #03/#04: the hero
+// (the viewer's own computer, never named on screen), a computer as a building, a port as a numbered window, a program as a clerk.
 // Ask why (one letter lost on the way — how does the sender know?)
 // → Pin it down (the window stamps a receipt; no receipt before the timer
 //   runs out = send the same letter again)
@@ -11,8 +11,8 @@
 // - one letter at a time; real TCP may have many segments in flight and uses
 //   cumulative ACKs ("I have everything before byte N").
 // - the retransmission timer is drawn as a clock; its length is not a number
-//   in the story (RFC 6298 allows 1 s minimum, Linux uses a smaller floor, the
-//   demo saw ~0.2 s on loopback).
+//   in the story (RFC 6298 suggests at least 1 s, Linux waits less: the demo
+//   saw about 0.2 s).
 // - the letter, stamp and receipt are the story; a real ACK is a packet header.
 import React from "react";
 import { AbsoluteFill, Sequence, useCurrentFrame } from "remotion";
@@ -22,10 +22,14 @@ import { Cross } from "../https-lock/props";
 import { Building, type BuildingSpec, Clerk, PortLetter, windowXY } from "../port/props";
 import { fade, inside, lerp, pop, prog, timeline, type XY } from "../../story/anim";
 import { type Caption, Highlighted } from "../../story/Captions";
-import { At, Hero } from "../../story/cast";
+import { At } from "../../story/cast";
 import { EndCard } from "../../story/EndCard";
-import { EpisodeOpener, OPENER_FRAMES } from "../../story/EpisodeOpener";
-import { StoryShort } from "../../story/StoryShort";
+import { BLOCKS_CUT, HeroCuts, heroSounds, holdFor, KeyPoint, LENS_IN } from "../../story/hero3d/episode";
+import { Hero3D } from "../../story/hero3d/Hero3D";
+import { HeroSitting } from "../../story/hero3d/kit";
+import type { Mood } from "../../story/hero3d/model";
+import { HERO_OPENER_FRAMES, HeroOpener } from "../../story/hero3d/opener";
+import { type Sfx, StoryShort } from "../../story/StoryShort";
 
 export const FPS = 30;
 
@@ -49,28 +53,30 @@ const Tag: React.FC<{ text: string; accent?: boolean; size?: number }> = ({ text
 
 // Beats inside the stage (frames from the start of the stage scene).
 const T = {
-  bgEnd: 150, // background: connection is ready, data goes as letters
-  send1: [150, 205], // letter ① goes to the window
-  stamp1: 215, // the window stamps a receipt
-  rcpt1: [225, 280], // receipt flies back
-  got1: 285,
-  askEnd: 330, // Ask why → Pin it down
-  send2: [340, 395], // letter ② goes... and falls on the way
-  lost: 372,
-  noRcpt: 410, // nobody got it: no receipt
-  waitFrom: 420, // sender waits, clock runs
-  timeout: 540, // clock rings
-  resend: [555, 610], // same letter again
-  stamp2: 620,
-  rcpt2: [630, 685],
-  got2: 690,
-  summary: 760,
+  send1: [150, 215], // letter ① goes to the window
+  stamp1: 225, // the window stamps a receipt (Ask why → Pin it down)
+  rcpt1: [250, 315], // receipt flies back
+  got1: 320,
+  second: 365,
+  send2: [375, 440], // letter ② goes... and falls on the way
+  lost: 412,
+  noRcpt: 450, // nobody got it: no receipt
+  waitFrom: 535, // sender waits, clock runs
+  timeout: 660, // clock rings
+  resend: [685, 750], // same letter again
+  stamp2: 760,
+  rcpt2: [785, 850],
+  got2: 855,
+  summary: 930,
 };
 
+// The answer in one line plays here, before the summary.
+const KEY_POINT = holdFor(T.summary);
+
 const LEN = {
-  intro: OPENER_FRAMES,
-  hook: 150,
-  stage: 1010,
+  intro: HERO_OPENER_FRAMES,
+  hook: 180 + LENS_IN,
+  stage: T.summary + KEY_POINT.len + 270,
   build: 600,
   end: 180,
 };
@@ -93,26 +99,26 @@ const XFADE = 10;
 // ---------------------------------------------------------------------------
 // Captions
 // ---------------------------------------------------------------------------
-const H0 = AT.hook;
+const H0 = AT.hook + LENS_IN;
 const S0 = AT.stage;
 const st = (from: number, to: number, label: string, text: string): Caption => ({
-  from: S0 + from,
-  to: S0 + to,
+  from: S0 + KEY_POINT.on(from),
+  to: S0 + KEY_POINT.until(to),
   label,
   text,
 });
 const ASK = "// Ask why";
 const PIN = "// Pin it down";
 const CAPTIONS: Caption[] = [
-  { from: H0, to: H0 + 70, label: ASK, text: "下載到一半\n網路抖了一下" },
-  { from: H0 + 70, to: S0, label: ASK, text: "有一封信掉了\n檔案為什麼沒缺一塊？" },
+  { from: H0, to: H0 + 75, label: ASK, text: "下載到一半\n網路抖了一下" },
+  { from: H0 + 75, to: S0, label: ASK, text: "有一封信掉了\n檔案為什麼沒缺一塊？" },
   st(0, T.send1[0], ASK, "兩台電腦先連好線\n資料會切成一封封小信寄出"),
   st(T.send1[0], T.stamp1, ASK, "第一封信\n送到窗口了"),
-  st(T.stamp1, T.askEnd, PIN, "窗口收到就蓋章\n寄回一張「回條」（ACK）"),
-  st(T.askEnd, T.lost, PIN, "第二封信\n在路上掉了"),
-  st(T.lost, T.waitFrom, PIN, "窗口沒收到\n當然也沒有回條"),
-  st(T.waitFrom, T.timeout, PIN, "小點開始計時\n等不到回條"),
-  st(T.timeout, T.resend[1], PIN, "時間到\n同一封信再寄一次"),
+  st(T.stamp1, T.second, PIN, "窗口收到就蓋章\n寄回一張「回條」（ACK）"),
+  st(T.second, T.noRcpt, PIN, "第二封信\n在路上「掉了」"),
+  st(T.noRcpt, T.waitFrom, PIN, "窗口沒收到\n當然也沒有回條"),
+  st(T.waitFrom, T.timeout, PIN, "電腦開始「計時」\n等不到回條"),
+  st(T.timeout, T.resend[1], PIN, "時間到\n同一封信「再寄一次」"),
   st(T.resend[1], T.summary, PIN, "這次到了，回條也回來了\n所以檔案不會缺一塊"),
   ...BUILD_CAPTIONS(),
 ];
@@ -138,7 +144,7 @@ const HOOK_HERO = { x: 220, y: 1080 };
 const HOOK_SHOP: BuildingSpec = { x: 760, y: 1080, width: 440, ports: ["443"] };
 
 const Hook: React.FC = () => {
-  const f = useCurrentFrame();
+  const f = Math.max(0, useCurrentFrame() - LENS_IN);
   const win = windowXY(HOOK_SHOP, 0);
   const send = prog(f, [24, 80]);
   const from: XY = { x: HOOK_HERO.x + 60, y: HOOK_HERO.y + 130 };
@@ -167,7 +173,12 @@ const Hook: React.FC = () => {
           <Tag text="信掉了，怎麼補？" accent />
         </At>
       )}
-      <Hero x={HOOK_HERO.x} y={HOOK_HERO.y} face={wonder ? "(・_・;)" : "(・ω・)"} tilt={wonder ? 8 : 0} />
+      {/* walks off to his place on the stage */}
+      <Hero3D
+        {...lerp(HOOK_HERO, HERO, prog(f, [152, 178]))}
+        size={160 + (HERO_SIZE - 160) * prog(f, [152, 178])}
+        beats={[[0, "calm"], [LENS_IN + 70, "alarmed"], [LENS_IN + 105, "wonder"]]}
+      />
     </Scene>
   );
 };
@@ -176,6 +187,12 @@ const Hook: React.FC = () => {
 // The stage
 // ---------------------------------------------------------------------------
 const HERO = { x: 240, y: 800 };
+const HERO_SIZE = 130;
+// What he feels, by story beat.
+const MOODS: [number, Mood][] = [
+  [0, "calm"], [T.got1, "happy"], [T.second, "calm"], [T.lost, "alarmed"], [T.noRcpt, "worried"], [T.waitFrom, "wonder"],
+  [T.timeout, "alarmed"], [T.resend[0], "calm"], [T.got2, "happy"],
+];
 const SHOP: BuildingSpec = { x: 740, y: 800, width: 440, ports: ["443"] };
 const SHOP_IP = "203.0.113.10";
 
@@ -196,17 +213,22 @@ const Timer: React.FC<{ p: number; ring: boolean }> = ({ p, ring }) => {
         strokeDashoffset={C * (1 - p)}
         transform="rotate(-90)"
       />
-      <text textAnchor="middle" y={16} fontSize={44} fill={COLORS.fg} fontFamily={FONTS.body} fontWeight={700}>
-        {ring ? "!" : "⏱"}
-      </text>
+      {ring ? (
+        <text textAnchor="middle" y={18} fontSize={52} fill={COLORS.fg} fontFamily={FONTS.body} fontWeight={700}>
+          !
+        </text>
+      ) : (
+        <line y2={-34} stroke={COLORS.fg} strokeWidth={7} strokeLinecap="round" transform={`rotate(${360 * p})`} />
+      )}
     </svg>
   );
 };
 
 const Stage: React.FC = () => {
-  const f = useCurrentFrame();
+  const frame = useCurrentFrame();
+  const f = KEY_POINT.beatAt(frame);
   const r = (a: number, b: number) => inside(f, a, b);
-  const dim = 1 - fade(f, T.summary, T.summary + 15);
+  const dim = 1 - fade(frame, KEY_POINT.at, KEY_POINT.at + 6); // the key point card takes over
   const win = windowXY(SHOP, 0);
   const wave = (a: number) => Math.sin(fade(f, a - 8, a + 22) * Math.PI);
 
@@ -227,22 +249,7 @@ const Stage: React.FC = () => {
   const rc2 = lerp(to, back, prog(f, T.rcpt2), 40);
 
   const waitP = fade(f, T.waitFrom, T.timeout);
-  const clerkFace = f < T.stamp1 ? "(・ω・)" : f < T.askEnd ? "(・ω・)b" : f < T.resend[1] ? "(・ω・)?" : "(・ω・)b";
-  const heroFace =
-    f < T.send1[0]
-      ? "(・ω・)"
-      : f < T.got1
-        ? "(・ω・)?"
-        : f < T.askEnd
-          ? "(＾▽＾)"
-          : f < T.noRcpt
-            ? "(・_・;)"
-            : f < T.timeout
-              ? "(・_・?)"
-              : f < T.got2
-                ? "(・ω・)"
-                : "(＾▽＾)";
-
+  const clerkFace = f < T.stamp1 ? "(・ω・)" : f < T.second ? "(・ω・)b" : f < T.resend[1] ? "(・ω・)?" : "(・ω・)b";
   return (
     <AbsoluteFill>
       <AbsoluteFill style={{ opacity: dim }}>
@@ -268,11 +275,9 @@ const Stage: React.FC = () => {
         {r(T.send1[0] - 8, T.stamp1) && (
           <At x={l1.x} y={l1.y} scale={pop(f, T.send1[0] - 8) * 0.8}>
             <PortLetter to="shop.example" ip={SHOP_IP} port="443" />
-          </At>
-        )}
-        {r(T.send1[0] - 8, T.send1[0] + 30) && (
-          <At x={HERO.x + 60} y={HERO.y - 150} scale={pop(f, T.send1[0] - 8)} opacity={1 - fade(f, T.send1[0] + 18, T.send1[0] + 30)}>
-            <Tag text="第 1 封" />
+            <div style={{ position: "absolute", top: "100%", left: 0, right: 0, marginTop: 14, display: "flex", justifyContent: "center" }}>
+              <Tag text="第 1 封" size={34} />
+            </div>
           </At>
         )}
 
@@ -298,11 +303,9 @@ const Stage: React.FC = () => {
             rotate={fall * 50}
           >
             <PortLetter to="shop.example" ip={SHOP_IP} port="443" />
-          </At>
-        )}
-        {r(T.send2[0] - 8, T.send2[0] + 30) && (
-          <At x={HERO.x + 60} y={HERO.y - 150} scale={pop(f, T.send2[0] - 8)} opacity={1 - fade(f, T.send2[0] + 18, T.send2[0] + 30)}>
-            <Tag text="第 2 封" />
+            <div style={{ position: "absolute", top: "100%", left: 0, right: 0, marginTop: 14, display: "flex", justifyContent: "center" }}>
+              <Tag text="第 2 封" size={34} />
+            </div>
           </At>
         )}
         {r(T.lost, T.waitFrom + 40) && (
@@ -330,11 +333,9 @@ const Stage: React.FC = () => {
         {r(T.resend[0] - 8, T.stamp2) && (
           <At x={l3.x} y={l3.y} scale={pop(f, T.resend[0] - 8) * 0.8}>
             <PortLetter to="shop.example" ip={SHOP_IP} port="443" />
-          </At>
-        )}
-        {r(T.resend[0] - 8, T.resend[0] + 30) && (
-          <At x={HERO.x + 60} y={HERO.y - 150} scale={pop(f, T.resend[0] - 8)} opacity={1 - fade(f, T.resend[0] + 18, T.resend[0] + 30)}>
-            <Tag text="第 2 封（再寄）" accent />
+            <div style={{ position: "absolute", top: "100%", left: 0, right: 0, marginTop: 14, display: "flex", justifyContent: "center" }}>
+              <Tag text="第 2 封（再寄）" accent size={34} />
+            </div>
           </At>
         )}
         {r(T.stamp2, T.got2 + 10) && (
@@ -348,10 +349,12 @@ const Stage: React.FC = () => {
           </At>
         )}
 
-        <Hero {...HERO} face={heroFace} tilt={heroFace === "(・_・?)" ? 8 : 0} />
+        <Hero3D {...HERO} size={HERO_SIZE} beats={MOODS} tricks={[[T.waitFrom, T.timeout, "loading"]]} />
       </AbsoluteFill>
 
       {f >= T.summary && <Summary frame={f - T.summary} />}
+
+      <KeyPoint hold={KEY_POINT} text={"收到，就回「回條」\n沒回條，就「再寄一次」"} act="sit" />
     </AbsoluteFill>
   );
 };
@@ -371,6 +374,7 @@ const Summary: React.FC<{ frame: number }> = ({ frame }) => (
         回條與重寄
       </div>
     </div>
+    <HeroSitting x={770} ground={232} at={20} from={frame} until={LEN.stage - BLOCKS_CUT - KEY_POINT.on(T.summary)} />
     <div style={{ marginTop: 70, display: "flex", flexDirection: "column", gap: 32 }}>
       {SUMMARY.map((row, i) => (
         <div
@@ -417,25 +421,23 @@ const Summary: React.FC<{ frame: number }> = ({ frame }) => (
 );
 
 // ---------------------------------------------------------------------------
-// Build it. Real run (Linux, kernel 7.0.0-1021-aws, tcpdump 4.99.6, Python 3.14),
-// with a small TCP server on 127.0.0.1:4000 and a client that connects, then
-//   sudo iptables -I INPUT -i lo -p tcp --dport 4000 -m length --length 120: -j DROP
-// sends 100 bytes, and removes the rule 0.1 s later. tcpdump runs on lo and sees
-// the packet leave (before the INPUT rule drops it), so it shows both the first
-// send and the retransmission. The earlier run (PR description) saw seq 1:101 at
-// +0.000 s and +0.201 s, then ack 101. NOT YET RERUN: docs/evidence/AckShort/
-// has the script but no measured output, so "約 0.2 秒" below is unverified.
+// Build it. Three real runs (Linux 6.18, real kernel TCP on both ends) in
+// docs/evidence/AckShort/: the first packet with data is dropped on the way, the
+// kernel sends the same bytes 1-100 again after 0.205 s, and the receipt says
+// ack 101. Rerun the experiment before changing any number here.
 // ---------------------------------------------------------------------------
 // The screen is a Chinese card (no commands, no seq/ack, no English log).
-// The numbers on it must come from the rerun in docs/evidence/AckShort/.
 const RECORD = [
   { tag: "①", text: "寄出第 1～100 個位元組", result: "沒收到", ok: false },
   { tag: "②", text: "約 0.2 秒後重寄", result: "收到了", ok: true },
   { tag: "③", text: "回條：下一個請寄第 101 個", result: "", ok: true },
 ] as const;
 
-const RecordCard: React.FC<{ upTo: number }> = ({ upTo }) => {
+const ROWS_AT = BUILD.map(([name], i) => BUILD_AT[name] + (i ? 8 : 24));
+
+const RecordCard: React.FC = () => {
   const f = useCurrentFrame();
+  const upTo = ROWS_AT.filter((at) => f >= at).length - 1;
   return (
     <Scene duration={LEN.build + XFADE}>
       <div style={{ position: "absolute", top: 440, left: 60, right: 60 }}>
@@ -450,7 +452,7 @@ const RecordCard: React.FC<{ upTo: number }> = ({ upTo }) => {
               <div
                 key={r.tag}
                 style={{
-                  opacity: fade(f, i === upTo ? 8 : 0, i === upTo ? 20 : 1) * (lit ? 1 : 0.6),
+                  opacity: fade(f, ROWS_AT[i], ROWS_AT[i] + 12) * (lit ? 1 : 0.6),
                   display: "flex",
                   alignItems: "center",
                   gap: 24,
@@ -473,57 +475,62 @@ const RecordCard: React.FC<{ upTo: number }> = ({ upTo }) => {
           })}
         </div>
       </div>
+      <Hero3D
+        x={540}
+        y={1330}
+        size={200}
+        opacity={fade(f, 50, 62)}
+        beats={[[0, "worried"], [ROWS_AT[1], "wonder"], [ROWS_AT[1] + 60, "sure"], [ROWS_AT[2] + 12, "happy"]]}
+      />
     </Scene>
   );
 };
 
 // ---------------------------------------------------------------------------
-// Sound (existing sound effects and the #03 track; no new audio assets)
+// Sound
 // ---------------------------------------------------------------------------
-const SFX = [
-  { file: "pop.wav", at: AT.intro + 4, volume: 0.45 },
-  { file: "confirm.wav", at: AT.intro + 22, volume: 0.35 },
-  { file: "click.wav", at: AT.hook + 24, volume: 0.6 }, // send
-  { file: "alert.wav", at: AT.hook + 70, volume: 0.35 }, // lost
+const SFX: Sfx[] = [
+  ...heroSounds({ hook: AT.hook, point: S0 + KEY_POINT.at, build: AT.build, end: AT.end }),
+  { file: "click.wav", at: H0 + 24, volume: 0.6 }, // send
+  { file: "alert.wav", at: H0 + 70, volume: 0.35 }, // lost
   { file: "pop.wav", at: S0 + 24, volume: 0.3 },
-  { file: "click.wav", at: S0 + T.send1[0], volume: 0.5 }, // ①
-  { file: "pop.wav", at: S0 + T.stamp1, volume: 0.4 }, // stamp
-  { file: "confirm.wav", at: S0 + T.got1, volume: 0.4 }, // receipt back
-  { file: "click.wav", at: S0 + T.send2[0], volume: 0.5 }, // ②
-  { file: "alert.wav", at: S0 + T.lost, volume: 0.4 }, // lost
-  { file: "pop.wav", at: S0 + T.waitFrom, volume: 0.3 },
-  { file: "alert.wav", at: S0 + T.timeout, volume: 0.4 }, // timer rings
-  { file: "click.wav", at: S0 + T.resend[0], volume: 0.5 }, // again
-  { file: "pop.wav", at: S0 + T.stamp2, volume: 0.4 },
-  { file: "success.wav", at: S0 + T.got2, volume: 0.45 },
-  { file: "success.wav", at: S0 + T.summary + 10, volume: 0.4 },
+  { file: "click.wav", at: S0 + KEY_POINT.on(T.send1[0]), volume: 0.5 }, // ①
+  { file: "pop.wav", at: S0 + KEY_POINT.on(T.stamp1), volume: 0.4 }, // stamp
+  { file: "confirm.wav", at: S0 + KEY_POINT.on(T.got1), volume: 0.4 }, // receipt back
+  { file: "click.wav", at: S0 + KEY_POINT.on(T.send2[0]), volume: 0.5 }, // ②
+  { file: "alert.wav", at: S0 + KEY_POINT.on(T.lost), volume: 0.4 }, // lost
+  { file: "pop.wav", at: S0 + KEY_POINT.on(T.waitFrom), volume: 0.3 },
+  { file: "alert.wav", at: S0 + KEY_POINT.on(T.timeout), volume: 0.4 }, // timer rings
+  { file: "click.wav", at: S0 + KEY_POINT.on(T.resend[0]), volume: 0.5 }, // again
+  { file: "pop.wav", at: S0 + KEY_POINT.on(T.stamp2), volume: 0.4 },
+  { file: "success.wav", at: S0 + KEY_POINT.on(T.got2), volume: 0.45 },
+  { file: "success.wav", at: S0 + KEY_POINT.on(T.summary + 10), volume: 0.4 },
   { file: "confirm.wav", at: AT.build + BUILD_AT.receipt + 20, volume: 0.45 },
-  { file: "pop.wav", at: AT.end, volume: 0.4 },
 ];
 
 export const AckShort: React.FC = () => (
   <StoryShort
-    marks={{ hook: AT.hook, pin: S0 + T.askEnd, build: AT.build, end: AT.end }}
+    marks={{ hook: AT.hook, pin: S0 + T.stamp1, build: AT.build, end: AT.end }}
     captions={CAPTIONS}
-    music="port-bgm.wav" // reused from #03 (scripts/make-port-bgm.py, synthesized, free to use)
+    music="ack-bgm.wav" // scripts/make-story-bgm.mjs, synthesized, free to use
     sfx={SFX}
+    hero3d
+    cuts={<HeroCuts hook={AT.hook} build={AT.build} />}
   >
-    <Sequence durationInFrames={LEN.intro + XFADE}>
-      <EpisodeOpener episode={5} title={"網路抖了一下\n檔案為什麼沒缺一塊？"} duration={LEN.intro + XFADE} />
+    <Sequence durationInFrames={LEN.intro}>
+      <HeroOpener episode={5} title={"網路抖了一下\n檔案為什麼沒缺一塊？"} />
     </Sequence>
     <Sequence from={AT.hook} durationInFrames={LEN.hook + XFADE}>
       <Hook />
     </Sequence>
-    <Sequence from={AT.stage} durationInFrames={LEN.stage + XFADE}>
-      <Scene duration={LEN.stage + XFADE}>
+    <Sequence from={AT.stage} durationInFrames={LEN.stage}>
+      <Scene duration={LEN.stage} fadeOut={false}>
         <Stage />
       </Scene>
     </Sequence>
-    {BUILD.map(([name, len], i) => (
-      <Sequence key={name} from={AT.build + BUILD_AT[name]} durationInFrames={len + XFADE}>
-        <RecordCard upTo={i} />
-      </Sequence>
-    ))}
+    <Sequence from={AT.build} durationInFrames={LEN.build + XFADE}>
+      <RecordCard />
+    </Sequence>
     <Sequence from={AT.end}>
       <EndCard
         duration={LEN.end}
@@ -531,6 +538,7 @@ export const AckShort: React.FC = () => (
         titleSize={68}
         subtitle="每封信都要等回條，不是很慢嗎？"
         chips={["ACK", "計時器", "重寄"]}
+        hero3d
       />
     </Sequence>
   </StoryShort>
