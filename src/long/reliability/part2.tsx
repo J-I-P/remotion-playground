@@ -49,7 +49,7 @@ export const Congestion: React.FC = () => {
           ))}
         </Plot>
         <T x={px(start, 0.44)} y={236} size={46} color={ORANGE} opacity={br(on(4, 0.7))}>21 個被丟掉</T>
-        {[["10", 0.06], ["20", 0.16], ["40", 0.27]].map(([v, t]) => <T key={v} x={px(start, t as number)} y={py(start, Number(v)) - 66} size={40} mono align="center" opacity={br(on(3, Number(t) * 3))}>{v as string}</T>)}
+        {[["10", 0.06], ["20", 0.16], ["40", 0.27]].map(([v, t]) => <T key={v} x={px(start, t as number)} y={py(start, Number(v)) - 66} size={40} mono align="center" opacity={br(v === "40" ? on(4, 0.1) : on(3, Number(t) * 3))}>{v as string}</T>)}
         <div style={{ opacity: br(on(5)) }}>
           <Box x={1010} y={560} w={600} h={150} hot><T x={300} y={44} size={40} align="center">知道滿了，已經晚了一趟</T></Box>
         </div>
@@ -86,7 +86,7 @@ export const Congestion: React.FC = () => {
       <Show f={f} a={on(12)} b={on(15)}>
         <T x={960} y={170} size={54} align="center">{f < on(14) ? "掉包 = 隊伍已經滿了" : "緩衝區越大，等得越久"}</T>
         <Svg>
-          {Array.from({ length: f < on(14) ? 14 : 14 + Math.round(14 * prog(f, [on(14), on(14, 0.6)])) }, (_, i) => (
+          {Array.from({ length: f < on(14) ? 14 : 14 + Math.round(9 * prog(f, [on(14), on(14, 0.6)])) }, (_, i) => (
             <rect key={i} x={1240 - i * 44} y={400} width={34} height={90} rx={8} fill={FG} opacity={fade(f, on(12) + i * 3, on(12) + i * 3 + 5)} />
           ))}
           <path d="M1290 360 v60 h340 m-340 110 v-60 h340" stroke={BLUE} strokeWidth={6} fill="none" />
@@ -97,8 +97,8 @@ export const Congestion: React.FC = () => {
       </Show>
       <Show f={f} a={on(15)} b={on(17)}>
         <T x={960} y={160} size={64} align="center" color={ORANGE}>BBR</T>
-        <Box x={260} y={300} w={560} h={220} opacity={br(on(15, 0.5))}><T x={280} y={34} size={38} align="center" color={BLUE}>最近量到最快的速度</T><T x={280} y={106} size={56} align="center">頻寬</T></Box>
-        <Box x={1100} y={300} w={560} h={220} opacity={br(on(15, 0.8))}><T x={280} y={34} size={38} align="center" color={BLUE}>最近量到最短的來回</T><T x={280} y={106} size={56} align="center">RTT</T></Box>
+        <Box x={260} y={300} w={560} h={220} opacity={br(on(15, 0.3))}><T x={280} y={34} size={38} align="center" color={BLUE}>最近量到最快的速度</T><T x={280} y={106} size={56} align="center">頻寬</T></Box>
+        <Box x={1100} y={300} w={560} h={220} opacity={br(on(15, 0.55))}><T x={280} y={34} size={38} align="center" color={BLUE}>最近量到最短的來回</T><T x={280} y={106} size={56} align="center">RTT</T></Box>
         <T x={960} y={360} size={80} align="center" opacity={br(on(16))}>×</T>
         <T x={960} y={620} size={64} align="center" opacity={br(on(16, 0.4))}>= 路上裝得下的量</T>
         <Source>draft-ietf-ccwg-bbr：BBR.bdp = BBR.bw × BBR.min_rtt</Source>
@@ -112,7 +112,7 @@ export const Congestion: React.FC = () => {
             >
               <rect x={px(whole, 4)} y={whole.y} width={px(whole, 10) - px(whole, 4)} height={whole.h} fill="rgba(255,255,255,0.07)" />
             </Plot>
-            <T x={px(whole, 7)} y={240} size={34} align="center">1.5 Mbps</T>
+            <T x={px(whole, 7)} y={440} size={34} align="center">1.5 Mbps</T>
             <Legend x={1130} y={150} items={[[BLUE, "CUBIC"], [ORANGE, "BBR"]]} />
             <Source>實測：路口最多排 100 個，第 4 到 10 秒變窄</Source>
           </Show>
@@ -137,7 +137,7 @@ export const Congestion: React.FC = () => {
         </Show>
       </Show>
       <Show f={f} a={on(18)} b={len}>
-        <T x={960} y={330} size={64} align="center">寄多少：用猜的，猜得越來越好</T>
+        <T x={960} y={330} size={64} align="center">寄多少：只能用猜的</T>
         <T x={960} y={500} size={64} align="center" color={ORANGE} opacity={br(on(18, 0.5))}>還有一種等待，跟路寬無關</T>
       </Show>
     </>
@@ -209,7 +209,7 @@ export const Blocking: React.FC = () => {
           <>
             <T x={val(14)} y={230 + h * (1 - 50 / 360) - 56} size={36} mono align="center" opacity={br(on(6))}>50 ms</T>
             <T x={val(19)} y={230 + h * (1 - 190 / 360) - 58} size={40} mono align="center" color={ORANGE} opacity={br(on(6, 0.4))}>190 ms</T>
-            <T x={val(21)} y={300} size={40} color={WAITING} opacity={br(on(7))}>沒掉，也被扣住</T>
+            <T x={val(20.6)} y={230 + h * (1 - 150 / 360) - 70} size={40} color={WAITING} opacity={br(on(7))}>沒掉，也被扣住</T>
           </>
         )}
         {f >= on(8) && f < on(9) && (

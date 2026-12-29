@@ -79,7 +79,7 @@ export const Box: React.FC<{ x: number; y: number; w: number; h: number; hot?: b
   <div
     style={{
       position: "absolute", left: x, top: y, width: w, height: h, boxSizing: "border-box", borderRadius: r, backgroundColor: fill, opacity,
-      border: `3px ${dashed ? "dashed" : "solid"} ${hot ? ORANGE : "rgba(255,255,255,0.18)"}`,
+      border: `3px ${dashed ? "dashed" : "solid"} ${hot ? ORANGE : dashed ? "rgba(255,255,255,0.4)" : "rgba(255,255,255,0.18)"}`,
     }}
   >
     {children}
@@ -205,7 +205,7 @@ export const Source: React.FC<{ children: string }> = ({ children }) => (
 // ---- the frame around every chapter ----
 export const ChapterHead: React.FC<{ n: number; title: string }> = ({ n, title }) => {
   const f = useCurrentFrame();
-  const o = Math.min(fade(f, 0, 8), 1 - fade(f, 40, 50));
+  const o = Math.min(fade(f, 0, 8), 1 - fade(f, 30, 40));
   if (o <= 0) return null;
   return (
     <AbsoluteFill style={{ opacity: o }}>
