@@ -7,6 +7,7 @@ import { PORT_FRAMES, PortShort } from "./shorts/port/PortShort";
 import { TCP_FRAMES, TcpShort } from "./shorts/tcp/TcpShort";
 import { ACK_FRAMES, AckShort } from "./shorts/ack/AckShort";
 import { WINDOW_FRAMES, WindowShort } from "./shorts/window/WindowShort";
+import { CONGESTION_FRAMES, CongestionShort } from "./shorts/congestion/CongestionShort";
 
 // Episode data holds React components (the phone screens), which can't go
 // through Composition props, so each episode gets a tiny wrapper.
@@ -76,6 +77,15 @@ export const RemotionRoot: React.FC = () => {
         id="WindowShort"
         component={WindowShort}
         durationInFrames={WINDOW_FRAMES}
+        fps={SHORT_FPS}
+        width={1080}
+        height={1920}
+      />
+      {/* Story Short #07: how does a computer know the network is jammed? (TCP congestion control) */}
+      <Composition
+        id="CongestionShort"
+        component={CongestionShort}
+        durationInFrames={CONGESTION_FRAMES}
         fps={SHORT_FPS}
         width={1080}
         height={1920}
