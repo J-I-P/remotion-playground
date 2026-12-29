@@ -166,7 +166,10 @@ def tcp_first(ready, cert, tls):
         c = ctx.wrap_socket(c, server_side=True)
     c.recv(100)
     c.sendall(b"y" * 100)
-    c.recv(1)
+    try:
+        c.recv(1)
+    except OSError:  # 寄件端量完就關閉，沒讀完的資料會讓核心回 RST，不影響計時
+        pass
     c.close()
     s.close()
 

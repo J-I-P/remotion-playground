@@ -1,0 +1,85 @@
+{
+  "one_way_ms": 50.0,
+  "first_byte_ms": {
+    "tcp": [
+      202.2,
+      201.3,
+      201.4
+    ],
+    "tcp_tls": [
+      449.8,
+      447.4,
+      448.1
+    ],
+    "quic": [
+      208.9,
+      210.5,
+      208.4
+    ]
+  },
+  "streams": {
+    "count": 150,
+    "streams": 5,
+    "chunk_bytes": 1000,
+    "every_ms": 20.0,
+    "dropped_chunks": [
+      31,
+      77,
+      123
+    ],
+    "rounds": {
+      "tcp": [
+        {
+          "max_ms": 179.5,
+          "median_ms": 50.4,
+          "over_70ms": 18,
+          "over_70ms_not_dropped": 15,
+          "over_70ms_in_other_streams": 12
+        },
+        {
+          "max_ms": 182.6,
+          "median_ms": 50.5,
+          "over_70ms": 18,
+          "over_70ms_not_dropped": 15,
+          "over_70ms_in_other_streams": 12
+        },
+        {
+          "max_ms": 181.7,
+          "median_ms": 50.4,
+          "over_70ms": 18,
+          "over_70ms_not_dropped": 15,
+          "over_70ms_in_other_streams": 12
+        }
+      ],
+      "quic": [
+        {
+          "max_ms": 173.3,
+          "median_ms": 50.8,
+          "over_70ms": 6,
+          "over_70ms_not_dropped": 3,
+          "over_70ms_in_other_streams": 0
+        },
+        {
+          "max_ms": 174.1,
+          "median_ms": 50.8,
+          "over_70ms": 6,
+          "over_70ms_not_dropped": 3,
+          "over_70ms_in_other_streams": 0
+        },
+        {
+          "max_ms": 174.9,
+          "median_ms": 50.8,
+          "over_70ms": 6,
+          "over_70ms_not_dropped": 3,
+          "over_70ms_in_other_streams": 0
+        }
+      ]
+    }
+  },
+  "versions": {
+    "kernel": "6.18.44-fc-v5796",
+    "python": "3.13.18",
+    "openssl": "OpenSSL 3.5.9 29 Sep 2026",
+    "aioquic": "1.10.0"
+  }
+}

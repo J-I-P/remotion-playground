@@ -9,6 +9,7 @@ import { ACK_FRAMES, AckShort } from "./shorts/ack/AckShort";
 import { WINDOW_FRAMES, WindowShort } from "./shorts/window/WindowShort";
 import { CONGESTION_FRAMES, CongestionShort } from "./shorts/congestion/CongestionShort";
 import { ORDER_FRAMES, OrderShort } from "./shorts/order/OrderShort";
+import { RELIABILITY_FRAMES, ReliabilityLong } from "./long/reliability/ReliabilityLong";
 import { UDP_FRAMES, UdpShort } from "./shorts/udp/UdpShort";
 
 // Episode data holds React components (the phone screens), which can't go
@@ -20,6 +21,8 @@ const AutoBookkeepingShort: React.FC = () => (
 export const RemotionRoot: React.FC = () => {
   return (
     <>
+      {/* Landscape, 10+ minutes. */}
+      <Composition id="ReliabilityLong" component={ReliabilityLong} durationInFrames={RELIABILITY_FRAMES} fps={30} width={1920} height={1080} />
       {/* Step-by-step Short template; one Composition per episode. */}
       <Composition
         id="AutoBookkeepingShort"

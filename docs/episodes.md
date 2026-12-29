@@ -15,5 +15,6 @@
 | Ask why 08・TCP 序號 | 信的順序亂了，照片為什麼沒拼錯？ | OrderShort | [Issue #54](https://github.com/J-I-P/remotion-playground/issues/54) | 待確認 |
 | Ask why 09・UDP | 視訊卡了一下，漏掉的畫面為什麼不補？ | UdpShort | [Issue #55](https://github.com/J-I-P/remotion-playground/issues/55) | 待確認 |
 | 橫式寓言 01・燈塔上的抄寫員 | 長期金鑰外洩後，過去的通訊還安全嗎？ | ForwardSecrecyEp01A / B | [分支 commit](https://github.com/J-I-P/remotion-playground/commit/ec3e821) | 待確認 |
+| 橫式長片・可靠的代價 | 同樣 100 個封包，為什麼一個要 10 秒，一個只要 0.46 秒？ | ReliabilityLong | [Issue #58](https://github.com/J-I-P/remotion-playground/issues/58) | 待確認 |
 
 本表只記錄做過的題目與來源連結，供去重使用，不寫進度。進度看 Issue 與 PR，排程與發布看 Project。Claude 在製作 PR 中新增或更新本集，附選題 Issue 或來源。只有作者確認或取得公開連結才記為已發布。資料有落差時以實際分支、PR 與作者決定為準。
