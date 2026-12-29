@@ -36,7 +36,7 @@ const EPISODES = {
   // src/shorts/udp/UdpShort.tsx
   udp: { hook: 92, stage: 325, tamper: 555, pin: 845, stings: [965, 1255], build: 1775, end: 2456, total: 2636, seed: 8 },
   // src/long/upload/UploadCallLong.tsx: 12 minutes, so encode the wav to mp3 (see the README there)
-  "upload-call": { cold: 845, hook: 1055, stage: 1133, tamper: 3170, pin: 5629, stings: [5581, 11501, 16487], build: 11549, end: 20656, total: 20863, seed: 7, calm: [[7900, 9300], [16535, 18200], [20003, 20656]] },
+  "upload-call": { cold: 845, hook: 1055, stage: 1133, tamper: 3143, pin: 5602, stings: [5554, 11461, 16454], build: 11509, end: 20616, total: 20823, seed: 7, calm: [[7873, 9273], [16502, 18167], [19971, 20616]] },
 };
 const name = process.argv[2];
 const ep = EPISODES[name];

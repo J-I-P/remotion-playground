@@ -219,14 +219,14 @@ export const Ending: React.FC = () => {
       </Show>
       <Show f={f} a={on(4)} b={on(5)}>
         <T x={960} y={150} size={64} align="center" color={BLUE}>不要只問：它有多快？</T>
-        <T x={960} y={265} size={110} align="center" color={ORANGE} opacity={fade(f, part(4, 2), part(4, 2) + 10)}>我在排誰的隊？</T>
+        <T x={960} y={265} size={110} align="center" color={ORANGE} opacity={fade(f, part(4, 2), part(4, 2) + 10)}>前面排了誰？</T>
       </Show>
       <Show f={f} a={on(5)}>
         <div style={{ position: "absolute", left: 0, right: 0, top: 170, display: "flex", justifyContent: "center" }}><Logo variant="stacked" height={210} /></div>
         <T x={960} y={450} size={136} align="center" color={FG}>塞車時，慢在<span style={{ color: ORANGE }}>排隊</span>。</T>
         <div style={{ position: "absolute", left: 0, right: 0, top: 730, textAlign: "center", opacity: fade(f, on(5) + 40, on(5) + 55) }}>
           <MonoLabel size={30}>Ask why. Pin it down. Build it.</MonoLabel>
-          <T x={960} y={56} size={46} align="center">你最近好奇的「為什麼」是什麼？留言告訴我</T>
+          <T x={960} y={56} size={46} align="center">你最近好奇的「為什麼」是什麼？歡迎留言</T>
         </div>
       </Show>
     </>

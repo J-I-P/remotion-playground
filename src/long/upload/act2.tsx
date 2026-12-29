@@ -122,8 +122,8 @@ export const Why: React.FC = () => {
       </Show>
       <Show f={f} a={on(12)} b={on(14)}>
         <T x={960} y={190} size={60} align="center">把兩件事放在一起</T>
-        <Card x={170} y={350} w={740} h={330} who="上傳的電腦" says={f < part(13, 0) ? "先送，再看" : "有封包掉了\n我才會退"} size={60} />
-        <Card x={1010} y={350} w={740} h={330} who="路口" says={f < part(13, 1) ? "先讓它們等" : "排滿了\n我才會丟"} hot={f >= part(13, 1)} size={60} />
+        <Card x={170} y={350} w={740} h={330} who="上傳的電腦" says={f < part(13, 0) ? "先送，再看" : "有封包掉了\n才會退"} size={60} />
+        <Card x={1010} y={350} w={740} h={330} who="路口" says={f < part(13, 1) ? "先讓它們等" : "排滿了\n才會丟"} hot={f >= part(13, 1)} size={60} />
       </Show>
       <Show f={f} a={on(14)} b={on(16)}>
         <Road shot={at(grow, f - on(14) + 40)} hot={fade(f, on(14), off(14))} queue={f > part(15, 1) ? undefined : "一直往上堆"}>

@@ -1,4 +1,4 @@
-// "有人上傳，我的視訊為什麼就卡？" A landscape film about one idea: when a road is
+// "有人上傳，視訊為什麼就卡？" A landscape film about one idea: when a road is
 // jammed, the time goes into queueing. The words and the timing live in
 // script.ts, the measurements in measured.ts.
 import React from "react";

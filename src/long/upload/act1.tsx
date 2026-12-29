@@ -84,7 +84,7 @@ export const Cold: React.FC = () => {
         <Call stuck={stuck && f < on(2, 0.12) ? true : f >= on(3)} face={f < stop ? (Math.floor(f / 9) % 2 ? "・∀・" : "・o・") : f < on(2, 0.3) ? "・o・" : f < on(3) ? "・﹏・" : "・o・"} bob={f < stop ? 6 * Math.sin(f / 7) : 0} />
         <Bubble x={1500} y={300} right text="那下週二可以嗎？" hot f={f} a={on(2)} b={part(2, 1) - 6} />
         <Bubble x={230} y={250} text="……嗯？喔，可以！" f={f} a={on(2, 0.36)} b={part(2, 1) + 6} />
-        <Bubble x={1560} y={250} right text="我是說……" hot f={f} a={part(2, 1) + 6} b={on(2, 0.78)} />
+        <Bubble x={1560} y={250} right text="那個……" hot f={f} a={part(2, 1) + 6} b={on(2, 0.78)} />
         <Bubble x={230} y={300} text="還是你……" f={f} a={part(2, 1) + 12} b={on(2, 0.78)} />
         <Bubble x={1500} y={300} right text="你先講！" hot f={f} a={on(2, 0.8)} b={on(3)} size={52} />
         <Bubble x={230} y={250} text="你先講！" f={f} a={on(2, 0.8)} b={on(3)} size={52} />
