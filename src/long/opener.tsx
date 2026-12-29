@@ -150,7 +150,7 @@ export const LongOpener: React.FC<{
           size={SIZE}
           {...moodAt(f, [[0, "calm"], [ASK, "wonder"], [JUMP - 6, "happy"], [JUMP + 14, "calm"]])}
           markScale={kf(f, [[ASK - 2, 1], [ASK + 5, 1.5], [ASK + 11, 1.1], [ASK + 17, 1.2], [JUMP - 6, 1.2], [JUMP, 1]])}
-          hop={steps.hop * moving + 3.3 * Math.sin(go * Math.PI)}
+          hop={steps.hop * moving + 1.9 * Math.sin(go * Math.PI)}
           lean={steps.lean * moving + 0.12 * Math.sin((f - 130) / 7) * fade(f, 130, 140) * (1 - fade(f, JUMP - 14, JUMP - 6))}
           squash={kf(f, [[WALK - 2, 0], [WALK + 3, 0.7], [WALK + 9, 0], [JUMP - 8, 0], [JUMP - 2, 1], [JUMP + 4, -0.5], [OPENER_FRAMES - 8, -0.3], [OPENER_FRAMES - 4, 1], [OPENER_FRAMES, 0]])}
           yaw={kf(f, [[WALK - 4, 0.95], [WALK + 8, -0.35], [JUMP - 8, -0.35], [JUMP + 2, -0.8], [OPENER_FRAMES - 8, -0.8], [OPENER_FRAMES, 0.4]])}
