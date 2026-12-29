@@ -1,6 +1,6 @@
-// The opener for long landscape films. The hero walks the whole film first: a
-// road runs across the wide frame, the title lands word by word as he passes
-// under it. At the far end his mark turns into a "?", the question appears
+// The opener for long landscape films. The hero covers the whole film first:
+// a road runs across the wide frame, he rolls in as a ball, pops up on his legs
+// halfway and walks on, and the title lands word by word as he passes under it. At the far end his mark turns into a "?", the question appears
 // under the title, and the stops along the road get their words, one hit after another. Then the road folds up into the progress bar at the top right and he
 // jumps to his corner, so the first scene starts with both in place.
 // The held moment (COVER_FRAME) is laid out to work as the video's cover too (LongThumbnail).
@@ -28,6 +28,8 @@ const ORANGE = COLORS.accent;
 const TRACK = "rgba(255,255,255,0.16)";
 const ROAD = { x: 160, w: 1600, y: 830, h: 16 };
 const SIZE = 200;
+const STAND = 36; // the ball stops halfway and pops up on his legs
+const STROLL = 46; // he walks on
 const WALK = 104; // he arrives
 const ASK = 112;
 const HIT = 130; // the first word lands on the road
@@ -39,6 +41,7 @@ const WORD = { max: 36, min: 30, rows: 2 };
 const EVERY = 7; // frames between words, at most; many stops go faster
 const FOLD = 204; // the road leaves
 const JUMP = 210;
+const MID_X = 800;
 const END_X = 1706;
 // The title sits left of where he stops, on one or two lines, as big as fits.
 const TITLE = { x: ROAD.x, y: 205, w: 1400, h: 430, max: 250, min: 100, line: 1.2 };
@@ -48,7 +51,10 @@ const width = (t: string) => [...t].reduce((n, c) => n + em(c), 0);
 const wordFits = (label: string, room: number, size: number) =>
   label.split("\n").reduce((n, part) => n + Math.ceil(width(part) / Math.floor(room / size)), 0) <= WORD.rows;
 
-const walkX = (f: number) => interpolate(f, [0, WALK], [-140, END_X], { ...clamp, easing: Easing.out(Easing.sin) });
+const walkX = (f: number) =>
+  f < STROLL
+    ? interpolate(f, [0, STAND], [-140, MID_X], { ...clamp, easing: Easing.out(Easing.quad) })
+    : interpolate(f, [STROLL, WALK], [MID_X, END_X], { ...clamp, easing: Easing.inOut(Easing.sin) });
 const passes = (x: number) => {
   for (let f = 0; f < WALK; f++) if (walkX(f) >= x) return f;
   return WALK;
@@ -70,8 +76,8 @@ export const LongOpener: React.FC<LongOpenerProps & { still?: number; road?: boo
   const frame = useCurrentFrame();
   const f = still ?? frame;
   const x = walkX(f);
-  const steps = walk(f, 6);
-  const moving = 1 - fade(f, WALK - 8, WALK);
+  const steps = walk(f - STROLL, 6);
+  const moving = fade(f, STROLL, STROLL + 5) - fade(f, WALK - 8, WALK);
   const fold = prog(f, [FOLD, FOLD + 26]);
   const go = interpolate(f, [JUMP, OPENER_FRAMES - 4], [0, 1], { ...clamp, easing: Easing.inOut(Easing.quad) });
   const out = 1 - fade(f, FOLD - 4, FOLD + 8);
@@ -217,11 +223,12 @@ export const LongOpener: React.FC<LongOpenerProps & { still?: number; road?: boo
           size={SIZE}
           {...moodAt(f, [[0, "calm"], [ASK, "wonder"], [JUMP - 6, "happy"], [JUMP + 14, "calm"]])}
           markScale={kf(f, [[ASK - 2, 1], [ASK + 5, 1.5], [ASK + 11, 1.1], [ASK + 17, 1.2], [JUMP - 6, 1.2], [JUMP, 1]])}
-          hop={steps.hop * moving + 1.9 * Math.sin(go * Math.PI)}
-          lean={steps.lean * moving + 0.12 * Math.sin((f - 130) / 7) * fade(f, 130, 140) * (1 - fade(f, JUMP - 14, JUMP - 6))}
-          squash={kf(f, [[WALK - 2, 0], [WALK + 3, 0.7], [WALK + 9, 0], [JUMP - 8, 0], [JUMP - 2, 1], [JUMP + 4, -0.5], [OPENER_FRAMES - 8, -0.3], [OPENER_FRAMES - 4, 1], [OPENER_FRAMES, 0]])}
-          yaw={kf(f, [[WALK - 4, 0.95], [WALK + 8, -0.35], [JUMP - 8, -0.35], [JUMP + 2, -0.8], [OPENER_FRAMES - 8, -0.8], [OPENER_FRAMES, 0.4]])}
-          legs={{ left: { swing: (steps.legs?.left?.swing ?? 0) * moving, lift: (steps.legs?.left?.lift ?? 0) * moving }, right: { swing: (steps.legs?.right?.swing ?? 0) * moving, lift: (steps.legs?.right?.lift ?? 0) * moving } }}
+          roll={(MID_X - Math.min(x, MID_X)) / (SIZE / 2)} // without slipping, so he stops face up
+          hop={steps.hop * moving + 0.75 * Math.sin(fade(f, STAND, STAND + 9) * Math.PI) + 1.9 * Math.sin(go * Math.PI)}
+          lean={steps.lean * moving + kf(f, [[STAND - 8, 0], [STAND - 2, -0.16], [STAND + 5, 0]]) + 0.12 * Math.sin((f - 130) / 7) * fade(f, 130, 140) * (1 - fade(f, JUMP - 14, JUMP - 6))}
+          squash={kf(f, [[STAND - 5, 0], [STAND, 0.9], [STAND + 4, -0.6], [STAND + 9, 0.6], [STAND + 13, 0], [WALK - 2, 0], [WALK + 3, 0.7], [WALK + 9, 0], [JUMP - 8, 0], [JUMP - 2, 1], [JUMP + 4, -0.5], [OPENER_FRAMES - 8, -0.3], [OPENER_FRAMES - 4, 1], [OPENER_FRAMES, 0]])}
+          yaw={kf(f, [[STAND, 0.1], [STAND + 10, 0.95], [WALK - 4, 0.95], [WALK + 8, -0.35], [JUMP - 8, -0.35], [JUMP + 2, -0.8], [OPENER_FRAMES - 8, -0.8], [OPENER_FRAMES, 0.4]])}
+          legs={{ grow: pop(f, STAND), left: { swing: (steps.legs?.left?.swing ?? 0) * moving, lift: (steps.legs?.left?.lift ?? 0) * moving }, right: { swing: (steps.legs?.right?.swing ?? 0) * moving, lift: (steps.legs?.right?.lift ?? 0) * moving } }}
           arms={moving > 0.05 ? steps.arms : undefined}
         />
       </div>

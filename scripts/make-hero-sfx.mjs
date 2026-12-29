@@ -110,9 +110,11 @@ tone(at(46), 0.15, (t) => 320 + 1400 * t, (t) => 0.18 * Math.exp(-t / 0.06)); //
 [1046.5, 1318.5].forEach((n, i) => bell(at(61 + i * 4), n, 0.12)); // sends a heart
 save("end");
 
-// The long films' opener (src/long/opener.tsx): he walks the road, then it folds away.
+// The long films' opener (src/long/opener.tsx): he rolls in, stands up and walks the road, then it folds away.
 begin(8.4);
-for (let i = 0; i < 17; i++) tone(at(3 + i * 6), 0.06, (t) => 190 - 900 * t, (t) => 0.13 * Math.exp(-t / 0.02)); // steps
+tone(0, at(36), (t) => 150 - 60 * t + 28 * Math.sin(t * (46 - 14 * t)), (t) => 0.14 * Math.min(1, t / 0.1) * (1 - t / at(36)), [1, 0.4]); // rolls in, slowing down
+tone(at(37), 0.26, (t) => 300 + 1500 * t, (t) => 0.2 * Math.exp(-t / 0.09), [1, 0.2]); // pops up on his legs
+for (let i = 0; i < 10; i++) tone(at(47 + i * 6), 0.06, (t) => 190 - 900 * t, (t) => 0.13 * Math.exp(-t / 0.02)); // steps
 tone(at(112), 0.42, (t) => 260 + 900 * t + 45 * Math.sin(t * 75), (t) => 0.3 * Math.exp(-t / 0.16), [1, 0.25]); // "?" springs up
 [783.99, 1046.5].forEach((n) => bell(at(119), n, 0.15)); // the question
 whoosh(at(204), 0.9, 1.4); // the road folds up
