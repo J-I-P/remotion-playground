@@ -85,7 +85,8 @@ const CELLS = Array.from({ length: 9 * 16 }, (_, i) => {
   const x = (i % 9) * CELL;
   const y = Math.floor(i / 9) * CELL;
   const far = Math.hypot(x + 60 - HIT.x, y + 60 - HIT.y) / CELL;
-  return { x, y, far, bright: far > 3.2 && random(`cell-${i}`) < 0.1 }; // none behind him, he is orange too
+  const behindMark = Math.abs(x + 60 - HIT.x) < CELL * 1.5 && y < HIT.y;
+  return { x, y, far, bright: far > 3.2 && !behindMark && random(`cell-${i}`) < 0.1 }; // none behind him or his mark, they are orange too
 });
 const HeroBlocks: React.FC = () => {
   const f = useCurrentFrame();
@@ -115,8 +116,8 @@ const HeroBlocks: React.FC = () => {
         y={HIT.y - size / 2 - 1300 * (drop + leave)}
         size={size}
         mood="happy"
-        marked={false}
         shadow={drop + leave < 0.01}
+        sway={kf(f, [[land, 0], [land + 4, 0.35], [land + 9, -0.25], [land + 15, 0.1], [land + 21, 0], [35, 0], [40, -0.2], [46, 0.15]])} // the mark wobbles as he lands
         squash={kf(f, [[land - 3, -0.6], [land, 0], [land + 3, 1.6], [land + 9, -0.4], [land + 14, 0], [34, 0], [39, 1.3], [44, -0.8]])}
       />
     </AbsoluteFill>

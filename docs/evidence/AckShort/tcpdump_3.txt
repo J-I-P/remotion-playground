@@ -1,0 +1,10 @@
+1798511396.385473 IP 10.99.0.1.58718 > 10.99.0.2.4000: Flags [S], seq 1878133909, win 64240, options [mss 1460,sackOK,TS val 1787149066 ecr 0,nop,wscale 10], length 0
+1798511396.385596 IP 10.99.0.2.4000 > 10.99.0.1.58718: Flags [S.], seq 35074995, ack 1878133910, win 65160, options [mss 1460,sackOK,TS val 3396728860 ecr 1787149066,nop,wscale 10], length 0
+1798511396.385621 IP 10.99.0.1.58718 > 10.99.0.2.4000: Flags [.], ack 1, win 63, options [nop,nop,TS val 1787149066 ecr 3396728860], length 0
+1798511396.685925 IP 10.99.0.1.58718 > 10.99.0.2.4000: Flags [P.], seq 1:101, ack 1, win 63, options [nop,nop,TS val 1787149366 ecr 3396728860], length 100
+1798511396.891048 IP 10.99.0.1.58718 > 10.99.0.2.4000: Flags [P.], seq 1:101, ack 1, win 63, options [nop,nop,TS val 1787149572 ecr 3396728860], length 100
+1798511396.891191 IP 10.99.0.2.4000 > 10.99.0.1.58718: Flags [.], ack 101, win 64, options [nop,nop,TS val 3396729366 ecr 1787149572], length 0
+1798511397.391516 IP 10.99.0.2.4000 > 10.99.0.1.58718: Flags [F.], seq 1, ack 101, win 64, options [nop,nop,TS val 3396729866 ecr 1787149572], length 0
+1798511397.391588 IP 10.99.0.1.58718 > 10.99.0.2.4000: Flags [F.], seq 101, ack 2, win 63, options [nop,nop,TS val 1787150072 ecr 3396729866], length 0
+1798511397.391687 IP 10.99.0.2.4000 > 10.99.0.1.58718: Flags [.], ack 102, win 64, options [nop,nop,TS val 3396729866 ecr 1787150072], length 0
+

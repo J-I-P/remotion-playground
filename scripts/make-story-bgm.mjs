@@ -1,7 +1,6 @@
 // Background music for the story Shorts, synthesized from scratch: sine waves
 // and noise only, no samples, so it is free to use anywhere. This is the
-// channel's original track (make-port-bgm.py and its siblings, which needed
-// numpy and ffmpeg), note for note, set to each episode's own timeline. It is
+// channel's original track, note for note, set to each episode's own timeline. It is
 // one piece from start to end: never cut it or jump in it at a scene change.
 // Needs nothing but Node.
 //
@@ -20,10 +19,14 @@ const EPISODES = {
   "https-lock": { hook: 92, stage: 380, tamper: 680, pin: 830, stings: [2055, 2205], build: 2510, twist: 2840, end: 3080, total: 3260, seed: 7 },
   // src/shorts/dns/DnsShort.tsx
   dns: { hook: 92, stage: 320, tamper: 435, pin: 630, stings: [712, 3045], build: 3310, end: 3760, total: 3940, seed: 7 },
-  // src/shorts/port/PortShort.tsx (port-bgm.wav, set to the earlier cut, is still used by AckShort)
+  // src/shorts/port/PortShort.tsx
   "port-short": { hook: 92, stage: 320, tamper: 475, pin: 610, stings: [1238, 2568], build: 3020, end: 3490, total: 3670, seed: 11 },
   // src/shorts/tcp/TcpShort.tsx
   tcp: { hook: 92, stage: 290, tamper: 450, pin: 620, stings: [1625], build: 2090, end: 3060, total: 3240, seed: 11 },
+  // src/shorts/ack/AckShort.tsx
+  ack: { hook: 92, stage: 290, tamper: 702, pin: 515, stings: [950], build: 1590, end: 2190, total: 2370, seed: 11 },
+  // src/shorts/window/WindowShort.tsx
+  window: { hook: 92, stage: 310, tamper: 610, pin: 790, stings: [1000, 1350], build: 1820, end: 2475, total: 2655, seed: 6 },
 };
 const name = process.argv[2];
 const ep = EPISODES[name];
