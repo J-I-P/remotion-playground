@@ -1,5 +1,6 @@
 import { Composition, Still } from "remotion";
 import { LongCover, LongOpenerPreview, LongThumbnail, OPENER_FRAMES, SAMPLE } from "./long/opener";
+import { OPENER, UPLOAD_CALL_FRAMES, UploadCallLong } from "./long/upload/UploadCallLong";
 import { FPS as SHORT_FPS, shortDuration, StepShort } from "./shorts/StepShort";
 import { autoBookkeeping } from "./shorts/episodes/auto-bookkeeping";
 import { HTTPS_LOCK_FRAMES, HttpsLockShort } from "./shorts/https-lock/HttpsLockShort";
@@ -25,6 +26,9 @@ export const RemotionRoot: React.FC = () => {
       <Composition id="LongOpener" component={LongOpenerPreview} defaultProps={SAMPLE} durationInFrames={OPENER_FRAMES} fps={30} width={1920} height={1080} />
       <Still id="LongCover" component={LongCover} defaultProps={SAMPLE} width={1920} height={1080} />
       <Still id="LongThumbnail" component={LongThumbnail} defaultProps={SAMPLE} width={1920} height={1080} />
+      {/* Landscape film: somebody uploads, why does my video call freeze? (queueing) */}
+      <Composition id="UploadCallLong" component={UploadCallLong} durationInFrames={UPLOAD_CALL_FRAMES} fps={30} width={1920} height={1080} />
+      <Still id="UploadCallLongThumbnail" component={LongThumbnail} defaultProps={OPENER} width={1920} height={1080} />
       {/* Step-by-step Short template; one Composition per episode. */}
       <Composition
         id="AutoBookkeepingShort"

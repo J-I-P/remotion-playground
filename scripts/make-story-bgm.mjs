@@ -14,6 +14,8 @@ import { writeFileSync } from "node:fs";
 // at `stage`. `tamper`: the first thing goes wrong, two falling notes and the
 // drums rest. `stings`: short stops with a low note. `twist` (optional): drums
 // out, a held chord.
+// `calm` (optional): stretches with keys, bass and pad only, so a long film breathes.
+// `cold` (optional): a scene before the opener, over a quiet pad. The opener starts here.
 const EPISODES = {
   // src/shorts/https-lock/HttpsLockShort.tsx
   "https-lock": { hook: 92, stage: 380, tamper: 680, pin: 830, stings: [2055, 2205], build: 2510, twist: 2840, end: 3080, total: 3260, seed: 7 },
@@ -33,6 +35,8 @@ const EPISODES = {
   order: { hook: 92, stage: 325, tamper: 625, pin: 745, stings: [865, 1115], build: 1770, end: 2390, total: 2570, seed: 7 },
   // src/shorts/udp/UdpShort.tsx
   udp: { hook: 92, stage: 325, tamper: 555, pin: 845, stings: [965, 1255], build: 1775, end: 2456, total: 2636, seed: 8 },
+  // src/long/upload/UploadCallLong.tsx: 12 minutes, so encode the wav to mp3 (see the README there)
+  "upload-call": { cold: 845, hook: 1055, stage: 1133, tamper: 3170, pin: 5629, stings: [5581, 11501, 16487], build: 11549, end: 20003, total: 20863, seed: 7, calm: [[7900, 9300], [16535, 18200]] },
 };
 const name = process.argv[2];
 const ep = EPISODES[name];
@@ -41,7 +45,10 @@ if (!ep) throw new Error(`Which episode? ${Object.keys(EPISODES).join(", ")}`);
 const SR = 44100;
 const sec = (frame) => frame / 30;
 const [HOOK, STAGE, TAMPER, PIN, BUILD, TWIST, END, DUR] = [ep.hook, ep.stage, ep.tamper, ep.pin, ep.build, ep.twist ?? ep.end, ep.end, ep.total].map(sec);
+const OPEN = sec(ep.cold ?? 0);
 const STINGS = ep.stings.map(sec);
+const CALM = (ep.calm ?? []).map((r) => r.map(sec));
+const calm = (at) => CALM.some(([a, b]) => at >= a && at < b);
 const BEAT = 60 / 96;
 const BAR = 4 * BEAT;
 const N = Math.ceil(DUR * SR);
@@ -122,9 +129,15 @@ const CHORDS = [
   [45, [60, 64, 67, 69]],
 ];
 
+// Before the opener: slow, low chords and a lone falling note.
+for (let at = 0, k = 0; at < OPEN - 1; at += 2 * BAR, k++) {
+  const length = Math.min(2 * BAR + 0.4, OPEN - at);
+  pad(at, k % 2 ? [53, 57, 60, 65] : [50, 57, 60, 65], length, 0.05);
+  [[77, 1], [72, 2.5], [69, 5]].forEach(([n, b]) => b * BEAT + 1 < length && pluck(at + b * BEAT, n - (k % 2) * 2, 1, 0.09, b % 2 ? 0.3 : -0.3));
+}
 // Opener: a short brand sting.
-[[67, 0.15], [72, 0.3], [76, 0.45], [79, 0.75]].forEach(([n, at], i) => pluck(at, n, 0.8, 0.2, -0.3 + 0.2 * i));
-pad(0, [60, 64, 67, 74], HOOK + 0.3, 0.035);
+[[67, 0.15], [72, 0.3], [76, 0.45], [79, 0.75]].forEach(([n, at], i) => pluck(OPEN + at, n, 0.8, 0.2, -0.3 + 0.2 * i));
+pad(OPEN, [60, 64, 67, 74], HOOK - OPEN + 0.3, 0.035);
 // Hook: a question that rises and doesn't resolve.
 [[72, 0.3], [74, 0.6], [76, 0.9], [79, 1.5], [77, 2.2], [81, 2.8]].forEach(([n, dt], i) =>
   pluck(HOOK + dt, n, 0.6, 0.2, i % 2 ? 0.3 : -0.3),
@@ -132,7 +145,7 @@ pad(0, [60, 64, 67, 74], HOOK + 0.3, 0.035);
 pad(HOOK, [62, 65, 69, 74], STAGE - HOOK + 0.4, 0.035);
 
 // One groove, bar after bar, from the first scene to the end card.
-const rests = [[TAMPER, TAMPER + BAR * 0.75], ...STINGS.map((at) => [at - 0.1, at + 0.9]), [TWIST, END]]; // drums and tune only
+const rests = [[TAMPER, TAMPER + BAR * 0.75], ...STINGS.map((at) => [at - 0.1, at + 0.9]), [TWIST, END], ...CALM]; // drums and tune only
 const resting = (at) => rests.some(([a, b]) => at >= a && at < b);
 for (let bar = 0; STAGE + bar * BAR < TWIST; bar++) {
   const t = STAGE + bar * BAR;
@@ -153,7 +166,7 @@ for (let bar = 0; STAGE + bar * BAR < TWIST; bar++) {
     hat(tb, 0.045);
     hat(tb + BEAT / 2 + 0.02, 0.03);
   }
-  if (t >= BUILD) {
+  if (t >= BUILD && !calm(t)) {
     const arp = [...chord, chord[1] + 12, chord[2] + 12];
     for (let s = 0; s < 16; s++) pluck(t + (s * BEAT) / 4, arp[s % arp.length] + 12, 0.25, 0.07, s % 2 ? 0.5 : -0.5);
   }
