@@ -34,7 +34,7 @@ const HIT = 130; // the first word lands on the road
 // Sizes always go title > line > words on the road. The line never wraps or shrinks,
 // so it has to be written short. The words wrap first, and only then shrink a little.
 const LINE = 58;
-const WORD = { max: 44, min: 36, rows: 2 };
+const WORD = { max: 36, min: 30, rows: 2 };
 const EVERY = 7; // frames between words, at most; many stops go faster
 const FOLD = 204; // the road leaves
 const JUMP = 210;
@@ -195,7 +195,7 @@ export const LongOpener: React.FC<LongOpenerProps & { still?: number }> = ({ fie
             <div
               style={{
                 position: "absolute", left: w.x - 17, top: ROAD.y + 46, width: rooms[i], whiteSpace: "pre-line", wordBreak: "break-all", fontFamily: FONTS.body, fontWeight: 700, fontSize: word, lineHeight: 1.2,
-                color: w.hot ? ORANGE : COLORS.fg, transformOrigin: "0% 27px", opacity: fade(f, w.at - 3, w.at - 1),
+                color: w.hot ? ORANGE : COLORS.fg, transformOrigin: "0% 22px", opacity: fade(f, w.at - 3, w.at - 1),
                 transform: `scale(${kf(f, [[w.at - 3, 1.8], [w.at, 0.92], [w.at + 3, 1.04], [w.at + 6, 1]])})`,
               }}
             >
