@@ -40,8 +40,8 @@ export const HeroRollIn: React.FC<{ x?: number; y?: number; size?: number }> = (
 };
 
 // --- Transition: rolls across and pulls a curtain over the cut ---------------
-export const WIPE_FRAMES = 36;
-export const WIPE_CUT = 18; // the screen is fully covered here: switch scenes
+export const WIPE_FRAMES = 50;
+export const WIPE_CUT = 26; // the screen is fully covered here: switch scenes
 
 export const HeroWipe: React.FC<{ y?: number; size?: number }> = ({ y = 1080, size = 420 }) => {
   const f = useCurrentFrame();
@@ -180,20 +180,32 @@ export const HeroCarry: React.FC<{
   );
 };
 
-// --- Key point: lands on a card and gives it a thumbs up ---------------------
+// --- Key point: lands on a card, then acts ------------------------------------
+export const POINT_ACTS = {
+  thumb: "sure", // got it
+  cheer: "happy", // good news
+  sit: "calm", // sits on the edge and swings his feet: a calm summary
+  look: "calm", // the magnifier: look closely
+  warn: "alarmed", // careful, a trap
+} as const satisfies Record<string, Mood>;
+export type PointAct = keyof typeof POINT_ACTS;
+
 export const HeroPoint: React.FC<{
   text: string; // \n for line breaks, 「」 for the word to remember
   label?: string;
   y?: number; // top of the card
   size?: number;
-}> = ({ text, label = "// 重點", y = 900, size = 200 }) => {
+  act?: PointAct; // pick the one that fits the line
+}> = ({ text, label = "// 重點", y = 900, size = 200, act: play = "thumb" }) => {
   const f = useCurrentFrame();
   const land = 16;
   const fall = 1 - ease(fade(f, 6, 6 + (land - 6) * 2)) * 2; // speeds up until it lands
   const hop = f < land ? Math.max(0, fall) * 9 : 0;
   const dip = kf(f, [[land - 1, 0], [land + 2, 26], [land + 9, -6], [land + 14, 0]]);
-  const now = moodAt(f, [[0, "calm"], [land + 10, "sure"]]);
-  const act = acting("sure", Math.max(0, f - land - 10));
+  const now = moodAt(f, [[0, "calm"], [land + 10, POINT_ACTS[play]]]);
+  const act = acting(POINT_ACTS[play], Math.max(0, f - land - 10));
+  const sit = play === "sit" ? prog(f, [land + 10, land + 20]) : 0;
+  const kick = (side: number) => ({ swing: 0.35 * sit * Math.sin(f / 5 + side) });
   return (
     <>
       <div
@@ -229,10 +241,41 @@ export const HeroPoint: React.FC<{
           hop={hop + act.hop * 0.6}
           squash={(hop > 0 ? -0.6 : kf(f, [[land - 1, 0], [land + 2, 1.5], [land + 7, -0.4], [land + 11, 0]])) + act.squash * 0.7}
           lean={act.lean}
-          yaw={act.yaw}
+          yaw={play === "look" ? 0.3 * Math.sin(f / 12) : act.yaw}
+          pitch={act.pitch + (play === "look" ? 0.2 * fade(f, land + 10, land + 18) : 0)}
+          trick={play === "look" ? "search" : undefined}
+          morph={play === "look" ? pop(f, land + 10) : 0}
+          legs={{ sit, left: kick(0), right: kick(Math.PI) }}
         />
       )}
     </>
+  );
+};
+
+// --- Sitting on the edge of something, swinging his feet -----------------------
+export const HeroSitting: React.FC<{ x: number; ground: number; size?: number; at?: number; from?: number; until?: number }> = ({
+  x,
+  ground, // y of the surface he sits on
+  size = 150,
+  at = 0,
+  from, // frame to use instead of the current one
+  until = Infinity, // he has jumped out of the frame by then, to turn up in a scene change
+}) => {
+  const now = useCurrentFrame();
+  const f = (from ?? now) - at;
+  const up = until === Infinity ? 0 : prog(f + at, [until - 14, until]);
+  if (f < 0 || up >= 1) return null;
+  const kick = (side: number) => ({ swing: 0.35 * Math.sin(f / 5 + side) });
+  return (
+    <HeroPose
+      x={x}
+      y={ground - size / 2 + 8 - 900 * up}
+      size={size * pop(f, 0) + 1}
+      mood="calm"
+      yaw={-0.25}
+      squash={0.12 * Math.sin(f / 6)}
+      legs={{ sit: 1 - Math.min(1, up * 8), left: kick(0), right: kick(Math.PI) }}
+    />
   );
 };
 

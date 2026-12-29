@@ -229,7 +229,7 @@ export const PortLetter: React.FC<{
 }> = ({ to, ip, port, portReveal = 1, dim = false }) => (
   <div
     style={{
-      width: 300,
+      width: 320,
       padding: "14px 20px",
       boxSizing: "border-box",
       borderRadius: 10,

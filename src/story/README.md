@@ -19,7 +19,7 @@ stage (characters moving through the story), captions and timing.
 
 `hero3d/Hero3D.tsx` is the hero for new episodes. Its body is the dot of the
 "?" or "!" it carries, and that mark can move to its side or turn into other
-things. Finished episodes keep the 2D `Hero` from `cast.tsx`.
+things. The 2D `Hero` in `cast.tsx` is only for older branches.
 
 ```tsx
 <Hero3D
@@ -39,12 +39,18 @@ things. Finished episodes keep the 2D `Hero` from `cast.tsx`.
 
 | Piece | Use it for |
 | --- | --- |
-| `<EpisodeOpener hero3d />` | Opener: rolls in and asks the question. |
-| `HeroWipe` | Scene change. Start it `WIPE_CUT` frames before the cut, for `WIPE_FRAMES`. |
+| `HeroOpener` (`hero3d/opener.tsx`) | Opener: drops in, a big "?" springs up, the question lands, then the "?" becomes a magnifier. `HERO_OPENER_FRAMES` long; play `OPENER_SOUND` with it. |
+| `LensGlass` (`hero3d/transitions.tsx`) | The cut after the opener: its glass grows and opens onto the first scene. Uses the timing and sound of `TRANSITIONS.lens`. |
+| `episode.tsx` (`hero3d/`) | What each episode repeats: `HeroCuts` (both scene changes), `holdFor` + `KeyPoint` (pause the story for a key point card) and `heroSounds`. |
+| `HeroIris` (`hero3d/opener.tsx`) | The other way out of the opener (`exit="iris"`): he jumps at the camera. |
+| `<StoryShort hero3d />` | Top bar where he walks Ask → Pin → Build. Replaces the clock and the bottom bar. |
+| `<EpisodeOpener hero3d />` | The earlier opener: rolls in and asks the question. |
+| `TRANSITIONS` (`hero3d/transitions.tsx`) | Scene changes: `blind`, `lens`, `blocks`. Use very few: the lens after the opener and the blocks into Build it are enough for an episode; let the rest fade or stay on the same stage. Start each one `cut` frames before the scenes switch, for `frames`, with its `sound`. |
+| `HeroWipe` | The earlier scene change; new episodes use `TRANSITIONS`. Start it `WIPE_CUT` frames before the cut, for `WIPE_FRAMES`. |
 | `HeroCarry` | Hops from A to B with anything on its head (a letter, a key…). |
 | `HeroWaiting` | Waiting or stuck: a loading ring while it melts. |
 | `HeroPeek` | A short reminder: leans in from the side with a speech bubble. |
-| `HeroPoint` | Key point: lands on a card, then gives a "b". |
+| `HeroPoint` | Key point: lands on a card, then acts. `act` picks how: `thumb`, `cheer`, `sit`, `look` or `warn`. Match it to the line. |
 | `<EndCard hero3d />` | End card: stands on the comment card with a heart. |
 
 - He stands on short round legs. `legs={null}` gives the plain ball (use it
@@ -58,5 +64,14 @@ things. Finished episodes keep the 2D `Hero` from `cast.tsx`.
 - `HeroPose` places the hero in one exact pose when no piece fits.
 - Colors are flat bands, no gradients (brand rule).
 - Reference clips: `npx remotion studio src/story/hero3d/demo/index.tsx`.
+  `Hero3DElements` plays the shared pieces in the order an episode uses them.
 
-Examples: `src/shorts/https-lock` (#01) and `src/shorts/dns` (#02).
+Examples: `src/shorts/https-lock` (#01), `dns` (#02), `port` (#03) and `tcp` (#04).
+The hero has no name: captions call him 電腦 or 你.
+
+## Music
+
+`node scripts/make-story-bgm.mjs <episode>` writes the channel's one track, set to
+that episode's timeline (put its frames in `EPISODES`). Every episode uses the
+same piece: don't change its key, tempo or chords. Never restart or seek it at a
+scene change: it sounds like the track starts over.

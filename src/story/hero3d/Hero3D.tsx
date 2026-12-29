@@ -10,7 +10,7 @@ import { Hero3DStage, type Mood } from "./model";
 export const HeroPose: React.FC<
   Omit<MarkHeroProps, "x"> & { x: number; y: number; size: number; opacity?: number }
 > = ({ x, y, size, opacity = 1, ...pose }) => {
-  const box = size * 5; // room for jumps and for a mark at its side
+  const box = Math.round(size * 5); // the canvas needs whole pixels. Room for jumps and for a mark at its side
   return (
     <div style={{ position: "absolute", left: x - box / 2, top: y - box / 2, width: box, height: box, opacity }}>
       <Hero3DStage width={box} height={box} size={size}>

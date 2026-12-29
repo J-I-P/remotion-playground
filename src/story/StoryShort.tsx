@@ -6,8 +6,9 @@ import { useFontsSettled } from "../brand/fonts";
 import { StepProgress, TaglineFooter, TopBar } from "../shorts/parts";
 import { fade } from "./anim";
 import { type Caption, StoryCaptions } from "./Captions";
+import { HeroProgress } from "./hero3d/HeroProgress";
 
-export type Sfx = { file: string; at: number; volume: number };
+export type Sfx = { file: string; at: number; volume: number; length?: number }; // length in frames, 30 if left out
 
 export const StoryShort: React.FC<{
   // Frames where each part starts: the story after the opener (hook),
@@ -16,8 +17,10 @@ export const StoryShort: React.FC<{
   captions: Caption[];
   music: string; // file in public/music
   sfx: Sfx[]; // files in public/sfx
+  hero3d?: boolean; // new episodes: the 3D hero walks the progress bar at the top
+  cuts?: React.ReactNode; // scene changes: they cover the captions and the top bar too
   children: React.ReactNode;
-}> = ({ marks, captions, music, sfx, children }) => {
+}> = ({ marks, captions, music, sfx, hero3d = false, cuts, children }) => {
   useFontsSettled();
   const frame = useCurrentFrame();
   const chromeOut = Math.min(fade(frame, marks.hook - 6, marks.hook + 6), 1 - fade(frame, marks.end - 10, marks.end));
@@ -34,14 +37,18 @@ export const StoryShort: React.FC<{
 
       <StoryCaptions captions={captions} />
 
-      {frame >= marks.hook - 6 && frame < marks.end && <TopBar showClock opacity={chromeOut} />}
-      <StepProgress fills={fills} opacity={chromeOut} />
+      {frame >= marks.hook - 6 &&
+        frame < marks.end &&
+        (hero3d ? <HeroProgress fills={fills} opacity={chromeOut} /> : <TopBar showClock opacity={chromeOut} />)}
+      {!hero3d && <StepProgress fills={fills} opacity={chromeOut} />}
       <TaglineFooter opacity={chromeOut} />
+
+      {cuts}
 
       <Html5Audio src={staticFile(`music/${music}`)} volume={1} />
 
       {sfx.map((s, i) => (
-        <Sequence key={i} from={s.at} durationInFrames={30}>
+        <Sequence key={i} from={s.at} durationInFrames={s.length ?? 30}>
           <Html5Audio src={staticFile(`sfx/${s.file}`)} volume={s.volume} />
         </Sequence>
       ))}

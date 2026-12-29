@@ -1,6 +1,6 @@
 """Background music for the port Short (Ask why #03), synthesized from scratch.
 
-Same recipe as make-https-lock-bgm.py with this episode's scene timing
+Synthesized with this episode's scene timing
 (src/shorts/port/PortShort.tsx): hook, stage (ask → pin it down; stings when
 the letter can't find its window, an empty window refuses it, and the friend's
 localhost can't be reached), build, end. There is no twist section, so
