@@ -9,6 +9,7 @@ import { ACK_FRAMES, AckShort } from "./shorts/ack/AckShort";
 import { WINDOW_FRAMES, WindowShort } from "./shorts/window/WindowShort";
 import { CONGESTION_FRAMES, CongestionShort } from "./shorts/congestion/CongestionShort";
 import { ORDER_FRAMES, OrderShort } from "./shorts/order/OrderShort";
+import { UDP_FRAMES, UdpShort } from "./shorts/udp/UdpShort";
 
 // Episode data holds React components (the phone screens), which can't go
 // through Composition props, so each episode gets a tiny wrapper.
@@ -96,6 +97,15 @@ export const RemotionRoot: React.FC = () => {
         id="OrderShort"
         component={OrderShort}
         durationInFrames={ORDER_FRAMES}
+        fps={SHORT_FPS}
+        width={1080}
+        height={1920}
+      />
+      {/* Story Short #09: a video call skips, why aren't the lost pictures sent again? (UDP) */}
+      <Composition
+        id="UdpShort"
+        component={UdpShort}
+        durationInFrames={UDP_FRAMES}
         fps={SHORT_FPS}
         width={1080}
         height={1920}
