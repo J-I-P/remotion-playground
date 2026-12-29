@@ -25,7 +25,7 @@ jobs:
     outputs:
       sha: ${{ steps.render.outputs.sha }}
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 120 # a 12-minute film with the 3D hero, drawn in software
     steps:
       - uses: actions/checkout@v4
         with:
