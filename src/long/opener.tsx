@@ -3,7 +3,7 @@
 // under it. At the far end his mark turns into a "?", the question appears
 // under the title, and the stops along the road get their words, one hit after another. Then the road folds up into the progress bar at the top right and he
 // jumps to his corner, so the first scene starts with both in place.
-// The held moment (COVER_FRAME) is laid out to work as the video's cover too.
+// The held moment (COVER_FRAME) is laid out to work as the video's cover too (LongThumbnail).
 // Sound (scripts/make-hero-sfx.mjs): opener-long.wav has the fixed beats;
 // opener-long-letter.wav is one letter landing, because letters land at
 // different times in every film.
@@ -34,6 +34,7 @@ const HIT = 130; // the first word lands on the road
 // Sizes always go title > line > words on the road. The line never wraps or shrinks,
 // so it has to be written short. The words wrap first, and only then shrink a little.
 const LINE = 58;
+const DOWN = 60; // the cover image has no road, so all but the logo sits lower
 const WORD = { max: 36, min: 30, rows: 2 };
 const EVERY = 7; // frames between words, at most; many stops go faster
 const FOLD = 204; // the road leaves
@@ -65,7 +66,7 @@ export type LongOpenerProps = {
   line?: string; // one small line under the title, 24 characters at most
   stops: Stop[]; // one per chapter; "" for no word. Four or five stops read best
 };
-export const LongOpener: React.FC<LongOpenerProps & { still?: number }> = ({ field, title, hot, line, stops, still }) => {
+export const LongOpener: React.FC<LongOpenerProps & { still?: number; road?: boolean }> = ({ field, title, hot, line, stops, still, road = true }) => {
   const frame = useCurrentFrame();
   const f = still ?? frame;
   const x = walkX(f);
@@ -144,10 +145,10 @@ export const LongOpener: React.FC<LongOpenerProps & { still?: number }> = ({ fie
           ))}
         </>
       )}
-      <div style={{ position: "absolute", left: 80, top: 44, opacity: fade(f, 4, 14) }}>
+      <div style={{ position: "absolute", left: 80, top: road ? 44 : 44 - DOWN, opacity: fade(f, 4, 14) }}>
         <Logo variant="horizontal" height={50} />
       </div>
-      {segs.map((s, i) => {
+      {road && segs.map((s, i) => {
         const h = mix(ROAD.h, BAR.h);
         return (
           <div
@@ -184,7 +185,7 @@ export const LongOpener: React.FC<LongOpenerProps & { still?: number }> = ({ fie
         >
           {line}
         </div>
-        {words.map((w, i) => (
+        {road && words.map((w, i) => (
           <React.Fragment key={w.x}>
             <div
               style={{
@@ -228,11 +229,22 @@ export const LongOpener: React.FC<LongOpenerProps & { still?: number }> = ({ fie
   );
 };
 
-// The same moment as a still, for the platform's cover image.
+// The held moment as a still, exactly as in the film.
 export const LongCover: React.FC<LongOpenerProps> = (props) => (
   <AbsoluteFill>
     <BrandBackground />
     <LongOpener {...props} still={COVER_FRAME} />
+  </AbsoluteFill>
+);
+
+// The same moment without the road, for the platform's cover image: its words are
+// too small to read in a list. What is left moves down to the middle.
+export const LongThumbnail: React.FC<LongOpenerProps> = (props) => (
+  <AbsoluteFill>
+    <BrandBackground />
+    <AbsoluteFill style={{ top: DOWN }}>
+      <LongOpener {...props} still={COVER_FRAME} road={false} />
+    </AbsoluteFill>
   </AbsoluteFill>
 );
 
