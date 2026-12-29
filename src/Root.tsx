@@ -6,6 +6,7 @@ import { DNS_FRAMES, DnsShort } from "./shorts/dns/DnsShort";
 import { PORT_FRAMES, PortShort } from "./shorts/port/PortShort";
 import { TCP_FRAMES, TcpShort } from "./shorts/tcp/TcpShort";
 import { ACK_FRAMES, AckShort } from "./shorts/ack/AckShort";
+import { WINDOW_FRAMES, WindowShort } from "./shorts/window/WindowShort";
 
 // Episode data holds React components (the phone screens), which can't go
 // through Composition props, so each episode gets a tiny wrapper.
@@ -66,6 +67,15 @@ export const RemotionRoot: React.FC = () => {
         id="AckShort"
         component={AckShort}
         durationInFrames={ACK_FRAMES}
+        fps={SHORT_FPS}
+        width={1080}
+        height={1920}
+      />
+      {/* Story Short #06: waiting for every receipt sounds slow, why isn't it? (TCP window) */}
+      <Composition
+        id="WindowShort"
+        component={WindowShort}
+        durationInFrames={WINDOW_FRAMES}
         fps={SHORT_FPS}
         width={1080}
         height={1920}
