@@ -29,6 +29,8 @@ const EPISODES = {
   window: { hook: 92, stage: 310, tamper: 610, pin: 790, stings: [1000, 1350], build: 1820, end: 2475, total: 2655, seed: 6 },
   // src/shorts/congestion/CongestionShort.tsx
   congestion: { hook: 92, stage: 325, tamper: 625, pin: 765, stings: [895, 1375], build: 1875, end: 2545, total: 2725, seed: 6 },
+  // src/shorts/order/OrderShort.tsx
+  order: { hook: 92, stage: 325, tamper: 625, pin: 745, stings: [865, 1115], build: 1770, end: 2390, total: 2570, seed: 7 },
 };
 const name = process.argv[2];
 const ep = EPISODES[name];

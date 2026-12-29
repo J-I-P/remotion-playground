@@ -8,6 +8,7 @@ import { TCP_FRAMES, TcpShort } from "./shorts/tcp/TcpShort";
 import { ACK_FRAMES, AckShort } from "./shorts/ack/AckShort";
 import { WINDOW_FRAMES, WindowShort } from "./shorts/window/WindowShort";
 import { CONGESTION_FRAMES, CongestionShort } from "./shorts/congestion/CongestionShort";
+import { ORDER_FRAMES, OrderShort } from "./shorts/order/OrderShort";
 
 // Episode data holds React components (the phone screens), which can't go
 // through Composition props, so each episode gets a tiny wrapper.
@@ -86,6 +87,15 @@ export const RemotionRoot: React.FC = () => {
         id="CongestionShort"
         component={CongestionShort}
         durationInFrames={CONGESTION_FRAMES}
+        fps={SHORT_FPS}
+        width={1080}
+        height={1920}
+      />
+      {/* Story Short #08: packets arrive out of order, why isn't the photo scrambled? (TCP sequence numbers) */}
+      <Composition
+        id="OrderShort"
+        component={OrderShort}
+        durationInFrames={ORDER_FRAMES}
         fps={SHORT_FPS}
         width={1080}
         height={1920}
