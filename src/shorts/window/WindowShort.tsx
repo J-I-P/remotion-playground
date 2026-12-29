@@ -403,7 +403,7 @@ const Limits: React.FC<{ f: number }> = ({ f }) => (
 
 // What he feels, by story beat.
 const MOODS: [number, Mood][] = [
-  [0, "calm"], [300, "worried"], [T.pin, "wonder"], [T.pin + 40, "sure"], [T.slide, "happy"], [T.size, "wonder"], [T.smaller, "sure"],
+  [0, "calm"], [300, "worried"], [T.pin, "wonder"], [T.pin + 28, "calm"], [T.name + 6, "sure"], [T.slide, "happy"], [T.size, "wonder"], [T.smaller, "sure"],
 ];
 
 const Stage: React.FC = () => {
