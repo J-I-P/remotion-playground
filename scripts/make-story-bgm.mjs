@@ -14,6 +14,7 @@ import { writeFileSync } from "node:fs";
 // at `stage`. `tamper`: the first thing goes wrong, two falling notes and the
 // drums rest. `stings`: short stops with a low note. `twist` (optional): drums
 // out, a held chord.
+// `calm` (optional): stretches with keys, bass and pad only, so a long film breathes.
 const EPISODES = {
   // src/shorts/https-lock/HttpsLockShort.tsx
   "https-lock": { hook: 92, stage: 380, tamper: 680, pin: 830, stings: [2055, 2205], build: 2510, twist: 2840, end: 3080, total: 3260, seed: 7 },
@@ -33,6 +34,8 @@ const EPISODES = {
   order: { hook: 92, stage: 325, tamper: 625, pin: 745, stings: [865, 1115], build: 1770, end: 2390, total: 2570, seed: 7 },
   // src/shorts/udp/UdpShort.tsx
   udp: { hook: 92, stage: 325, tamper: 555, pin: 845, stings: [965, 1255], build: 1775, end: 2456, total: 2636, seed: 8 },
+  // src/long/reliability: 14 minutes, so encode the wav to mp3 (see the README there)
+  reliability: { hook: 210, stage: 442, tamper: 657, pin: 1921, stings: [1921, 5747, 9475, 13754, 18498, 21330, 24674], build: 9475, end: 25516, total: 25756, seed: 7, calm: [[5747, 9475], [18498, 21330]] },
 };
 const name = process.argv[2];
 const ep = EPISODES[name];
@@ -42,6 +45,8 @@ const SR = 44100;
 const sec = (frame) => frame / 30;
 const [HOOK, STAGE, TAMPER, PIN, BUILD, TWIST, END, DUR] = [ep.hook, ep.stage, ep.tamper, ep.pin, ep.build, ep.twist ?? ep.end, ep.end, ep.total].map(sec);
 const STINGS = ep.stings.map(sec);
+const CALM = (ep.calm ?? []).map((r) => r.map(sec));
+const calm = (at) => CALM.some(([a, b]) => at >= a && at < b);
 const BEAT = 60 / 96;
 const BAR = 4 * BEAT;
 const N = Math.ceil(DUR * SR);
@@ -132,7 +137,7 @@ pad(0, [60, 64, 67, 74], HOOK + 0.3, 0.035);
 pad(HOOK, [62, 65, 69, 74], STAGE - HOOK + 0.4, 0.035);
 
 // One groove, bar after bar, from the first scene to the end card.
-const rests = [[TAMPER, TAMPER + BAR * 0.75], ...STINGS.map((at) => [at - 0.1, at + 0.9]), [TWIST, END]]; // drums and tune only
+const rests = [[TAMPER, TAMPER + BAR * 0.75], ...STINGS.map((at) => [at - 0.1, at + 0.9]), [TWIST, END], ...CALM]; // drums and tune only
 const resting = (at) => rests.some(([a, b]) => at >= a && at < b);
 for (let bar = 0; STAGE + bar * BAR < TWIST; bar++) {
   const t = STAGE + bar * BAR;
@@ -153,7 +158,7 @@ for (let bar = 0; STAGE + bar * BAR < TWIST; bar++) {
     hat(tb, 0.045);
     hat(tb + BEAT / 2 + 0.02, 0.03);
   }
-  if (t >= BUILD) {
+  if (t >= BUILD && !calm(t)) {
     const arp = [...chord, chord[1] + 12, chord[2] + 12];
     for (let s = 0; s < 16; s++) pluck(t + (s * BEAT) / 4, arp[s % arp.length] + 12, 0.25, 0.07, s % 2 ? 0.5 : -0.5);
   }

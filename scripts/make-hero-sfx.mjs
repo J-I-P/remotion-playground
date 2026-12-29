@@ -109,3 +109,15 @@ begin(4);
 tone(at(46), 0.15, (t) => 320 + 1400 * t, (t) => 0.18 * Math.exp(-t / 0.06)); // he shows up
 [1046.5, 1318.5].forEach((n, i) => bell(at(61 + i * 4), n, 0.12)); // sends a heart
 save("end");
+
+// The long films' opener (src/long/opener.tsx): he walks the road, then it folds away.
+begin(7.4);
+for (let i = 0; i < 17; i++) tone(at(3 + i * 6), 0.06, (t) => 190 - 900 * t, (t) => 0.13 * Math.exp(-t / 0.02)); // steps
+[  15, 24, 34, 45,  60, 72, 97].forEach((f, i) => bell(at(f), [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66][i], 0.09)); // stops light up
+[26, 34, 43, 52, 63].forEach((f) => tone(at(f), 0.16, (t) => 90 + 90 * Math.exp(-t / 0.02), (t) => 0.3 * Math.exp(-t / 0.05))); // letters land
+tone(at(112), 0.42, (t) => 260 + 900 * t + 45 * Math.sin(t * 75), (t) => 0.3 * Math.exp(-t / 0.16), [1, 0.25]); // "?" springs up
+[783.99, 1046.5].forEach((n) => bell(at(119), n, 0.15)); // the question
+whoosh(at(174), 0.9, 1.4); // the road folds up
+tone(at(180), 0.5, (t) => 260 + 700 * t, (t) => 0.16 * (1 - t / 0.5), [1, 0.2]); // jumps
+thud(at(206), 0.5); // lands in his corner
+save("opener-long");

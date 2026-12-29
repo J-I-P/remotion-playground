@@ -1,0 +1,8 @@
+t_ms,way,bytes
+1.8,out,0
+52.0,back,0
+102.2,out,0
+102.4,out,100
+152.5,back,0
+152.7,back,100
+202.8,out,0
