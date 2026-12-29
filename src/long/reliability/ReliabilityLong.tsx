@@ -1,16 +1,18 @@
 // Landscape film: what reliable delivery costs, in waiting. The words and the
 // timing live in script.ts, the measurements in measured.ts.
 import React from "react";
-import { AbsoluteFill, Html5Audio, Sequence, staticFile } from "remotion";
+import { AbsoluteFill, Html5Audio, Sequence, staticFile, useCurrentFrame } from "remotion";
 import { BrandBackground } from "../../brand/BrandBackground";
 import { useFontsSettled } from "../../brand/fonts";
 import { Hero3D } from "../../story/hero3d/Hero3D";
 import type { Trick } from "../../story/hero3d/MarkHero";
 import type { Mood } from "../../story/hero3d/model";
+import { Cards, covered, TermTag } from "./cards";
+import { CORNER, Intro } from "./Intro";
 import { ChapterHead, Chrome } from "./kit";
 import { Numbering, Opening, Setup, Window } from "./part1";
 import { Blocking, Congestion, Ending, Quic } from "./part2";
-import { sections, total } from "./script";
+import { INTRO, sections, total } from "./script";
 
 export const RELIABILITY_FRAMES = total;
 const SCENES: Record<string, React.FC> = {
@@ -39,6 +41,7 @@ const tricks = TRICKS.map(([id, n, t]) => [at(id) + 10, at(id) + 10 + n, t] as c
 
 export const ReliabilityLong: React.FC = () => {
   useFontsSettled();
+  const f = useCurrentFrame();
   return (
     <AbsoluteFill>
       <BrandBackground />
@@ -46,14 +49,21 @@ export const ReliabilityLong: React.FC = () => {
         const Scene = SCENES[s.id];
         return (
           <Sequence key={s.id} from={s.from} durationInFrames={s.to - s.from} name={s.title}>
-            <Scene />
+            <AbsoluteFill style={{ opacity: 1 - covered(f) }}>
+              <Scene />
+            </AbsoluteFill>
             {i > 0 && <Html5Audio src={staticFile("sfx/point.wav")} volume={0.45} />}
             {i > 0 && <ChapterHead n={i} title={s.title} />}
           </Sequence>
         );
       })}
-      <Hero3D x={118} y={968} size={104} beats={beats} tricks={tricks} energy={0.6} yaw={0.4} />
+      <Cards f={f} />
+      <Sequence durationInFrames={INTRO} name="片頭">
+        <Intro />
+      </Sequence>
+      {f >= INTRO && <Hero3D {...CORNER} beats={beats} tricks={tricks} energy={0.6} yaw={0.4} />}
       <Chrome />
+      <TermTag f={f} />
       <Html5Audio src={staticFile("music/reliability-bgm.mp3")} volume={0.7} />
     </AbsoluteFill>
   );

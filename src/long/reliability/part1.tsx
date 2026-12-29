@@ -7,7 +7,6 @@ import { BLUE, Box, fade, type Frame, kf, Ladder, Legend, type Msg, ORANGE, Plot
 import { CUBIC100, CUBIC20, FIRST_BYTE, type Run } from "./measured";
 
 const FG = COLORS.fg;
-const NAGLE_MS = 450; // docs/evidence/ReliabilityLong/streams/result.json, round 1
 export const rtt = (r: Run): [number, number][] => r.pts.map((p) => [p[0], p[2]]);
 export const cwnd = (r: Run): [number, number][] => r.pts.map((p) => [p[0], p[1]]);
 const mean = (r: Run, a: number, b: number, i: 1 | 2) => {
@@ -40,7 +39,7 @@ export const Opening: React.FC = () => {
   const { f, on, off, len } = useChapter("open");
   const start = Math.max(on(1, 0.6), on(3, 0.8) - 10.052 * 30);
   const t = (f - start) / 30;
-  const costs = [["建立連線", "還沒傳資料，就在等"], ["視窗", "放太少，路是空的"], ["排隊", "放太多，大家一起等"], ["隊頭阻塞", "一個掉了，後面全部等"]];
+  const costs = [["打招呼", "還沒傳資料，就在等"], ["放太少", "路是空的，都在等確認"], ["放太多", "大家一起在路口排隊"], ["掉了一個", "後面的全部跟著等"]];
   return (
     <>
       <Show f={f} a={-10} b={on(6)}>
@@ -101,14 +100,14 @@ export const Setup: React.FC = () => {
   const early = f < on(6);
   const t0 = early ? 0 : -9999; // the second time, the first messages are already there
   const msgs: Msg[] = [
-    { at: on(2) + t0, row: 0, right: true, text: "DNS 查詢：example.com？" },
-    { at: on(2, 0.5) + t0, row: 1, right: false, text: "DNS 回應：IP 位址" },
-    { at: on(3, 0.15) + t0, row: 2, right: true, text: "SYN　seq = x", hot: true },
-    { at: on(3, 0.6) + t0, row: 3, right: false, text: "SYN-ACK　seq = y, ack = x+1", hot: true },
-    { at: on(10, 0.1), row: 4, right: true, text: "ACK ＋ ClientHello" },
-    { at: on(10, 0.5), row: 5, right: false, text: "ServerHello … 憑證 … Finished" },
-    { at: on(11, 0.1), row: 6, right: true, text: "Finished ＋ GET /", hot: true },
-    { at: on(11, 0.5), row: 7, right: false, text: "回應的第一個位元組", hot: true },
+    { at: on(2, 0.35) + t0, row: 0, right: true, text: "example.com 的 IP 是？" },
+    { at: on(2, 0.7) + t0, row: 1, right: false, text: "是 93.184.215.14" },
+    { at: on(3, 0.15) + t0, row: 2, right: true, text: "SYN：我想連線，從 x 開始編號", hot: true },
+    { at: on(3, 0.6) + t0, row: 3, right: false, text: "SYN-ACK：收到，我從 y 開始", hot: true },
+    { at: on(10, 0.1), row: 4, right: true, text: "我支援這些加密方式" },
+    { at: on(10, 0.5), row: 5, right: false, text: "鑰匙材料 ＋ 身分證明" },
+    { at: on(11, 0.1), row: 6, right: true, text: "請給我網頁", hot: true },
+    { at: on(11, 0.5), row: 7, right: false, text: "網頁的第一個字", hot: true },
   ];
   const step = 80;
   const top = 215;
@@ -117,13 +116,13 @@ export const Setup: React.FC = () => {
     <>
       <Show f={f} a={on(1) - 6} b={on(6)}>
         <Ladder f={f} x={[520, 1430]} top={top} step={step} rows={8.2} names={["你的電腦", "DNS／伺服器"]} msgs={msgs} />
-        <Trip y={top} h={2 * step - 14} text="DNS：1 趟" o={br(on(2, 0.8))} />
+        <Trip y={top} h={2 * step - 14} text="DNS：1 趟" o={br(on(2, 0.9))} />
         <Trip y={top + 2 * step} h={2 * step - 14} text="TCP：1 趟" o={br(on(4, 0.6))} hot />
         <T x={975} y={top + 2.2 * step} size={56} align="center" color={BLUE} opacity={1 - br(on(2) - 12)}>已送出的網頁資料：0</T>
         <T x={960} y={top + 5 * step} size={56} align="center" opacity={br(on(5))}>一趟來回 = 1 RTT</T>
       </Show>
       <Show f={f} a={on(6)} b={on(8)}>
-        <T x={960} y={190} size={46} align="center">SYN 帶的就是「我的位元組從幾號開始」</T>
+        <T x={960} y={190} size={46} align="center">第一次打招呼，就講好「我的資料從幾號開始」</T>
         <Svg>
           {Array.from({ length: 12 }, (_, i) => (
             <rect key={i} x={270 + i * 116} y={350} width={104} height={104} rx={14} fill={i === 0 ? ORANGE : COLORS.surface} stroke="rgba(255,255,255,0.2)" strokeWidth={3} opacity={fade(f, on(6) + 6 + i * 3, on(6) + 14 + i * 3)} />
@@ -132,7 +131,7 @@ export const Setup: React.FC = () => {
         {Array.from({ length: 12 }, (_, i) => (
           <T key={i} x={322 + i * 116} y={378} size={32} mono align="center" color={i === 0 ? COLORS.bg : FG} opacity={fade(f, on(6) + 6 + i * 3, on(6) + 14 + i * 3)}>{i === 0 ? "x" : `x+${i}`}</T>
         ))}
-        <T x={322} y={470} size={32} align="center" color={ORANGE}>起始序號</T>
+        <T x={322} y={470} size={32} align="center" color={ORANGE}>起始編號</T>
         <div style={{ opacity: br(on(7)) }}>
           <Box x={270} y={600} w={650} h={200}>
             <T x={40} y={26} size={36} color={BLUE}>每次都從 0 開始</T>
@@ -152,7 +151,7 @@ export const Setup: React.FC = () => {
             <T x={40} y={160} size={36} mono>{a}</T>
             <T x={40} y={240} size={30} bold={false} color={BLUE}>對方</T>
             <T x={40} y={280} size={36} mono>{b}</T>
-            <T x={40} y={358} size={30} mono color={ORANGE}>ESTABLISHED</T>
+            <T x={40} y={358} size={30} color={ORANGE}>已連線</T>
           </Box>
         ))}
         <Svg><line x1={810} x2={1110} y1={470} y2={470} stroke={BLUE} strokeWidth={5} strokeDasharray="4 18" strokeLinecap="round" /></Svg>
@@ -164,14 +163,14 @@ export const Setup: React.FC = () => {
         <Ladder f={f} x={[520, 1430]} top={top} step={step} rows={8.2} names={["你的電腦", "DNS／伺服器"]} msgs={msgs} />
         <Trip y={top} h={2 * step - 14} text="DNS" o={0.5} />
         <Trip y={top + 2 * step} h={2 * step - 14} text="第 1 趟：TCP" o={1} />
-        <Trip y={top + 4 * step} h={2 * step - 14} text="第 2 趟：TLS 1.3" o={br(on(10, 0.8))} />
+        <Trip y={top + 4 * step} h={2 * step - 14} text="第 2 趟：TLS" o={br(on(10, 0.8))} />
         <Trip y={top + 6 * step} h={2 * step - 14} text="第 3 趟：請求" o={br(on(11, 0.7))} hot />
       </Show>
       <Show f={f} a={on(12)} b={on(13)}>
         {FIRST_BYTE ? (
           <>
-            <T x={960} y={160} size={42} align="center">從開始連線，到收到第一個位元組</T>
-            <Bars f={f} max={450} rows={[["只有 TCP", FIRST_BYTE.tcp, false, part(12, 0)], ["TCP ＋ TLS 1.3", FIRST_BYTE.tcp_tls, true, part(12, 1)], ["QUIC", FIRST_BYTE.quic, false, part(12, 2)], ["TLS，沒關 Nagle", NAGLE_MS, false, part(12, 4)]]} />
+            <T x={960} y={160} size={42} align="center">從開始連線，到收到第一個字</T>
+            <Bars f={f} max={330} rows={[["只有 TCP", FIRST_BYTE.tcp, false, part(12, 0)], ["TCP ＋ TLS 加密", FIRST_BYTE.tcp_tls, true, part(12, 1)], ["QUIC", FIRST_BYTE.quic, false, part(12, 2)]]} />
             <Source>實測：單程 50 毫秒，不含 DNS</Source>
           </>
         ) : null}
@@ -256,7 +255,7 @@ export const Numbering: React.FC = () => {
         ))}
       </Show>
       <Show f={f} a={on(8)} b={on(11)}>
-        <T x={960} y={160} size={46} align="center">重傳計時器（RTO）</T>
+        <T x={960} y={160} size={46} align="center">重寄計時器</T>
         <Svg>
           <line x1={axis.x} x2={axis.x + axis.w} y1={470} y2={470} stroke={BLUE} strokeWidth={4} />
           <rect x={axis.x} y={450} width={px(axis, Math.min(now, 0.205)) - axis.x} height={40} rx={8} fill="rgba(255,106,0,0.35)" />
@@ -268,7 +267,7 @@ export const Numbering: React.FC = () => {
         <T x={axis.x + 120} y={350} size={34} color={ORANGE} opacity={br(on(9))}>路上丟掉</T>
         {now >= 0.205 && <T x={px(axis, 0.205)} y={510} size={34} align="center" color={ORANGE}>重寄</T>}
         <T x={960} y={600} size={92} mono align="center" color={now >= 0.205 ? ORANGE : FG} opacity={br(on(9))}>{`${Math.min(now, 0.205).toFixed(3)} s`}</T>
-        <T x={960} y={760} size={36} align="center" color={BLUE} opacity={br(on(10))}>RFC 6298 建議至少 1 秒　｜　Linux：RTT ＋ 至少 0.2 秒</T>
+        <T x={960} y={760} size={36} align="center" color={BLUE} opacity={br(on(10))}>Linux：一趟 RTT ＋ 至少 0.2 秒</T>
         <Source>實測：3 次都是 0.205 秒</Source>
       </Show>
       <Show f={f} a={on(11)} b={on(13)}>
@@ -378,13 +377,13 @@ export const Window: React.FC = () => {
         </Svg>
         <T x={690} y={450} size={40} align="right" color={ORANGE} opacity={br(on(7, 0.5))}>{f < on(8) ? "多粗" : "頻寬"}</T>
         <T x={1235} y={660} size={40} align="center" color={ORANGE} opacity={br(on(7, 0.75))}>{f < on(8) ? "多長" : "來回時間（RTT）"}</T>
-        <T x={960} y={770} size={54} align="center" opacity={br(on(8, 0.5))}>頻寬 × RTT = 頻寬延遲積（BDP）</T>
+        <T x={960} y={770} size={54} align="center" opacity={br(on(8, 0.5))}>頻寬 × RTT = 這條路裝得下的量</T>
       </Show>
       <Show f={f} a={on(9)} b={on(11)}>
         <T x={960} y={190} size={42} align="center" color={BLUE}>算出來</T>
         <T x={960} y={260} size={52} mono align="center">8,000,000 bit/s × 0.118 s ÷ 8 ÷ 1500</T>
         <T x={960} y={350} size={104} mono align="center" color={ORANGE} opacity={br(on(9, 0.75))}>78.8 個封包</T>
-        <T x={960} y={570} size={42} align="center" color={BLUE} opacity={br(on(10))}>核心記錄的壅塞視窗，1 秒平均</T>
+        <T x={960} y={570} size={42} align="center" color={BLUE} opacity={br(on(10))}>電腦實際開的視窗，1 秒平均</T>
         <T x={960} y={640} size={104} mono align="center" opacity={br(on(10, 0.3))}>78.9 個封包</T>
         <Source>實測：CUBIC，第 3 到 4 秒</Source>
       </Show>

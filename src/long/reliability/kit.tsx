@@ -6,7 +6,7 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { Logo } from "../../brand/Logo";
 import { BRAND, COLORS, FONTS } from "../../brand/tokens";
 import { fade, kf, pop, prog, type XY } from "../../story/anim";
-import { cues, type Section, sections, total } from "./script";
+import { cues, INTRO, type Section, sections, total } from "./script";
 
 export const W = 1920;
 export const H = 1080;
@@ -219,7 +219,7 @@ export const Chrome: React.FC = () => {
   const f = useCurrentFrame();
   const now = sections.findIndex((s) => f < s.to);
   const cue = cues.find((c) => f >= c.from && f < c.to + 6 && !(f >= c.to && cues.some((d) => d.from <= f && d.from > c.from)));
-  const o = 1 - fade(f, total - 20, total);
+  const o = Math.min(fade(f, INTRO - 10, INTRO), 1 - fade(f, total - 20, total));
   return (
     <AbsoluteFill style={{ opacity: o }}>
       <div style={{ position: "absolute", left: 80, top: 44 }}>

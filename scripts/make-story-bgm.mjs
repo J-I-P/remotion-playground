@@ -34,8 +34,8 @@ const EPISODES = {
   order: { hook: 92, stage: 325, tamper: 625, pin: 745, stings: [865, 1115], build: 1770, end: 2390, total: 2570, seed: 7 },
   // src/shorts/udp/UdpShort.tsx
   udp: { hook: 92, stage: 325, tamper: 555, pin: 845, stings: [965, 1255], build: 1775, end: 2456, total: 2636, seed: 8 },
-  // src/long/reliability: 13 minutes, so encode the wav to mp3 (see the README there)
-  reliability: { hook: 92, stage: 325, tamper: 540, pin: 1170, stings: [1170, 4589, 8289, 12303, 16882, 19302, 22315], build: 8289, end: 23151, total: 23391, seed: 7, calm: [[4589, 8289], [16882, 19302]] },
+  // src/long/reliability: 14 minutes, so encode the wav to mp3 (see the README there)
+  reliability: { hook: 138, stage: 370, tamper: 585, pin: 1849, stings: [1849, 5675, 9403, 13682, 18426, 21252, 24596], build: 9403, end: 25438, total: 25678, seed: 7, calm: [[5675, 9403], [18426, 21252]] },
 };
 const name = process.argv[2];
 const ep = EPISODES[name];

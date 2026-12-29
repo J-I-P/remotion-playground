@@ -1,9 +1,10 @@
 # ReliabilityLong
 
-橫式長片，1920×1080，約 13 分鐘。
+橫式長片，1920×1080，約 14 分鐘。
 
 - `script.ts`：全部旁白，也是字幕和時間軸的來源。要改字就改這裡，畫面會跟著移動。
 - `takes.json`：錄好旁白後，填入每句的實際秒數，例如 `{"open-01": 4.2}`。沒填的用字數估計。
+- `Intro.tsx`：片頭。`cards.tsx`：名詞說明畫面，以及上方常駐的名詞小標。
 - `part1.tsx`、`part2.tsx`：各段畫面，用「第幾句」定位，不寫死幀數。
 - `measured.ts`：實測數據，由 `docs/evidence/ReliabilityLong/make_measured.py` 產生。
 

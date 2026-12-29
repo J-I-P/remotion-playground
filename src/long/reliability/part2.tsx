@@ -37,7 +37,7 @@ export const Congestion: React.FC = () => {
         </Svg>
         <T x={960} y={330} size={120} align="center" color={BLUE}>？</T>
         <T x={960} y={606} size={36} align="center" color={ORANGE}>看得到的只有確認（ACK）</T>
-        <T x={960} y={740} size={54} align="center" opacity={br(on(2))}>壅塞視窗（cwnd）：自己猜的上限</T>
+        <T x={960} y={740} size={54} align="center" opacity={br(on(2))}>壅塞視窗：自己猜的上限</T>
       </Show>
       <Show f={f} a={on(3)} b={on(6)}>
         <Plot
@@ -117,22 +117,11 @@ export const Congestion: React.FC = () => {
             <Source>實測：路口最多排 100 個，第 4 到 10 秒變窄</Source>
           </Show>
         )}
-        <Show f={f} a={part(17, 3)} b={part(17, 5)}>
-          <T x={960} y={190} size={48} align="center">BBR 記得的頻寬 = 最近 10 趟裡最快的一次</T>
-          {[["變窄以前", 10, FG, "還記得 8 Mbps"], ["變窄以後，每趟變長", 4, ORANGE, "忘得更慢"]].map(([n, k, c, note], r) => (
-            <div key={n as string}>
-              <T x={260} y={330 + r * 230} size={38} color={c as string}>{n}</T>
-              <Svg>{Array.from({ length: k as number }, (_, i) => { const w = 1400 / (k as number); return <rect key={i} x={260 + i * w} y={395 + r * 230} width={w - 10} height={70} rx={10} fill={c as string} opacity={0.9 * fade(f, part(17, 3 + r) + i * 3, part(17, 3 + r) + i * 3 + 6)} />; })}</Svg>
-              <T x={1660} y={330 + r * 230} size={38} align="right" color={BLUE}>{note}</T>
-            </div>
-          ))}
-          <Source>示意圖。10 趟：Linux 6.18 tcp_bbr.c 的 bbr_bw_rtts</Source>
-        </Show>
-        <Show f={f} a={part(17, 5)}>
+        <Show f={f} a={part(17, 3)}>
           <T x={960} y={170} size={46} align="center">路口最多排 20 個時，丟掉的封包</T>
           <Stat x={620} y={320} value="78" note="CUBIC" size={170} />
           <Stat x={1300} y={320} value="651" note="BBR" size={170} hot />
-          <T x={960} y={730} size={48} align="center" color={BLUE} opacity={br(part(17, 6))}>沒有標準答案，只是換了一種猜法</T>
+          <T x={960} y={730} size={48} align="center" color={BLUE} opacity={br(part(17, 4))}>沒有標準答案，只是換了一種猜法</T>
           <Source>實測：18 秒，單一連線</Source>
         </Show>
       </Show>
@@ -185,7 +174,7 @@ export const Blocking: React.FC = () => {
   return (
     <>
       <Show f={f} a={on(1) - 6} b={on(4)}>
-        <T x={960} y={170} size={44} align="center" color={BLUE}>核心收到的資料</T>
+        <T x={960} y={170} size={44} align="center" color={BLUE}>電腦收到的資料</T>
         {[1, 2, 3, 4, 5].map((n, i) => {
           const missing = n === 2 && f >= on(2) - 8;
           const given = f < on(2) - 8 || n === 1;
@@ -236,7 +225,7 @@ export const Blocking: React.FC = () => {
 };
 
 // -------------------------------------------------------------------- 7. QUIC
-const FILES = [["網頁", FG], ["樣式表", BLUE], ["圖片", WAITING]] as const;
+const FILES = [["文字", FG], ["版面", BLUE], ["圖片", WAITING]] as const;
 const Chunks: React.FC<{ f: number; at: number; rows: NonNullable<typeof QUIC>; y: number; name: string }> = ({ f, at, rows, y, name }) => {
   const x0 = 420;
   const w = 1330;
@@ -277,7 +266,7 @@ export const Quic: React.FC = () => {
             <Svg>{Array.from({ length: 4 }, (_, k) => <rect key={k} x={400 + k * 92} y={196 + i * 90} width={78} height={60} rx={10} fill={c} opacity={cut && i === 2 && k === 1 ? 0.2 : 1} />)}</Svg>
           </div>
         ))}
-        <T x={260} y={560} size={38} color={BLUE}>{plain ? "TCP 看到的：一長串位元組" : "同一條 TCP 連線"}</T>
+        <T x={260} y={560} size={38} color={BLUE}>{plain ? "TCP 看到的：一長串資料" : "同一條 TCP 連線"}</T>
         <Svg>
           {Array.from({ length: 12 }, (_, i) => {
             const lost = cut && i === 5;
@@ -291,11 +280,11 @@ export const Quic: React.FC = () => {
       </Show>
       <Show f={f} a={on(4)} b={on(7)}>
         <T x={530} y={180} size={42} align="center" color={BLUE}>走 TCP</T>
-        {stack(220, [["HTTP/2", "", false], ["TLS 1.3", "加密", false], ["TCP", "在作業系統核心裡", true], ["IP", "", false]], on(4))}
+        {stack(220, [["HTTP/2", "網頁的規則", false], ["TLS", "加密", false], ["TCP", "寫在作業系統裡", true], ["IP", "找到地址", false]], on(4))}
         {f >= on(5) && (
           <>
             <T x={1390} y={180} size={42} align="center" color={BLUE} opacity={br(on(5))}>走 QUIC</T>
-            {stack(1080, [["HTTP/3", "", false], ["QUIC", f >= on(6) ? "確認、重寄、壅塞控制、加密" : "可靠傳輸", true], ["UDP", "只負責送", false], ["IP", "", false]], on(5))}
+            {stack(1080, [["HTTP/3", "網頁的新版規則", false], ["QUIC", f >= on(6) ? "編號、確認、重寄、加密" : "可靠的寄送", true], ["UDP", "只負責送", false], ["IP", "找到地址", false]], on(5))}
           </>
         )}
       </Show>
@@ -326,24 +315,24 @@ export const Quic: React.FC = () => {
       </Show>
       <Show f={f} a={on(9)} b={on(11)}>
         <Ladder
-          f={f} x={[260, 860]} top={270} step={92} rows={6.2} names={["TCP ＋ TLS 1.3", ""]}
+          f={f} x={[260, 860]} top={270} step={92} rows={6.2} names={["TCP ＋ TLS", ""]}
           msgs={[
-            { at: on(9), row: 0, right: true, text: "SYN" }, { at: on(9) + 8, row: 1, right: false, text: "SYN-ACK" },
-            { at: on(9) + 16, row: 2, right: true, text: "ClientHello" }, { at: on(9) + 24, row: 3, right: false, text: "Finished" },
+            { at: on(9), row: 0, right: true, text: "連線" }, { at: on(9) + 8, row: 1, right: false, text: "好" },
+            { at: on(9) + 16, row: 2, right: true, text: "加密" }, { at: on(9) + 24, row: 3, right: false, text: "好" },
             { at: on(9) + 32, row: 4, right: true, text: "請求" }, { at: on(9) + 40, row: 5, right: false, text: "回應" },
           ]}
         />
         <Ladder
           f={f} x={[1060, 1660]} top={270} step={92} rows={6.2} names={["QUIC", ""]}
           msgs={[
-            { at: on(10), row: 0, right: true, text: "連線＋ClientHello", hot: true }, { at: on(10) + 16, row: 1, right: false, text: "連線＋Finished", hot: true },
+            { at: on(10), row: 0, right: true, text: "連線＋加密", hot: true }, { at: on(10) + 16, row: 1, right: false, text: "好，都收到", hot: true },
             { at: on(10) + 32, row: 2, right: true, text: "請求" }, { at: on(10) + 48, row: 3, right: false, text: "回應" },
           ]}
         />
         <T x={1360} y={710} size={48} align="center" color={ORANGE} opacity={br(on(10, 0.7))}>少一趟來回</T>
       </Show>
       <Show f={f} a={on(11)} b={on(12)}>
-        {[["TCP", "seq 1449", "seq 1449", "是第一次，還是重寄的那次？", 250], ["QUIC", "封包 7", "封包 12", "號碼不同，不會弄混", 1010]].map(([n, p, q, note, x], i) => (
+        {[["TCP", "第 1449 號", "第 1449 號", "是第一次，還是重寄的那次？", 250], ["QUIC", "封包 7", "封包 12", "號碼不同，不會弄混", 1010]].map(([n, p, q, note, x], i) => (
           <Box key={n as string} x={x as number} y={220} w={660} h={560} hot={i === 1} opacity={br(on(11, i * 0.3))}>
             <T x={330} y={30} size={48} align="center">{n}</T>
             <T x={60} y={140} size={34} color={BLUE}>第一次寄</T><T x={600} y={132} size={46} mono align="right">{p}</T>
