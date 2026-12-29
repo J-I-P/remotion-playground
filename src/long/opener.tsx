@@ -31,6 +31,7 @@ const SIZE = 200;
 const WALK = 104; // he arrives
 const ASK = 112;
 const HIT = 130; // the first word lands on the road
+const WORD = 44; // always this size, so every film's road looks the same
 const EVERY = 7; // frames between words, at most; many stops go faster
 const FOLD = 204; // the road leaves
 const JUMP = 210;
@@ -45,8 +46,9 @@ const passes = (x: number) => {
   return WALK;
 };
 
-// Words on the road say what each chapter does for the viewer, in about five
-// characters: a promise, not a topic name, and not the answer.
+// Words on the road say what each chapter does for the viewer, in four to
+// seven characters: a promise, not a topic name, and not the answer. The size is
+// fixed, so a word must fit before the next stop.
 export type Stop = { label: string; share: number; hot?: boolean }; // share of the whole film, 0..1
 
 export type LongOpenerProps = {
@@ -54,7 +56,7 @@ export type LongOpenerProps = {
   title: string; // break it with \n when it is longer than about 8 characters
   hot: string; // the part of the title in orange
   line?: string; // one small line under the title, such as what makes it puzzling
-  stops: Stop[]; // one per chapter; "" for no word. Four or five words read best
+  stops: Stop[]; // one per chapter; "" for no word. Four or five stops read best
 };
 export const LongOpener: React.FC<LongOpenerProps & { still?: number }> = ({ field, title, hot, line, stops, still }) => {
   const frame = useCurrentFrame();
@@ -108,8 +110,6 @@ export const LongOpener: React.FC<LongOpenerProps & { still?: number }> = ({ fie
   const named = segs.filter((s) => s.label);
   const every = Math.min(EVERY, 24 / Math.max(1, named.length - 1));
   const words = named.map((s, i) => ({ ...s, lit: passes(s.x), at: Math.round(HIT + i * every) }));
-  // One size for all of them: the biggest that leaves a gap before the next stop.
-  const wordSize = Math.min(64, ...words.map((w, i) => ((words[i + 1]?.x ?? 1880) - w.x - 28) / [...w.label].reduce((n, c) => n + em(c), 0)));
   const last = words.filter((w) => f >= w.at).pop();
   const shake = last ? (last.hot ? 14 : 7) * Math.exp(-(f - last.at) / 2.5) * Math.cos((f - last.at) * 2.4) : 0;
 
@@ -180,7 +180,7 @@ export const LongOpener: React.FC<LongOpenerProps & { still?: number }> = ({ fie
             />
             <div
               style={{
-                position: "absolute", left: w.x - 17, top: ROAD.y + 46, whiteSpace: "nowrap", fontFamily: FONTS.body, fontWeight: 700, fontSize: wordSize, lineHeight: 1.2,
+                position: "absolute", left: w.x - 17, top: ROAD.y + 46, whiteSpace: "nowrap", fontFamily: FONTS.body, fontWeight: 700, fontSize: WORD, lineHeight: 1.2,
                 color: w.hot ? ORANGE : COLORS.fg, transformOrigin: "0% 50%", opacity: fade(f, w.at - 3, w.at - 1),
                 transform: `scale(${kf(f, [[w.at - 3, 1.8], [w.at, 0.92], [w.at + 3, 1.04], [w.at + 6, 1]])})`,
               }}
