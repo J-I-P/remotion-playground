@@ -11,6 +11,7 @@ stage (characters moving through the story), captions and timing.
 | `Captions.tsx` | `StoryCaptions` and `Highlighted`: words in 「」 turn orange. |
 | `TerminalCallouts.tsx` | Build it: typed command, output line by line, callout cards that light up their line. `layout` tweaks spacing. |
 | `EndCard.tsx` | Logo, one-line answer, chips, comment CTA. |
+| `cards.tsx` | `Tag` (a short label) and `SummaryList` (the numbered cards before Build it). |
 | `cast.tsx` | Hero (orange dot), Bystander (slate dot), Shop, At (place by center). |
 | `hero3d/` | The 3D hero for new episodes (three.js). See below. |
 | `anim.ts` | `kf`, `pop`, `fade`, `prog`, `lerp`, `along`, `timeline`. |
@@ -66,7 +67,7 @@ things. The 2D `Hero` in `cast.tsx` is only for older branches.
 - Reference clips: `npx remotion studio src/story/hero3d/demo/index.tsx`.
   `Hero3DElements` plays the shared pieces in the order an episode uses them.
 
-Examples: `src/shorts/https-lock` (#01), `dns` (#02), `port` (#03), `tcp` (#04), `ack` (#05), `window` (#06), `congestion` (#07), `order` (#08) and `udp` (#09).
+Examples: `src/shorts/https-lock` (#01), `dns` (#02), `port` (#03), `tcp` (#04), `ack` (#05), `window` (#06), `congestion` (#07), `order` (#08), `udp` (#09) and `fec` (#10).
 The hero has no name: captions call him 電腦 or 你.
 
 ## Music

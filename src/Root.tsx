@@ -12,6 +12,7 @@ import { WINDOW_FRAMES, WindowShort } from "./shorts/window/WindowShort";
 import { CONGESTION_FRAMES, CongestionShort } from "./shorts/congestion/CongestionShort";
 import { ORDER_FRAMES, OrderShort } from "./shorts/order/OrderShort";
 import { UDP_FRAMES, UdpShort } from "./shorts/udp/UdpShort";
+import { FEC_FRAMES, FecShort } from "./shorts/fec/FecShort";
 
 // Episode data holds React components (the phone screens), which can't go
 // through Composition props, so each episode gets a tiny wrapper.
@@ -115,6 +116,15 @@ export const RemotionRoot: React.FC = () => {
         id="UdpShort"
         component={UdpShort}
         durationInFrames={UDP_FRAMES}
+        fps={SHORT_FPS}
+        width={1080}
+        height={1920}
+      />
+      {/* Story Short #10: a part of the picture is lost, how is it back without sending it again? (FEC) */}
+      <Composition
+        id="FecShort"
+        component={FecShort}
+        durationInFrames={FEC_FRAMES}
         fps={SHORT_FPS}
         width={1080}
         height={1920}
