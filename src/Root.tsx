@@ -13,6 +13,7 @@ import { CONGESTION_FRAMES, CongestionShort } from "./shorts/congestion/Congesti
 import { ORDER_FRAMES, OrderShort } from "./shorts/order/OrderShort";
 import { UDP_FRAMES, UdpShort } from "./shorts/udp/UdpShort";
 import { FEC_FRAMES, FecShort } from "./shorts/fec/FecShort";
+import { QUEUE_FRAMES, QueueShort } from "./shorts/queue/QueueShort";
 
 // Episode data holds React components (the phone screens), which can't go
 // through Composition props, so each episode gets a tiny wrapper.
@@ -125,6 +126,15 @@ export const RemotionRoot: React.FC = () => {
         id="FecShort"
         component={FecShort}
         durationInFrames={FEC_FRAMES}
+        fps={SHORT_FPS}
+        width={1080}
+        height={1920}
+      />
+      {/* Story Short #12: one photo is stuck, why do the others wait too? (head-of-line blocking) */}
+      <Composition
+        id="QueueShort"
+        component={QueueShort}
+        durationInFrames={QUEUE_FRAMES}
         fps={SHORT_FPS}
         width={1080}
         height={1920}
