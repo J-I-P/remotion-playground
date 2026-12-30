@@ -1,0 +1,89 @@
+{
+  "messages": 300,
+  "every_ms": 20.0,
+  "one_way_ms": 25.0,
+  "change_at_s": 3.0,
+  "macos": "26.7",
+  "quic": [
+    {
+      "accepted": 2,
+      "sent": 300,
+      "back": 149,
+      "states": "preparing ready",
+      "ids": {
+        "bb338a93f574ec92": [
+          206,
+          154
+        ]
+      },
+      "same_ip": false,
+      "same_port": false,
+      "changed_at_s": -6043460.854,
+      "median_rtt_ms": 51.8,
+      "max_rtt_ms": 55.2,
+      "longest_silence_ms": 28.2
+    },
+    {
+      "accepted": 2,
+      "sent": 300,
+      "back": 149,
+      "states": "preparing ready",
+      "ids": {
+        "2e2418112a75630b": [
+          200,
+          155
+        ]
+      },
+      "same_ip": false,
+      "same_port": false,
+      "changed_at_s": -6043460.854,
+      "median_rtt_ms": 51.7,
+      "max_rtt_ms": 55.0,
+      "longest_silence_ms": 29.1
+    },
+    {
+      "accepted": 2,
+      "sent": 300,
+      "back": 149,
+      "states": "preparing ready",
+      "ids": {
+        "9908a91fa34f7be4": [
+          197,
+          155
+        ]
+      },
+      "same_ip": false,
+      "same_port": false,
+      "changed_at_s": -6043460.854,
+      "median_rtt_ms": 51.8,
+      "max_rtt_ms": 55.6,
+      "longest_silence_ms": 28.6
+    }
+  ],
+  "tcp": [
+    {
+      "accepted": 2,
+      "change_address_of_live_connection": "refused (Invalid argument)",
+      "messages_per_connection": [
+        150,
+        150
+      ]
+    },
+    {
+      "accepted": 2,
+      "change_address_of_live_connection": "refused (Invalid argument)",
+      "messages_per_connection": [
+        150,
+        150
+      ]
+    },
+    {
+      "accepted": 2,
+      "change_address_of_live_connection": "refused (Invalid argument)",
+      "messages_per_connection": [
+        150,
+        150
+      ]
+    }
+  ]
+}
