@@ -1,0 +1,112 @@
+{
+  "pieces": 200,
+  "piece_bytes": 1000,
+  "every_ms": 20.0,
+  "quic_one_way_ms": 25.0,
+  "change_at_s": 2.0,
+  "versions": {
+    "macos": "26.7",
+    "python": "3.9.6",
+    "aioquic": "1.2.0"
+  },
+  "quic": [
+    {
+      "connections_seen_by_server": 1,
+      "pieces": 200,
+      "in_order": true,
+      "from_A": 99,
+      "from_B": 101,
+      "connection_ids": [
+        {
+          "id": "#1",
+          "address": "A"
+        },
+        {
+          "id": "#2",
+          "address": "B"
+        }
+      ],
+      "new_address_checked_by_server": true,
+      "changed_at_s": 2.002,
+      "longest_silence_ms": 167.5
+    },
+    {
+      "connections_seen_by_server": 1,
+      "pieces": 200,
+      "in_order": true,
+      "from_A": 99,
+      "from_B": 101,
+      "connection_ids": [
+        {
+          "id": "#1",
+          "address": "A"
+        },
+        {
+          "id": "#2",
+          "address": "B"
+        }
+      ],
+      "new_address_checked_by_server": true,
+      "changed_at_s": 2.002,
+      "longest_silence_ms": 170.3
+    },
+    {
+      "connections_seen_by_server": 1,
+      "pieces": 200,
+      "in_order": true,
+      "from_A": 99,
+      "from_B": 101,
+      "connection_ids": [
+        {
+          "id": "#1",
+          "address": "A"
+        },
+        {
+          "id": "#2",
+          "address": "B"
+        }
+      ],
+      "new_address_checked_by_server": true,
+      "changed_at_s": 2.002,
+      "longest_silence_ms": 168.2
+    }
+  ],
+  "tcp": [
+    {
+      "connections_seen_by_server": 2,
+      "pieces": 200,
+      "from_A": 100,
+      "from_B": 100,
+      "pieces_per_connection": [
+        100,
+        100
+      ],
+      "move_live_connection_to_new_address": "refused: Invalid argument",
+      "changed_at_s": 2.003
+    },
+    {
+      "connections_seen_by_server": 2,
+      "pieces": 200,
+      "from_A": 100,
+      "from_B": 100,
+      "pieces_per_connection": [
+        100,
+        100
+      ],
+      "move_live_connection_to_new_address": "refused: Invalid argument",
+      "changed_at_s": 2.001
+    },
+    {
+      "connections_seen_by_server": 2,
+      "pieces": 200,
+      "from_A": 100,
+      "from_B": 100,
+      "pieces_per_connection": [
+        100,
+        100
+      ],
+      "move_live_connection_to_new_address": "refused: Invalid argument",
+      "changed_at_s": 2.009
+    }
+  ]
+}

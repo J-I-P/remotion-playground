@@ -13,6 +13,7 @@ import { CONGESTION_FRAMES, CongestionShort } from "./shorts/congestion/Congesti
 import { ORDER_FRAMES, OrderShort } from "./shorts/order/OrderShort";
 import { UDP_FRAMES, UdpShort } from "./shorts/udp/UdpShort";
 import { FEC_FRAMES, FecShort } from "./shorts/fec/FecShort";
+import { MIGRATE_FRAMES, MigrateShort } from "./shorts/migrate/MigrateShort";
 import { QUEUE_FRAMES, QueueShort } from "./shorts/queue/QueueShort";
 
 // Episode data holds React components (the phone screens), which can't go
@@ -126,6 +127,15 @@ export const RemotionRoot: React.FC = () => {
         id="FecShort"
         component={FecShort}
         durationInFrames={FEC_FRAMES}
+        fps={SHORT_FPS}
+        width={1080}
+        height={1920}
+      />
+      {/* Story Short #11: the network changes on the way out, why does the connection go on? (QUIC migration) */}
+      <Composition
+        id="MigrateShort"
+        component={MigrateShort}
+        durationInFrames={MIGRATE_FRAMES}
         fps={SHORT_FPS}
         width={1080}
         height={1920}
