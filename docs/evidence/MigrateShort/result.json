@@ -1,89 +1,112 @@
 {
-  "messages": 300,
+  "pieces": 200,
+  "piece_bytes": 1000,
   "every_ms": 20.0,
-  "one_way_ms": 25.0,
-  "change_at_s": 3.0,
-  "macos": "26.7",
+  "quic_one_way_ms": 25.0,
+  "change_at_s": 2.0,
+  "versions": {
+    "macos": "26.7",
+    "python": "3.9.6",
+    "aioquic": "1.2.0"
+  },
   "quic": [
     {
-      "accepted": 2,
-      "sent": 300,
-      "back": 149,
-      "states": "preparing ready",
-      "ids": {
-        "bb338a93f574ec92": [
-          206,
-          154
-        ]
-      },
-      "same_ip": false,
-      "same_port": false,
-      "changed_at_s": -6043460.854,
-      "median_rtt_ms": 51.8,
-      "max_rtt_ms": 55.2,
-      "longest_silence_ms": 28.2
+      "connections_seen_by_server": 1,
+      "pieces": 200,
+      "in_order": true,
+      "from_A": 99,
+      "from_B": 101,
+      "connection_ids": [
+        {
+          "id": "#1",
+          "address": "A"
+        },
+        {
+          "id": "#2",
+          "address": "B"
+        }
+      ],
+      "new_address_checked_by_server": true,
+      "changed_at_s": 2.002,
+      "longest_silence_ms": 167.5
     },
     {
-      "accepted": 2,
-      "sent": 300,
-      "back": 149,
-      "states": "preparing ready",
-      "ids": {
-        "2e2418112a75630b": [
-          200,
-          155
-        ]
-      },
-      "same_ip": false,
-      "same_port": false,
-      "changed_at_s": -6043460.854,
-      "median_rtt_ms": 51.7,
-      "max_rtt_ms": 55.0,
-      "longest_silence_ms": 29.1
+      "connections_seen_by_server": 1,
+      "pieces": 200,
+      "in_order": true,
+      "from_A": 99,
+      "from_B": 101,
+      "connection_ids": [
+        {
+          "id": "#1",
+          "address": "A"
+        },
+        {
+          "id": "#2",
+          "address": "B"
+        }
+      ],
+      "new_address_checked_by_server": true,
+      "changed_at_s": 2.002,
+      "longest_silence_ms": 170.3
     },
     {
-      "accepted": 2,
-      "sent": 300,
-      "back": 149,
-      "states": "preparing ready",
-      "ids": {
-        "9908a91fa34f7be4": [
-          197,
-          155
-        ]
-      },
-      "same_ip": false,
-      "same_port": false,
-      "changed_at_s": -6043460.854,
-      "median_rtt_ms": 51.8,
-      "max_rtt_ms": 55.6,
-      "longest_silence_ms": 28.6
+      "connections_seen_by_server": 1,
+      "pieces": 200,
+      "in_order": true,
+      "from_A": 99,
+      "from_B": 101,
+      "connection_ids": [
+        {
+          "id": "#1",
+          "address": "A"
+        },
+        {
+          "id": "#2",
+          "address": "B"
+        }
+      ],
+      "new_address_checked_by_server": true,
+      "changed_at_s": 2.002,
+      "longest_silence_ms": 168.2
     }
   ],
   "tcp": [
     {
-      "accepted": 2,
-      "change_address_of_live_connection": "refused (Invalid argument)",
-      "messages_per_connection": [
-        150,
-        150
-      ]
+      "connections_seen_by_server": 2,
+      "pieces": 200,
+      "from_A": 100,
+      "from_B": 100,
+      "pieces_per_connection": [
+        100,
+        100
+      ],
+      "move_live_connection_to_new_address": "refused: Invalid argument",
+      "changed_at_s": 2.003
     },
     {
-      "accepted": 2,
-      "change_address_of_live_connection": "refused (Invalid argument)",
-      "messages_per_connection": [
-        150,
-        150
-      ]
+      "connections_seen_by_server": 2,
+      "pieces": 200,
+      "from_A": 100,
+      "from_B": 100,
+      "pieces_per_connection": [
+        100,
+        100
+      ],
+      "move_live_connection_to_new_address": "refused: Invalid argument",
+      "changed_at_s": 2.001
     },
     {
-      "accepted": 2,
-      "change_address_of_live_connection": "refused (Invalid argument)",
-      "messages_per_connection": [
-        150,
-        150
-      ]
+      "connections_seen_by_server": 2,
+      "pieces": 200,
+      "from_A": 100,
+      "from_B": 100,
+      "pieces_per_connection": [
+        100,
+        100
+      ],
+      "move_live_connection_to_new_address": "refused: Invalid argument",
+      "changed_at_s": 2.009
     }
   ]
 }

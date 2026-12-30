@@ -37,6 +37,8 @@ const EPISODES = {
   udp: { hook: 92, stage: 325, tamper: 555, pin: 845, stings: [965, 1255], build: 1775, end: 2456, total: 2636, seed: 8 },
   // src/shorts/fec/FecShort.tsx
   fec: { hook: 92, stage: 325, tamper: 455, pin: 725, stings: [1255, 1505], build: 1860, end: 2583, total: 2763, seed: 8 },
+  // src/shorts/migrate/MigrateShort.tsx
+  migrate: { hook: 92, stage: 325, tamper: 459, pin: 805, stings: [1195, 1425], build: 1785, end: 2440, total: 2620, seed: 9 },
   // src/shorts/queue/QueueShort.tsx
   queue: { hook: 92, stage: 325, tamper: 457, pin: 865, stings: [1285, 1515], build: 1870, end: 2630, total: 2810, seed: 10 },
   // src/long/upload/UploadCallLong.tsx: 12 minutes, so encode the wav to mp3 (see the README there)
