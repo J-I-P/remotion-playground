@@ -14,6 +14,7 @@
 | Ask why 07・TCP 壅塞控制 | 網路塞車了，電腦怎麼知道要慢下來？ | CongestionShort | [Issue #52](https://github.com/J-I-P/remotion-playground/issues/52) | 待確認 |
 | Ask why 08・TCP 序號 | 信的順序亂了，照片為什麼沒拼錯？ | OrderShort | [Issue #54](https://github.com/J-I-P/remotion-playground/issues/54) | 待確認 |
 | Ask why 09・UDP | 視訊卡了一下，漏掉的畫面為什麼不補？ | UdpShort | [Issue #55](https://github.com/J-I-P/remotion-playground/issues/55) | 待確認 |
+| Ask why 10・FEC | 漏掉的那塊，不用重寄也能補回來？ | FecShort | [Issue #66](https://github.com/J-I-P/remotion-playground/issues/66) | 待確認 |
 | 橫式長片・塞車與排隊 | 有人上傳，視訊為什麼就卡？ | UploadCallLong | [Issue #61](https://github.com/J-I-P/remotion-playground/issues/61) | 待確認 |
 | 橫式寓言 01・燈塔上的抄寫員 | 長期金鑰外洩後，過去的通訊還安全嗎？ | ForwardSecrecyEp01A / B | [分支 commit](https://github.com/J-I-P/remotion-playground/commit/ec3e821) | 待確認 |
 

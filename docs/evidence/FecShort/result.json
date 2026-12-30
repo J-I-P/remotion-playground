@@ -1,0 +1,217 @@
+{
+ "frames": 250,
+ "parts": 4,
+ "part_bytes": 1000,
+ "every_ms": 40.0,
+ "one_way_ms": 50.0,
+ "loss": 0.03,
+ "seed": 10,
+ "dropped_parts": 29,
+ "dropped_backups": 9,
+ "dropped": [
+  [
+   6,
+   4
+  ],
+  [
+   15,
+   5
+  ],
+  [
+   21,
+   3
+  ],
+  [
+   40,
+   5
+  ],
+  [
+   44,
+   4
+  ],
+  [
+   63,
+   2
+  ],
+  [
+   66,
+   4
+  ],
+  [
+   70,
+   3
+  ],
+  [
+   70,
+   4
+  ],
+  [
+   71,
+   5
+  ],
+  [
+   81,
+   5
+  ],
+  [
+   96,
+   1
+  ],
+  [
+   98,
+   1
+  ],
+  [
+   101,
+   4
+  ],
+  [
+   103,
+   5
+  ],
+  [
+   106,
+   5
+  ],
+  [
+   108,
+   4
+  ],
+  [
+   110,
+   2
+  ],
+  [
+   111,
+   1
+  ],
+  [
+   135,
+   2
+  ],
+  [
+   143,
+   3
+  ],
+  [
+   155,
+   4
+  ],
+  [
+   157,
+   3
+  ],
+  [
+   158,
+   4
+  ],
+  [
+   162,
+   5
+  ],
+  [
+   166,
+   1
+  ],
+  [
+   167,
+   5
+  ],
+  [
+   169,
+   1
+  ],
+  [
+   177,
+   4
+  ],
+  [
+   189,
+   3
+  ],
+  [
+   192,
+   2
+  ],
+  [
+   205,
+   3
+  ],
+  [
+   211,
+   1
+  ],
+  [
+   224,
+   1
+  ],
+  [
+   224,
+   2
+  ],
+  [
+   230,
+   2
+  ],
+  [
+   230,
+   5
+  ],
+  [
+   241,
+   1
+  ]
+ ],
+ "rounds": {
+  "plain": [
+   {
+    "whole": 223,
+    "broken": 27,
+    "rebuilt": 0,
+    "max_late_ms": 59.6,
+    "max_late_rebuilt_ms": null
+   },
+   {
+    "whole": 223,
+    "broken": 27,
+    "rebuilt": 0,
+    "max_late_ms": 59.9,
+    "max_late_rebuilt_ms": null
+   },
+   {
+    "whole": 223,
+    "broken": 27,
+    "rebuilt": 0,
+    "max_late_ms": 60.0,
+    "max_late_rebuilt_ms": null
+   }
+  ],
+  "backup": [
+   {
+    "whole": 247,
+    "broken": 3,
+    "rebuilt": 24,
+    "max_late_ms": 59.6,
+    "max_late_rebuilt_ms": 56.5
+   },
+   {
+    "whole": 247,
+    "broken": 3,
+    "rebuilt": 24,
+    "max_late_ms": 60.1,
+    "max_late_rebuilt_ms": 55.8
+   },
+   {
+    "whole": 247,
+    "broken": 3,
+    "rebuilt": 24,
+    "max_late_ms": 59.5,
+    "max_late_rebuilt_ms": 58.8
+   }
+  ]
+ },
+ "versions": {
+  "python": "3.9.6",
+  "os": "Darwin 25.6.0"
+ }
+}
