@@ -611,7 +611,7 @@ const STEPS: Record<(typeof BUILD)[number][0], Step> = {
 // Sound
 // ---------------------------------------------------------------------------
 const SFX: Sfx[] = [
-  ...heroSounds({ hook: AT.hook, point: S0 + KEY_POINT.at, build: AT.build, end: AT.end }),
+  ...heroSounds({ hook: AT.hook, point: S0 + KEY_POINT.at, blocks: AT.build, end: AT.end }),
   { file: "click.wav", at: H0 + 28, volume: 0.6 }, // send
   { file: "alert.wav", at: H0 + 98, volume: 0.35 }, // nobody there
   { file: "pop.wav", at: S0 + KEY_POINT.on(T.recapGlow[0]), volume: 0.3 },
@@ -640,7 +640,7 @@ export const TcpShort: React.FC = () => (
     music="tcp-bgm.wav" // scripts/make-story-bgm.mjs, synthesized, free to use
     sfx={SFX}
     hero3d
-    cuts={<HeroCuts hook={AT.hook} build={AT.build} />}
+    cuts={<HeroCuts hook={AT.hook} blocks={AT.build} />}
   >
     <Sequence durationInFrames={LEN.intro}>
       <HeroOpener episode={4} title={"傳資料前\n為什麼要先「握手」？"} />

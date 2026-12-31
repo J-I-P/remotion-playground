@@ -702,7 +702,7 @@ const CALLOUTS = [
 // Sound
 // ---------------------------------------------------------------------------
 const SFX: Sfx[] = [
-  ...heroSounds({ hook: AT.hook, point: S0 + KEY_POINT.at, build: AT.build, end: AT.end }),
+  ...heroSounds({ hook: AT.hook, point: S0 + KEY_POINT.at, blocks: AT.build, end: AT.end }),
   { file: "click.wav", at: H0 + 52, volume: 0.6 }, // Enter
   { file: "pop.wav", at: H0 + 110, volume: 0.4 }, // where is it?
   { file: "pop.wav", at: S0 + on(T.letterIn), volume: 0.4 },
@@ -738,7 +738,7 @@ export const DnsShort: React.FC = () => (
     music="dns-bgm.wav" // scripts/make-story-bgm.mjs, one groove without a break (synthesized, free to use)
     sfx={SFX}
     hero3d
-    cuts={<HeroCuts hook={AT.hook} build={AT.build} />}
+    cuts={<HeroCuts hook={AT.hook} blocks={AT.build} />}
   >
     <Sequence durationInFrames={LEN.intro}>
       <HeroOpener episode={2} title={"打網址，電腦怎麼知道\n要去「哪裡」？"} />
