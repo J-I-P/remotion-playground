@@ -1,0 +1,303 @@
+{
+ "browser": "HeadlessChrome/149.0.7790.0",
+ "node": "v26.14.0",
+ "os": "Darwin 25.6.0",
+ "maxAgeSeconds": 10,
+ "photoBytes": {
+  "old": 125237,
+  "new": 125239
+ },
+ "runs": [
+  {
+   "name": "changed_1",
+   "rows": [
+    {
+     "at": 0,
+     "what": "第一次打開",
+     "requests": 1,
+     "status": 200,
+     "asked": null,
+     "bytes": 125434,
+     "fromCache": false,
+     "sees": "舊圖"
+    },
+    {
+     "at": 2,
+     "what": "網站換了新圖"
+    },
+    {
+     "at": 5,
+     "what": "期限內再打開",
+     "requests": 0,
+     "fromCache": true,
+     "sees": "舊圖"
+    },
+    {
+     "at": 13,
+     "what": "過期後再打開",
+     "requests": 1,
+     "status": 200,
+     "asked": "\"774cf55d\"",
+     "bytes": 125436,
+     "fromCache": false,
+     "sees": "新圖"
+    }
+   ]
+  },
+  {
+   "name": "changed_2",
+   "rows": [
+    {
+     "at": 0,
+     "what": "第一次打開",
+     "requests": 1,
+     "status": 200,
+     "asked": null,
+     "bytes": 125434,
+     "fromCache": false,
+     "sees": "舊圖"
+    },
+    {
+     "at": 2,
+     "what": "網站換了新圖"
+    },
+    {
+     "at": 5,
+     "what": "期限內再打開",
+     "requests": 0,
+     "fromCache": true,
+     "sees": "舊圖"
+    },
+    {
+     "at": 13,
+     "what": "過期後再打開",
+     "requests": 1,
+     "status": 200,
+     "asked": "\"774cf55d\"",
+     "bytes": 125436,
+     "fromCache": false,
+     "sees": "新圖"
+    }
+   ]
+  },
+  {
+   "name": "changed_3",
+   "rows": [
+    {
+     "at": 0,
+     "what": "第一次打開",
+     "requests": 1,
+     "status": 200,
+     "asked": null,
+     "bytes": 125434,
+     "fromCache": false,
+     "sees": "舊圖"
+    },
+    {
+     "at": 2,
+     "what": "網站換了新圖"
+    },
+    {
+     "at": 5,
+     "what": "期限內再打開",
+     "requests": 0,
+     "fromCache": true,
+     "sees": "舊圖"
+    },
+    {
+     "at": 13,
+     "what": "過期後再打開",
+     "requests": 1,
+     "status": 200,
+     "asked": "\"774cf55d\"",
+     "bytes": 125436,
+     "fromCache": false,
+     "sees": "新圖"
+    }
+   ]
+  },
+  {
+   "name": "same_1",
+   "rows": [
+    {
+     "at": 0,
+     "what": "第一次打開",
+     "requests": 1,
+     "status": 200,
+     "asked": null,
+     "bytes": 125434,
+     "fromCache": false,
+     "sees": "舊圖"
+    },
+    {
+     "at": 13,
+     "what": "過期後再打開，圖沒換過",
+     "requests": 1,
+     "status": 304,
+     "asked": "\"774cf55d\"",
+     "bytes": 158,
+     "fromCache": false,
+     "sees": "舊圖"
+    }
+   ]
+  },
+  {
+   "name": "same_2",
+   "rows": [
+    {
+     "at": 0,
+     "what": "第一次打開",
+     "requests": 1,
+     "status": 200,
+     "asked": null,
+     "bytes": 125434,
+     "fromCache": false,
+     "sees": "舊圖"
+    },
+    {
+     "at": 13,
+     "what": "過期後再打開，圖沒換過",
+     "requests": 1,
+     "status": 304,
+     "asked": "\"774cf55d\"",
+     "bytes": 158,
+     "fromCache": false,
+     "sees": "舊圖"
+    }
+   ]
+  },
+  {
+   "name": "same_3",
+   "rows": [
+    {
+     "at": 0,
+     "what": "第一次打開",
+     "requests": 1,
+     "status": 200,
+     "asked": null,
+     "bytes": 125434,
+     "fromCache": false,
+     "sees": "舊圖"
+    },
+    {
+     "at": 13,
+     "what": "過期後再打開，圖沒換過",
+     "requests": 1,
+     "status": 304,
+     "asked": "\"774cf55d\"",
+     "bytes": 158,
+     "fromCache": false,
+     "sees": "舊圖"
+    }
+   ]
+  },
+  {
+   "name": "reload_1",
+   "rows": [
+    {
+     "at": 0,
+     "what": "第一次打開",
+     "requests": 1,
+     "status": 200,
+     "asked": null,
+     "bytes": 125434,
+     "fromCache": false,
+     "sees": "舊圖"
+    },
+    {
+     "at": 2,
+     "what": "網站換了新圖"
+    },
+    {
+     "at": 4,
+     "what": "期限內按重新整理",
+     "requests": 0,
+     "fromCache": true,
+     "sees": "舊圖"
+    },
+    {
+     "at": 6,
+     "what": "期限內強制重新整理",
+     "requests": 1,
+     "status": 200,
+     "asked": null,
+     "bytes": 125436,
+     "fromCache": false,
+     "sees": "新圖"
+    }
+   ]
+  },
+  {
+   "name": "reload_2",
+   "rows": [
+    {
+     "at": 0,
+     "what": "第一次打開",
+     "requests": 1,
+     "status": 200,
+     "asked": null,
+     "bytes": 125434,
+     "fromCache": false,
+     "sees": "舊圖"
+    },
+    {
+     "at": 2,
+     "what": "網站換了新圖"
+    },
+    {
+     "at": 4,
+     "what": "期限內按重新整理",
+     "requests": 0,
+     "fromCache": true,
+     "sees": "舊圖"
+    },
+    {
+     "at": 6,
+     "what": "期限內強制重新整理",
+     "requests": 1,
+     "status": 200,
+     "asked": null,
+     "bytes": 125436,
+     "fromCache": false,
+     "sees": "新圖"
+    }
+   ]
+  },
+  {
+   "name": "reload_3",
+   "rows": [
+    {
+     "at": 0,
+     "what": "第一次打開",
+     "requests": 1,
+     "status": 200,
+     "asked": null,
+     "bytes": 125434,
+     "fromCache": false,
+     "sees": "舊圖"
+    },
+    {
+     "at": 2,
+     "what": "網站換了新圖"
+    },
+    {
+     "at": 4,
+     "what": "期限內按重新整理",
+     "requests": 0,
+     "fromCache": true,
+     "sees": "舊圖"
+    },
+    {
+     "at": 6,
+     "what": "期限內強制重新整理",
+     "requests": 1,
+     "status": 200,
+     "asked": null,
+     "bytes": 125436,
+     "fromCache": false,
+     "sees": "新圖"
+    }
+   ]
+  }
+ ]
+}
