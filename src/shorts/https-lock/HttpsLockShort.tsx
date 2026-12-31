@@ -1,6 +1,6 @@
 // "鑰匙沒寄出去，兩邊怎麼會有同一把？" — Ask why #01, a story Short about how the two ends
 // of an https connection get the same key without ever sending it.
-// The viewer (the hero) stands on the way and catches every letter: 100 connections, no key,
+// Channel opener → the viewer (the hero) stands on the way and catches every letter: 100 connections, no key,
 // only two half-made keys → Pin it down (each end has a secret, sends a half-made key, and
 // finishes the other's with its own secret; the two halves alone do not make the key)
 // → back on the road, still no key → a fake site has https too → end card.
@@ -12,32 +12,34 @@
 // - the shared secret is stretched into several keys, and the site's certificate is checked
 //   before anything private is sent. Neither is shown.
 import { AbsoluteFill, interpolate, Sequence, useCurrentFrame } from "remotion";
-import { Logo } from "../../brand/Logo";
 import { BRAND, COLORS, FONTS } from "../../brand/tokens";
-import { MonoLabel } from "../parts";
 import { along, clamp, fade, lerp, pop, prog } from "../../story/anim";
 import type { Caption } from "../../story/Captions";
 import { Tag } from "../../story/cards";
 import { EndCard } from "../../story/EndCard";
+import { LENS_IN } from "../../story/hero3d/episode";
 import { Hero3D } from "../../story/hero3d/Hero3D";
 import type { Mood } from "../../story/hero3d/model";
+import { HERO_OPENER_FRAMES, HeroOpener, OPENER_HERO, OPENER_SOUND } from "../../story/hero3d/opener";
+import { LensGlass, TRANSITIONS } from "../../story/hero3d/transitions";
 import { type Sfx, StoryShort } from "../../story/StoryShort";
 import { At, Cross, Envelope, Key, Padlock } from "./props";
 
+const { lens } = TRANSITIONS;
 const T = {
-  story: 100, // the title goes, the story starts on the same picture
-  locked: 215,
-  found: 325,
-  pin: 440, // each end thinks of a secret
-  half: 550,
-  second: 710,
-  same: 850,
-  why: 970,
-  wrong: 1080,
-  force: 1180,
-  again: 1300, // back on the road
-  fake: 1420,
-  end: 1540,
+  story: HERO_OPENER_FRAMES, // after the channel opener
+  locked: 242,
+  found: 352,
+  pin: 467, // each end thinks of a secret
+  half: 577,
+  second: 737,
+  same: 877,
+  why: 997,
+  wrong: 1107,
+  force: 1207,
+  again: 1327, // back on the road
+  fake: 1447,
+  end: 1567,
 };
 const END_LEN = 140;
 export const HTTPS_LOCK_FRAMES = T.end + END_LEN;
@@ -72,7 +74,7 @@ const Name: React.FC<{ x: number; y: number; children: string }> = ({ x, y, chil
 // On the way: every letter between the two ends ends up on the hero's pile.
 // ---------------------------------------------------------------------------
 const ROAD = 800;
-const COUNT = [4, 58]; // 0 → 100 connections
+const COUNT = [T.story + LENS_IN, T.story + LENS_IN + 60]; // 0 → 100 connections
 const PILE = Array.from({ length: 34 }, (_, i) => ({
   x: 540 + Math.sin(i * 2.4) * (330 - i * 5),
   y: 1500 - i * 7 + Math.cos(i * 1.7) * 26,
@@ -81,22 +83,11 @@ const PILE = Array.from({ length: 34 }, (_, i) => ({
 
 // `again`: the same road at the end, with everything already caught.
 const Road: React.FC<{ again?: boolean }> = ({ again = false }) => {
-  const f = useCurrentFrame() + (again ? T.found + 30 : 0);
+  const f = useCurrentFrame() + (again ? T.found + 30 : T.story);
   const n = Math.round(interpolate(f, COUNT, [0, 100], clamp));
   const shown = f >= T.found ? pop(f, T.found) : 0;
   return (
     <AbsoluteFill style={{ opacity: again ? Math.min(fade(f, T.found + 30, T.found + 40), 1 - fade(f, T.found + 20 + T.fake - T.again, T.found + 30 + T.fake - T.again)) : 1 - fade(f, T.pin - 10, T.pin) }}>
-      {f < T.story && (
-        <div style={{ position: "absolute", top: 120, left: 0, right: 0, textAlign: "center", opacity: 1 - fade(f, T.story - 14, T.story - 6) }}>
-          <div style={{ display: "flex", justifyContent: "center" }}><Logo variant="horizontal" height={84} /></div>
-          <MonoLabel size={32} style={{ margin: "34px 0 26px" }}>Ask why #01</MonoLabel>
-          <div style={{ fontFamily: FONTS.body, fontWeight: 700, fontSize: 92, lineHeight: 1.35, color: COLORS.fg }}>
-            鑰匙從來沒有寄出去
-            <br />
-            兩邊卻有<span style={{ color: COLORS.accent }}>同一把</span>
-          </div>
-        </div>
-      )}
       <svg width={1080} height={1920} style={{ position: "absolute" }}>
         <path d={`M270 ${ROAD} H810`} stroke={COLORS.muted} strokeWidth={6} strokeDasharray="2 20" strokeLinecap="round" />
       </svg>
@@ -116,7 +107,7 @@ const Road: React.FC<{ again?: boolean }> = ({ again = false }) => {
       <Hero3D
         x={540} y={1090} size={210} energy={0.7}
         beats={again ? [[0, "calm"], [T.found + 70, "sure"]] : [[0, "wonder"], [T.locked, "calm"], [T.found, "alarmed"]]}
-        tricks={again ? [] : [[4, 92, "search"], [T.locked + 20, T.found - 4, "search"]]}
+        tricks={again ? [] : [[T.story + LENS_IN, T.locked - 10, "search"], [T.locked + 20, T.found - 4, "search"]]}
       />
       <At x={540} y={1660}><Tag text={`模擬攔下 ${n} 次連線，找到鑰匙 0 把`} size={44} accent /></At>
       {shown > 0 && [320, 760].map((x, i) => (
@@ -227,7 +218,9 @@ const Fake: React.FC = () => {
 // Sound
 // ---------------------------------------------------------------------------
 const SFX: Sfx[] = [
-  ...[6, 20, 34, 48].map((at) => ({ file: "pop.wav", at, volume: 0.3 })),
+  { ...OPENER_SOUND, length: 60 },
+  { file: lens.sound, at: T.story - lens.cut, volume: 0.6, length: 78 },
+  ...[2, 16, 30, 44].map((d) => ({ file: "pop.wav", at: COUNT[0] + d, volume: 0.3 })),
   { file: "alert.wav", at: COUNT[1], volume: 0.35 },
   { file: "pop.wav", at: T.found + 6, volume: 0.4 },
   ...[T.pin + 24, T.pin + 40, SWAP[0]].map((at) => ({ file: "pop.wav", at, volume: 0.35 })),
@@ -245,8 +238,10 @@ export const HttpsLockShort: React.FC = () => (
     music="https-lock-bgm.wav" // scripts/make-story-bgm.mjs, synthesized, free to use
     sfx={SFX}
     hero3d
+    cuts={<Sequence from={T.story - lens.cut} durationInFrames={lens.frames}><LensGlass {...OPENER_HERO} /></Sequence>}
   >
-    <Sequence durationInFrames={T.pin}><Road /></Sequence>
+    <Sequence durationInFrames={T.story}><HeroOpener episode={1} title={"鑰匙沒寄出去\n怎麼會有「同一把」？"} /></Sequence>
+    <Sequence from={T.story} durationInFrames={T.pin - T.story}><Road /></Sequence>
     <Sequence from={T.pin} durationInFrames={T.again - T.pin}><Making /></Sequence>
     <Sequence from={T.again} durationInFrames={T.fake - T.again}><Road again /></Sequence>
     <Sequence from={T.fake} durationInFrames={T.end - T.fake}><Fake /></Sequence>
