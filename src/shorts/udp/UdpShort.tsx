@@ -1,7 +1,8 @@
 // "視訊卡了一下，漏掉的畫面為什麼不補？" — Ask why #09, a story Short about UDP.
 // A friend's computer sends live pictures, one frame after another, to the hero
 // (the viewer's own computer). One frame gets lost.
-// Ask why (stop and wait for it, as for a file: by the time it is here it is old)
+// Opener (the result first: waiting makes 37 of 250 late)
+// → Ask why (stop and wait for it, as for a file: by the time it is here it is old)
 // → Pin it down (live pictures skip it and stay with now; TCP and UDP by name)
 // → end card. All timing is in frames at 30fps.
 //
@@ -26,6 +27,7 @@ import { Hero3D } from "../../story/hero3d/Hero3D";
 import { HeroSitting } from "../../story/hero3d/kit";
 import type { Mood } from "../../story/hero3d/model";
 import { HERO_OPENER_FRAMES, HeroOpener } from "../../story/hero3d/opener";
+import { NUMBER_DROP, OpenerNumber } from "../../story/hero3d/OpenerNumber";
 import { type Sfx, StoryShort } from "../../story/StoryShort";
 
 export const FPS = 30;
@@ -77,7 +79,7 @@ const CAPTIONS: Caption[] = [
   st(T.wait, T.late, ASK, "如果照傳檔案的做法\n就要「停下來等」它補來"),
   st(T.late, T.pin, ASK, "補到的時候\n畫面早就「過期」了"),
   st(T.pin, T.skip, PIN, "所以即時的畫面\n多半選擇「跳過」"),
-  st(T.skip, T.names, PIN, "少一格，頂多抖一下\n馬上又「跟上現在」"),
+  st(T.skip, T.names, PIN, "少一格，畫面會頓一下\n馬上又「跟上現在」"),
   st(T.names, T.honest, PIN, "等補齊的寄法叫 TCP\n寄出就不管的叫「UDP」"),
   st(T.honest, T.summary, PIN, "視訊軟體有時也會補\n但「來不及」的就放棄"),
 ];
@@ -362,6 +364,9 @@ const Stage: React.FC = () => {
         </AbsoluteFill>
       )}
       {f >= T.summary && <Summary frame={f - T.summary} />}
+      {f >= T.summary && (
+        <div style={{ position: "absolute", top: 1345, left: 90, right: 90, fontFamily: FONTS.body, fontSize: 34, lineHeight: 1.5, color: BRAND.slateLight, opacity: fade(f, T.summary + 86, T.summary + 98) }}>模擬條件：250 格裡掉了 13 格。停下來補，37 格遲到；直接跳過，少 13 格，其他都準時。</div>
+      )}
       <KeyPoint hold={KEY_POINT} text={"趕上「現在」\n比補齊過去重要"} act="cheer" />
     </AbsoluteFill>
   );
@@ -369,7 +374,7 @@ const Stage: React.FC = () => {
 
 const SUMMARY = [
   { title: "即時畫面會「過期」", detail: "補來的時候，對話已經往前走了" },
-  { title: "停下來等，後面全都遲到", detail: "模擬實測 250 格：停下來等，37 格遲到" },
+  { title: "停下來等，後面全都遲到", detail: "先到的，也只能排隊等" },
   { title: "TCP 求完整，UDP 求即時", detail: "看你要的是哪一種" },
   { title: "這裡簡化：一封信一格", detail: "真的視訊還有緩衝，也會挑著補" },
 ];
@@ -432,6 +437,7 @@ const Summary: React.FC<{ frame: number }> = ({ frame }) => (
 const stageAt = (t: number) => S0 + Math.round(KEY_POINT.on(t));
 const SFX: Sfx[] = [
   ...heroSounds({ hook: AT.hook, point: S0 + KEY_POINT.at, blocks: AT.end, end: AT.end }),
+  { file: "alert.wav", at: NUMBER_DROP + 4, volume: 0.35 },
   { file: "alert.wav", at: H0 + FREEZE[0] + 4, volume: 0.35 },
   { file: "pop.wav", at: H0 + FREEZE[1] + 6, volume: 0.45 },
   ...[1, 2, 3, 4, 5].map((n) => ({ file: "click.wav", at: stageAt(sentAt(WAITS, n)), volume: 0.3 })),
@@ -456,7 +462,8 @@ export const UdpShort: React.FC = () => (
     cuts={<HeroCuts hook={AT.hook} blocks={AT.end} />}
   >
     <Sequence durationInFrames={LEN.intro}>
-      <HeroOpener episode={9} title={"視訊卡了一下\n漏掉的為什麼「不補」？"} />
+      <HeroOpener episode={9} title={"視訊漏掉的畫面不補\n因為一補就「更多格遲到」"} />
+      <OpenerNumber from={0} to={37} unit="格" what="停下來補，就會遲到" note="模擬 250 格的結果" />
     </Sequence>
     <Sequence from={AT.hook} durationInFrames={LEN.hook + XFADE}>
       <Hook />
