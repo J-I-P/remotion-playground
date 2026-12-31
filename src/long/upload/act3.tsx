@@ -4,8 +4,8 @@ import { interpolate } from "remotion";
 import { Logo } from "../../brand/Logo";
 import { COLORS, FONTS } from "../../brand/tokens";
 import { MonoLabel } from "../../shorts/parts";
-import { Bubble, Call, Gauge, Uploading } from "./act1";
-import { BLUE, Box, fade, ORANGE, prog, Show, Source, Svg, T, useChapter, Word } from "./kit";
+import { Bubble, Call, Gauge, SelfView, Uploading } from "./act1";
+import { BLUE, Box, fade, ORANGE, prog, Show, Source, Svg, T, useChapter } from "./kit";
 import { at, Road, simulate } from "./road";
 
 const FG = COLORS.fg;
@@ -52,44 +52,6 @@ const Curve: React.FC<{ x: number; f: number; a: number; title: string; high: nu
   );
 };
 
-const Step: React.FC<{ n: number; title: string }> = ({ n, title }) => (
-  <>
-    <T x={150} y={140} size={44} mono color={ORANGE}>{`第 ${n} 個`}</T>
-    <T x={350} y={134} size={52}>{title}</T>
-  </>
-);
-
-// Home, router, the modem outside your control, the internet. The queue moves.
-const Path: React.FC<{ f: number; inside: number; split?: boolean }> = ({ f, inside, split = false }) => {
-  const nodes: [string, number][] = [["家裡的電腦", 250], ["你的路由器", 800], ["外面的設備", 1330], ["網路", 1720]];
-  const x = 1230 + (700 - 1230) * inside;
-  return (
-    <>
-      <Svg>
-        <path d="M250 480 H1720" stroke="rgba(255,255,255,0.12)" strokeWidth={70} />
-        {split
-          ? Array.from({ length: 4 }, (_, i) => <rect key={i} x={x - 30 - i * 60} y={490} width={52} height={52} rx={9} fill={BLUE} />)
-          : Array.from({ length: 6 }, (_, i) => <rect key={i} x={x - 30 - i * 60 + (i === 5 ? 22 : 0)} y={i === 5 ? 466 : 454} width={i === 5 ? 28 : 52} height={i === 5 ? 28 : 52} rx={9} fill={i === 5 ? ORANGE : BLUE} />)}
-        {split && [0, 1, 2].map((i) => {
-          const u = (f / 50 + i / 3) % 1;
-          return <rect key={i} x={420 + u * 1230} y={436} width={28} height={28} rx={7} fill={ORANGE} opacity={fade(u, 0, 0.08) * (1 - fade(u, 0.92, 1))} />;
-        })}
-      </Svg>
-      {nodes.map(([n, nx], i) => {
-        const hot = (i === 1 && inside > 0.5) || (i === 2 && inside < 0.5);
-        return (
-          <React.Fragment key={n}>
-            <Box x={nx - 85} y={380} w={170} h={200} hot={hot} r={24}>
-              <Svg><circle cx={82} cy={60} r={14} fill={hot ? ORANGE : BLUE} /><path d="M40 110 H124 M40 145 H124" stroke={BLUE} strokeWidth={9} strokeLinecap="round" /></Svg>
-            </Box>
-            <T x={nx} y={600} size={38} align="center" color={hot ? ORANGE : FG}>{n}</T>
-          </React.Fragment>
-        );
-      })}
-    </>
-  );
-};
-
 export const Home: React.FC = () => {
   const { f, on, part, len } = useChapter("home");
   const nq = on(3, 0.45);
@@ -99,8 +61,6 @@ export const Home: React.FC = () => {
     const ms = busy ? [148, 236, 317, 402, 388, 431, 419, 440, 397, 425][i % 10] : [12, 14, 11, 13, 12, 15][i % 6];
     return { text: `icmp_seq=${i}  time=${ms} ms`, at: a, hot: busy };
   });
-  const inside = prog(f, [on(12, 0.3), on(12, 0.45)]);
-  const limit = 1 - 0.15 * prog(f, [part(9, 2) - 10, part(9, 2) + 20]);
   return (
     <>
       <Show f={f} a={on(1) - 4} b={on(3)}>
@@ -146,50 +106,13 @@ export const Home: React.FC = () => {
         <Curve x={200} f={f} a={on(6)} title="只多一點點" high={22} verdict="可能是別的原因" sub="例如 Wi-Fi 訊號" />
         <Curve x={1000} f={f} a={on(7)} title="一上傳就跳高好幾倍" high={215} hot verdict="很可能在排隊" sub="上傳停了就恢復" />
       </Show>
-      <Show f={f} a={on(8)} b={on(9)}>
-        <T x={960} y={170} size={90} align="center">怎麼改善？</T>
-        <T x={960} y={330} size={52} align="center" color={ORANGE} opacity={fade(f, on(8, 0.45), on(8, 0.6))}>從最簡單的開始</T>
-      </Show>
-      <Show f={f} a={on(9)} b={on(10)}>
-        <Step n={1} title="在上傳的軟體裡限速" />
-        <Box x={460} y={270} w={1000} h={470}>
-          <T x={50} y={30} size={34} color={BLUE}>雲端硬碟・設定（示意）</T>
-          <T x={50} y={110} size={48}>限制上傳速度</T>
-          <div style={{ position: "absolute", right: 50, top: 118, width: 110, height: 58, borderRadius: 29, backgroundColor: f > on(9, 0.4) ? ORANGE : "rgba(255,255,255,0.2)" }}>
-            <div style={{ position: "absolute", top: 6, left: 6 + 52 * prog(f, [on(9, 0.4) - 4, on(9, 0.4) + 6]), width: 46, height: 46, borderRadius: 23, backgroundColor: FG }} />
-          </div>
-          <div style={{ position: "absolute", left: 50, top: 270, width: 890, height: 26, borderRadius: 13, backgroundColor: "rgba(255,255,255,0.18)" }}>
-            <div style={{ width: `${limit * 100}%`, height: "100%", borderRadius: 13, backgroundColor: ORANGE }} />
-            <div style={{ position: "absolute", left: `${limit * 100}%`, top: -15, width: 56, height: 56, marginLeft: -28, borderRadius: 28, backgroundColor: FG }} />
-          </div>
-          <T x={50} y={340} size={40} color={BLUE}>用掉</T>
-          <T x={150} y={328} size={56} mono color={ORANGE}>{`${Math.round(limit * 100)}%`}</T>
-          <T x={940} y={340} size={40} align="right" opacity={fade(f, part(9, 2) + 14, part(9, 2) + 24)}>留一點空間</T>
-        </Box>
-      </Show>
-      <Show f={f} a={on(10)} b={on(14)}>
-        <Step n={2} title="看看你的路由器" />
-        <Path f={f} inside={inside} split={f >= on(13, 0.25)} />
-        <Word f={f} at={on(10, 0.72)} until={on(11)} word="SQM" means="智慧佇列管理：自動管好隊伍" y={670} />
-        <T x={960} y={700} size={52} align="center" color={ORANGE} opacity={fade(f, on(11), on(11) + 10) * (1 - fade(f, on(12) - 8, on(12)))}>上限設得比實際速度低一點</T>
-        <T x={960} y={700} size={52} align="center" opacity={fade(f, on(12, 0.4), on(12, 0.48)) * (1 - fade(f, on(13) - 8, on(13)))}>隊伍改排在你管得到的地方</T>
-        <T x={960} y={700} size={52} align="center" color={ORANGE} opacity={fade(f, on(13, 0.4), on(13, 0.46))}>分開排，也不排太長</T>
-      </Show>
-      <Show f={f} a={on(14)} b={on(15)}>
-        <T x={960} y={220} size={56} align="center">不是每一台都有</T>
-        <Box x={360} y={400} w={1200} h={130} r={65} hot fill={COLORS.bg2}>
-          <Svg><circle cx={80} cy={58} r={24} fill="none" stroke={BLUE} strokeWidth={8} /><path d="M98 76 l20 20" stroke={BLUE} strokeWidth={8} strokeLinecap="round" /></Svg>
-          <T x={150} y={26} size={52}>{"你的路由器型號 SQM".slice(0, Math.floor(11 * fade(f, part(14, 2), on(14, 0.92)) + 0.01))}</T>
-        </Box>
-        <T x={960} y={600} size={46} align="center" color={BLUE} opacity={fade(f, part(14, 2), part(14, 2) + 10)}>先記住名字，再查型號</T>
-      </Show>
-      <Show f={f} a={on(15)} b={len}>
-        <T x={960} y={170} size={60} align="center">要不要升級？</T>
-        {([["本來就常常不夠用", "升級有幫助", on(15, 0.12), false], ["問題是排隊", "先處理隊伍", part(15, 2) - 30, true]] as const).map(([a, b, s, hot], i) => (
+      <Show f={f} a={on(8)} b={len}>
+        {([["先試這個", "在上傳的軟體裡\n限制上傳速度", "不要用滿，留一點空間", on(8)], ["再看路由器", "有沒有 SQM\n智慧佇列管理", "它會管隊伍，也會分開排", part(8, 1)]] as const).map(([a, b, c, s], i) => (
           <div key={a} style={{ opacity: fade(f, s, s + 10) }}>
-            <Box x={200 + i * 780} y={330} w={740} h={330} hot={hot}>
-              <T x={370} y={50} size={44} align="center" color={BLUE}>{a}</T>
-              <T x={370} y={150} size={72} align="center" color={hot ? ORANGE : FG}>{b}</T>
+            <Box x={200 + i * 780} y={210} w={740} h={530} hot={i === 1}>
+              <T x={370} y={36} size={44} align="center" color={i ? ORANGE : BLUE}>{a}</T>
+              <T x={370} y={140} size={64} align="center">{b}</T>
+              <T x={370} y={400} size={40} align="center" color={BLUE}>{c}</T>
             </Box>
           </div>
         ))}
@@ -206,8 +129,8 @@ export const Ending: React.FC = () => {
       <Show f={f} a={-10} b={on(2)}>
         <Call stuck={false} face={Math.floor(f / 9) % 2 ? "・∀・" : "・o・"} bob={6 * Math.sin(f / 7)} />
         <Uploading x={1330} y={150} share={0.62 + f / 9000} />
-        <Bubble x={1830} y={420} right text="那下週二可以嗎？" hot f={f} a={on(1) + 6} b={on(1, 0.5)} />
-        <Bubble x={230} y={250} text="可以！" f={f} a={on(1, 0.42)} b={on(2)} size={52} />
+        <SelfView f={f} />
+        <Bubble x={230} y={250} text="看得到你了！" hot f={f} a={on(1, 0.35)} b={on(2)} size={52} />
       </Show>
       <Show f={f} a={on(2)} b={on(4)}>
         <Road split shot={at(flow, f + 330)}>

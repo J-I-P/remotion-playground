@@ -73,21 +73,51 @@ export const Gauge: React.FC<{ x: number; y: number; r: number; v: number; color
   );
 };
 
+// Your own camera, in the corner of the call. It comes straight from your computer, so it never stops.
+export const SelfView: React.FC<{ f: number }> = ({ f }) => (
+  <Box x={800} y={500} w={230} h={170} r={16} fill={COLORS.bg2}>
+    <div style={{ position: "absolute", inset: 0, borderRadius: 13, overflow: "hidden" }}>
+      <div style={{ position: "absolute", left: 72, top: 26 + 4 * Math.sin(f / 6), width: 82, height: 82, borderRadius: "50%", backgroundColor: ORANGE }} />
+      <div style={{ position: "absolute", left: 32, top: 118 + 2 * Math.sin(f / 6), width: 162, height: 90, borderRadius: 50, backgroundColor: ORANGE }} />
+      <div style={{ position: "absolute", left: 63, width: 100, top: 48 + 4 * Math.sin(f / 6), textAlign: "center", fontFamily: KAOMOJI_FONT, fontSize: 26, color: COLORS.bg }}>{Math.floor(f / 8) % 2 ? "・o・" : "・∀・"}</div>
+    </div>
+    <T x={10} y={0} size={24} color={BLUE}>你</T>
+  </Box>
+);
+
+const Frozen: React.FC<{ f: number }> = ({ f }) => (
+  <Box x={1230} y={110} w={600} h={460} r={22} hot fill="#0A1522">
+    <T x={26} y={12} size={34} color={ORANGE}>對方看到的你</T>
+    <div style={{ position: "absolute", left: 18, right: 18, top: 72, bottom: 18, borderRadius: 14, overflow: "hidden", backgroundColor: COLORS.bg2 }}>
+      <div style={{ position: "absolute", inset: 0, opacity: 0.6 }}>
+        <div style={{ position: "absolute", left: 180, top: 34, width: 200, height: 200, borderRadius: "50%", backgroundColor: ORANGE }} />
+        <div style={{ position: "absolute", left: 90, top: 250, width: 380, height: 220, borderRadius: 110, backgroundColor: ORANGE }} />
+        <div style={{ position: "absolute", left: 180, width: 200, top: 92, textAlign: "center", fontFamily: KAOMOJI_FONT, fontSize: 54, color: COLORS.bg }}>・o・</div>
+      </div>
+      <svg width={90} height={90} viewBox="-60 -60 120 120" style={{ position: "absolute", left: 235, top: 238, transform: `rotate(${f * 9}deg)` }}>
+        <circle r={44} fill="none" stroke="rgba(255,255,255,0.3)" strokeWidth={12} />
+        <path d="M0 -44 A44 44 0 0 1 44 0" fill="none" stroke={FG} strokeWidth={12} strokeLinecap="round" />
+      </svg>
+    </div>
+  </Box>
+);
+
 export const Cold: React.FC = () => {
   const { f, on, part, len } = useChapter("cold");
   const stop = part(1, 1);
-  const stuck = f >= stop;
   const ask = on(5);
+  const other = on(2, 0.45); // the other side's screen appears
   return (
     <>
       <div style={{ opacity: fade(f, 0, 14) * (1 - 0.8 * fade(f, ask, ask + 14)) }}>
-        <Call stuck={stuck && f < on(2, 0.12) ? true : f >= on(3)} face={f < stop ? (Math.floor(f / 9) % 2 ? "・∀・" : "・o・") : f < on(2, 0.3) ? "・o・" : f < on(3) ? "・﹏・" : "・o・"} bob={f < stop ? 6 * Math.sin(f / 7) : 0} />
-        <Bubble x={1500} y={300} right text="那下週二可以嗎？" hot f={f} a={on(2)} b={part(2, 1) - 6} />
-        <Bubble x={230} y={250} text="……嗯？喔，可以！" f={f} a={on(2, 0.36)} b={part(2, 1) + 6} />
-        <Bubble x={1560} y={250} right text="那個……" hot f={f} a={part(2, 1) + 6} b={on(2, 0.78)} />
-        <Bubble x={230} y={300} text="還是你……" f={f} a={part(2, 1) + 12} b={on(2, 0.78)} />
-        <Bubble x={1500} y={300} right text="你先講！" hot f={f} a={on(2, 0.8)} b={on(3)} size={52} />
-        <Bubble x={230} y={250} text="你先講！" f={f} a={on(2, 0.8)} b={on(3)} size={52} />
+        <Call stuck={false} face={f < stop ? (Math.floor(f / 9) % 2 ? "・∀・" : "・o・") : f < on(2) ? "・o・？" : "・﹏・"} bob={6 * Math.sin(f / 7)} />
+        <SelfView f={f} />
+        <Bubble x={230} y={250} text="你的畫面停住了！" hot f={f} a={stop + 14} b={on(2)} size={52} />
+        {f >= other && f < on(3) && (
+          <div style={{ position: "absolute", inset: 0, transform: `translateX(${(1 - pop(f, other)) * 640}px)` }}>
+            <Frozen f={f} />
+          </div>
+        )}
         {f >= on(3) && (
           <div style={{ position: "absolute", inset: 0, transform: `translateX(${(1 - pop(f, on(3))) * 640}px)` }}>
             <Uploading x={1330} y={150} share={0.31 + (f - on(3)) / 9000} />
@@ -105,7 +135,7 @@ export const Cold: React.FC = () => {
       </div>
       <div style={{ opacity: 1 - fade(f, len - 8, len) }}>
         <T x={960} y={120} size={60} align="center" color={BLUE} opacity={fade(f, ask + 6, ask + 16)}>網路沒有變慢</T>
-        <T x={960} y={215} size={110} align="center" opacity={fade(f, part(5, 1), part(5, 1) + 8)}>那慢的是什麼？</T>
+        <T x={960} y={215} size={110} align="center" opacity={fade(f, part(5, 1), part(5, 1) + 8)}>你的畫面卡在哪裡？</T>
       </div>
     </>
   );
