@@ -3,7 +3,6 @@
 // (the viewer's own computer). One frame gets lost.
 // Ask why (stop and wait for it, as for a file: by the time it is here it is old)
 // → Pin it down (live pictures skip it and stay with now; TCP and UDP by name)
-// → Build it (the same frames sent both ways over a road that drops the same ones)
 // → end card. All timing is in frames at 30fps.
 //
 // Simplifications (kept on purpose, see the PR):
@@ -28,7 +27,6 @@ import { HeroSitting } from "../../story/hero3d/kit";
 import type { Mood } from "../../story/hero3d/model";
 import { HERO_OPENER_FRAMES, HeroOpener } from "../../story/hero3d/opener";
 import { type Sfx, StoryShort } from "../../story/StoryShort";
-import { REPLAY, Replay } from "./Replay";
 
 export const FPS = 30;
 
@@ -50,10 +48,9 @@ const LEN = {
   intro: HERO_OPENER_FRAMES,
   hook: 215 + LENS_IN,
   stage: T.summary + KEY_POINT.len + 235,
-  build: REPLAY.len,
   end: 180,
 };
-const { at: AT, total } = timeline(["intro", "hook", "stage", "build", "end"] as const, LEN);
+const { at: AT, total } = timeline(["intro", "hook", "stage", "end"] as const, LEN);
 export const UDP_FRAMES = total;
 const XFADE = 10;
 
@@ -62,7 +59,6 @@ const XFADE = 10;
 // ---------------------------------------------------------------------------
 const H0 = AT.hook + LENS_IN;
 const S0 = AT.stage;
-const B0 = AT.build;
 const ASK = "// Ask why";
 const PIN = "// Pin it down";
 const cap = (base: number) => (from: number, to: number, label: string, text: string): Caption => ({
@@ -84,7 +80,6 @@ const CAPTIONS: Caption[] = [
   st(T.skip, T.names, PIN, "少一格，頂多抖一下\n馬上又「跟上現在」"),
   st(T.names, T.honest, PIN, "等補齊的寄法叫 TCP\n寄出就不管的叫「UDP」"),
   st(T.honest, T.summary, PIN, "視訊軟體有時也會補\n但「來不及」的就放棄"),
-  ...REPLAY.captions.map((c) => ({ ...c, from: B0 + c.from, to: B0 + c.to })),
 ];
 
 // ---------------------------------------------------------------------------
@@ -374,7 +369,7 @@ const Stage: React.FC = () => {
 
 const SUMMARY = [
   { title: "即時畫面會「過期」", detail: "補來的時候，對話已經往前走了" },
-  { title: "停下來等，後面全都遲到", detail: "所以多半跳過，先跟上現在" },
+  { title: "停下來等，後面全都遲到", detail: "模擬實測 250 格：停下來等，37 格遲到" },
   { title: "TCP 求完整，UDP 求即時", detail: "看你要的是哪一種" },
   { title: "這裡簡化：一封信一格", detail: "真的視訊還有緩衝，也會挑著補" },
 ];
@@ -436,7 +431,7 @@ const Summary: React.FC<{ frame: number }> = ({ frame }) => (
 // ---------------------------------------------------------------------------
 const stageAt = (t: number) => S0 + Math.round(KEY_POINT.on(t));
 const SFX: Sfx[] = [
-  ...heroSounds({ hook: AT.hook, point: S0 + KEY_POINT.at, blocks: AT.build, end: AT.end }),
+  ...heroSounds({ hook: AT.hook, point: S0 + KEY_POINT.at, blocks: AT.end, end: AT.end }),
   { file: "alert.wav", at: H0 + FREEZE[0] + 4, volume: 0.35 },
   { file: "pop.wav", at: H0 + FREEZE[1] + 6, volume: 0.45 },
   ...[1, 2, 3, 4, 5].map((n) => ({ file: "click.wav", at: stageAt(sentAt(WAITS, n)), volume: 0.3 })),
@@ -449,17 +444,16 @@ const SFX: Sfx[] = [
   { file: "pop.wav", at: stageAt(KINDS[1].at), volume: 0.35 },
   { file: "confirm.wav", at: stageAt(T.honest + 8), volume: 0.35 },
   { file: "success.wav", at: stageAt(T.summary + 10), volume: 0.4 },
-  ...REPLAY.sfx.map((s) => ({ ...s, at: B0 + s.at })),
 ];
 
 export const UdpShort: React.FC = () => (
   <StoryShort
-    marks={{ hook: AT.hook, pin: S0 + T.pin, build: AT.build, end: AT.end }}
+    marks={{ hook: AT.hook, pin: S0 + T.pin, end: AT.end }}
     captions={CAPTIONS}
     music="udp-bgm.wav" // scripts/make-story-bgm.mjs, synthesized, free to use
     sfx={SFX}
     hero3d
-    cuts={<HeroCuts hook={AT.hook} blocks={AT.build} />}
+    cuts={<HeroCuts hook={AT.hook} blocks={AT.end} />}
   >
     <Sequence durationInFrames={LEN.intro}>
       <HeroOpener episode={9} title={"視訊卡了一下\n漏掉的為什麼「不補」？"} />
@@ -470,11 +464,6 @@ export const UdpShort: React.FC = () => (
     <Sequence from={AT.stage} durationInFrames={LEN.stage}>
       <Scene duration={LEN.stage} fadeOut={false}>
         <Stage />
-      </Scene>
-    </Sequence>
-    <Sequence from={AT.build} durationInFrames={LEN.build + XFADE}>
-      <Scene duration={LEN.build + XFADE}>
-        <Replay />
       </Scene>
     </Sequence>
     <Sequence from={AT.end}>
