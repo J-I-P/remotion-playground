@@ -1,10 +1,9 @@
 // "下載到一半網路抖了一下，檔案為什麼沒缺一塊？" — Ask why #05, a story Short about
 // TCP acknowledgements (ACK) and retransmission. Same world as #03/#04: the hero
 // (the viewer's own computer, never named on screen), a computer as a building, a port as a numbered window, a program as a clerk.
-// Ask why (one letter lost on the way — how does the sender know?)
-// → Pin it down (the window stamps a receipt; no receipt before the timer
-//   runs out = send the same letter again)
-// → Build it (a Chinese card of a simplified real run: sent, sent again, receipt)
+// Ask why (one letter lost on the way, no receipt comes back: send it again)
+// → Pin it down (the letter arrived but its receipt is lost: the sender sees the same
+//   silence, sends again, and the window drops the extra one by its number)
 // → end card. All timing is in frames at 30fps.
 //
 // Simplifications (kept on purpose, see the PR):
@@ -53,21 +52,32 @@ const Tag: React.FC<{ text: string; accent?: boolean; size?: number }> = ({ text
 
 // Beats inside the stage (frames from the start of the stage scene).
 const T = {
-  send1: [150, 215], // letter ① goes to the window
-  stamp1: 225, // the window stamps a receipt (Ask why → Pin it down)
-  rcpt1: [250, 315], // receipt flies back
-  got1: 320,
-  second: 365,
-  send2: [375, 440], // letter ② goes... and falls on the way
-  lost: 412,
-  noRcpt: 450, // nobody got it: no receipt
-  waitFrom: 535, // sender waits, clock runs
-  timeout: 660, // clock rings
-  resend: [685, 750], // same letter again
-  stamp2: 760,
-  rcpt2: [785, 850],
-  got2: 855,
-  summary: 930,
+  send1: [16, 78], // letter ① goes to the window
+  stamp1: 86, // the window stamps a receipt
+  rcpt1: [108, 165], // receipt flies back
+  got1: 170,
+  second: 190,
+  send2: [200, 262], // letter ② falls on the way
+  lost: 234,
+  noRcpt: 262, // nobody got it: no receipt
+  wait2: 295, // sender waits, clock runs
+  ring2: 375, // clock rings
+  resend2: [392, 450], // same letter again
+  stamp2: 456,
+  rcpt2: [474, 528],
+  got2: 530,
+  third: 560, // Ask why → Pin it down
+  send3: [570, 630], // letter ③ arrives
+  stamp3: 638,
+  rcpt3: [665, 730], // ...its receipt does not
+  rlost: 700,
+  wait3: 775,
+  ring3: 855,
+  resend3: [890, 950],
+  extra: 958, // the window has ③ already
+  rcpt4: [1010, 1065],
+  got4: 1070,
+  summary: 1105,
 };
 
 // The answer in one line plays here, before the summary.
@@ -77,20 +87,9 @@ const LEN = {
   intro: HERO_OPENER_FRAMES,
   hook: 180 + LENS_IN,
   stage: T.summary + KEY_POINT.len + 270,
-  build: 600,
   end: 180,
 };
-// Build it, one screen per step: [name, length in frames].
-const BUILD = [
-  ["sent", 200], // first send, nobody received it
-  ["again", 190], // about 0.2 s later the same bytes go out again, received
-  ["receipt", 210], // the receipt: please send byte 101 next
-] as const;
-const BUILD_AT = BUILD.reduce<Record<string, number>>((acc, [name], i) => {
-  acc[name] = i === 0 ? 0 : acc[BUILD[i - 1][0]] + BUILD[i - 1][1];
-  return acc;
-}, {});
-const ORDER = ["intro", "hook", "stage", "build", "end"] as const;
+const ORDER = ["intro", "hook", "stage", "end"] as const;
 const { at: AT, total } = timeline(ORDER, LEN);
 export const ACK_FRAMES = total;
 
@@ -112,30 +111,17 @@ const PIN = "// Pin it down";
 const CAPTIONS: Caption[] = [
   { from: H0, to: H0 + 75, label: ASK, text: "下載到一半\n網路抖了一下" },
   { from: H0 + 75, to: S0, label: ASK, text: "有一封信掉了\n檔案為什麼沒缺一塊？" },
-  st(0, T.send1[0], ASK, "兩台電腦先連好線\n資料會切成一封封小信寄出"),
-  st(T.send1[0], T.stamp1, ASK, "第一封信\n送到窗口了"),
-  st(T.stamp1, T.second, PIN, "窗口收到就蓋章\n寄回一張「回條」（ACK）"),
-  st(T.second, T.noRcpt, PIN, "第二封信\n在路上「掉了」"),
-  st(T.noRcpt, T.waitFrom, PIN, "窗口沒收到\n當然也沒有回條"),
-  st(T.waitFrom, T.timeout, PIN, "電腦開始「計時」\n等不到回條"),
-  st(T.timeout, T.resend[1], PIN, "時間到\n同一封信「再寄一次」"),
-  st(T.resend[1], T.summary, PIN, "這次到了，回條也回來了\n所以檔案不會缺一塊"),
-  ...BUILD_CAPTIONS(),
+  st(0, T.stamp1, ASK, "資料切成一封封小信\n第 1 封送到窗口"),
+  st(T.stamp1, T.second, ASK, "窗口收到就蓋章\n寄回一張「回條」（ACK）"),
+  st(T.second, T.wait2, ASK, "第 2 封在路上「掉了」\n當然也沒有回條"),
+  st(T.wait2, T.resend2[1], ASK, "你的電腦等不到回條\n就把同一封「再寄一次」"),
+  st(T.resend2[1], T.third, ASK, "這次到了\n回條也回來了"),
+  st(T.third, T.rcpt3[0], PIN, "可是還有另一種情況\n第 3 封明明「到了」"),
+  st(T.rcpt3[0], T.wait3, PIN, "掉的是「回條」\n信其實已經在窗口手上"),
+  st(T.wait3, T.ring3, PIN, "你的電腦只看到「沒回條」\n分不出是哪一種掉了"),
+  st(T.ring3, T.extra, PIN, "分不出來，就當作信掉了\n「再寄一次」最保險"),
+  st(T.extra, T.summary, PIN, "窗口看「編號」，這封有了\n多的丟掉，再回一張回條"),
 ];
-
-function BUILD_CAPTIONS(): Caption[] {
-  const b = (name: string, len: number, text: string): Caption => ({
-    from: AT.build + BUILD_AT[name],
-    to: AT.build + BUILD_AT[name] + len,
-    label: "// Build it",
-    text,
-  });
-  return [
-    b("sent", 200, "真的做一次\n寄出 100 個位元組，第一次掉了"),
-    b("again", 190, "等不到回條\n同一批資料再寄一次，收到了"),
-    b("receipt", 210, "回條回來了\n資料一個位元組都沒少"),
-  ];
-}
 
 // ---------------------------------------------------------------------------
 // Hook: the letter falls off halfway
@@ -190,8 +176,8 @@ const HERO = { x: 240, y: 800 };
 const HERO_SIZE = 130;
 // What he feels, by story beat.
 const MOODS: [number, Mood][] = [
-  [0, "calm"], [T.got1, "happy"], [T.second, "calm"], [T.lost, "alarmed"], [T.noRcpt, "worried"], [T.waitFrom, "wonder"],
-  [T.timeout, "alarmed"], [T.resend[0], "calm"], [T.got2, "happy"],
+  [0, "calm"], [T.got1, "happy"], [T.second, "calm"], [T.lost, "alarmed"], [T.wait2, "wonder"], [T.ring2, "alarmed"], [T.resend2[0], "calm"],
+  [T.got2, "happy"], [T.third, "calm"], [T.wait3, "wonder"], [T.ring3, "alarmed"], [T.resend3[0], "sure"], [T.got4, "happy"],
 ];
 const SHOP: BuildingSpec = { x: 740, y: 800, width: 440, ports: ["443"] };
 const SHOP_IP = "203.0.113.10";
@@ -224,6 +210,46 @@ const Timer: React.FC<{ p: number; ring: boolean }> = ({ p, ring }) => {
   );
 };
 
+// A letter with its number on it.
+const Letter: React.FC<{ text: string; accent?: boolean }> = ({ text, accent }) => (
+  <>
+    <PortLetter to="shop.example" ip={SHOP_IP} port="443" />
+    <div style={{ position: "absolute", top: "100%", left: 0, right: 0, marginTop: 14, display: "flex", justifyContent: "center" }}>
+      <Tag text={text} accent={accent} size={36} />
+    </div>
+  </>
+);
+
+// What the window has received so far, by number.
+const Shelf: React.FC<{ f: number; have: number[]; bump: number }> = ({ f, have, bump }) => (
+  <div style={{ padding: "18px 26px", borderRadius: 20, backgroundColor: COLORS.surface, border: `3px solid ${COLORS.border}`, display: "flex", alignItems: "center", gap: 18 }}>
+    <div style={{ fontFamily: FONTS.body, fontWeight: 700, fontSize: 34, color: COLORS.muted, whiteSpace: "nowrap" }}>窗口收到</div>
+    {have.map((at, i) => (
+      <div
+        key={at}
+        style={{
+          width: 64,
+          height: 64,
+          borderRadius: 14,
+          boxSizing: "border-box",
+          border: `3px ${f >= at ? "solid" : "dashed"} ${f >= at ? COLORS.accent : COLORS.border}`,
+          backgroundColor: f >= at ? COLORS.accent : "transparent",
+          color: f >= at ? COLORS.onAccent : COLORS.muted,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          fontFamily: FONTS.mono,
+          fontWeight: 700,
+          fontSize: 38,
+          transform: `scale(${f >= at ? pop(f, at) * (i === 2 ? 1 + 0.25 * bump : 1) : 1})`,
+        }}
+      >
+        {i + 1}
+      </div>
+    ))}
+  </div>
+);
+
 const Stage: React.FC = () => {
   const frame = useCurrentFrame();
   const f = KEY_POINT.beatAt(frame);
@@ -235,135 +261,139 @@ const Stage: React.FC = () => {
   const from: XY = { x: HERO.x + 40, y: HERO.y + 150 };
   const to: XY = { x: win.x - 20, y: win.y + 330 };
   const back: XY = { x: HERO.x + 120, y: HERO.y + 330 };
+  const mid = lerp(from, to, 0.55, 50);
 
-  // ① arrives
-  const l1 = lerp(from, to, prog(f, T.send1), 50);
-  // ② falls half way: stops at 55% and drops
-  const p2 = Math.min(prog(f, T.send2), 0.55);
+  const letters = [
+    { text: "第 1 封", span: T.send1, end: T.rcpt1[0] - 5 },
+    { text: "第 2 封（再寄）", span: T.resend2, end: T.rcpt2[0] - 5, accent: true },
+    { text: "第 3 封", span: T.send3, end: T.rcpt3[0] - 5 },
+  ];
+  // Receipts that make it back.
+  const receipts = [
+    { span: T.rcpt1, got: T.got1 },
+    { span: T.rcpt2, got: T.got2 },
+    { span: T.rcpt4, got: T.got4 },
+  ];
+  // ② falls half way, and so does the receipt of ③
+  const l2 = lerp(from, to, Math.min(prog(f, T.send2), 0.55), 50);
   const fall = fade(f, T.lost, T.lost + 36);
-  const l2 = lerp(from, to, p2, 50);
-  // the same ② again
-  const l3 = lerp(from, to, prog(f, T.resend), 50);
-  // receipts
-  const rc1 = lerp(to, back, prog(f, T.rcpt1), 40);
-  const rc2 = lerp(to, back, prog(f, T.rcpt2), 40);
+  const rc3 = lerp(to, back, Math.min(prog(f, T.rcpt3), 0.5), 40);
+  const rfall = fade(f, T.rlost, T.rlost + 36);
+  // the second ③ is one too many: it goes off to the side
+  const l3 = lerp(from, to, prog(f, T.resend3), 50);
+  const off = prog(f, [T.extra + 22, T.extra + 48]);
 
-  const waitP = fade(f, T.waitFrom, T.timeout);
-  const clerkFace = f < T.stamp1 ? "(・ω・)" : f < T.second ? "(・ω・)b" : f < T.resend[1] ? "(・ω・)?" : "(・ω・)b";
+  const clocks = [
+    { from: T.wait2, ring: T.ring2, off: T.resend2[0] },
+    { from: T.wait3, ring: T.ring3, off: T.resend3[0] },
+  ];
+  const ok = r(T.stamp1, T.second) || r(T.stamp2, T.third) || r(T.stamp3, T.extra) || f >= T.extra + 30;
+  const clerkFace = ok ? "(・ω・)b" : r(T.lost, T.stamp2) || r(T.extra, T.extra + 30) ? "(・ω・)?" : "(・ω・)";
   return (
     <AbsoluteFill>
       <AbsoluteFill style={{ opacity: dim }}>
-        <div style={{ opacity: fade(f, 4, 18) }}>
+        <div style={{ opacity: fade(f, 2, 14) }}>
           <Building
             {...SHOP}
             name="shop.example"
             plate={SHOP_IP}
             open={[true]}
-            glow={[Math.max(wave(T.stamp1), wave(T.stamp2))]}
+            glow={[Math.max(wave(T.stamp1), wave(T.stamp2), wave(T.stamp3), wave(T.extra))]}
           />
           <Clerk x={win.x} y={win.y} face={clerkFace} tag="443" />
+          <At x={SHOP.x} y={1510}>
+            <Shelf f={f} have={[T.stamp1, T.stamp2, T.stamp3]} bump={wave(T.extra + 10)} />
+          </At>
         </div>
 
-        {/* background: a connection is ready; data goes as letters */}
-        {r(20, T.send1[0]) && (
-          <At x={SHOP.x + 10} y={SHOP.y + 290} scale={pop(f, 24)} opacity={1 - fade(f, T.send1[0] - 12, T.send1[0])}>
-            <Tag text="連線已建立 → 資料切成小信" />
-          </At>
-        )}
-
-        {/* ① goes through */}
-        {r(T.send1[0] - 8, T.stamp1) && (
-          <At x={l1.x} y={l1.y} scale={pop(f, T.send1[0] - 8) * 0.8}>
-            <PortLetter to="shop.example" ip={SHOP_IP} port="443" />
-            <div style={{ position: "absolute", top: "100%", left: 0, right: 0, marginTop: 14, display: "flex", justifyContent: "center" }}>
-              <Tag text="第 1 封" size={34} />
-            </div>
-          </At>
-        )}
-
-        {/* the stamp and the receipt that flies back */}
-        {r(T.stamp1, T.got1 + 10) && (
-          <At x={win.x - 10} y={win.y + 330} scale={pop(f, T.stamp1) * 0.8} opacity={1 - fade(f, T.rcpt1[0] - 5, T.rcpt1[0])}>
-            <PortLetter to="shop.example" ip={SHOP_IP} port="443" />
-          </At>
-        )}
-        {r(T.rcpt1[0] - 6, T.got1 + 20) && (
-          <At x={rc1.x} y={rc1.y} scale={pop(f, T.rcpt1[0] - 6)} opacity={1 - fade(f, T.got1, T.got1 + 20)}>
-            <Tag text="回條 ACK ✓" accent size={34} />
-          </At>
-        )}
+        {letters.map((l) => {
+          if (!r(l.span[0] - 8, l.end)) return null;
+          const p = lerp(from, to, prog(f, l.span), 50);
+          return (
+            <At key={l.text} x={p.x} y={p.y} scale={pop(f, l.span[0] - 8) * 0.8} opacity={1 - fade(f, l.end - 8, l.end)}>
+              <Letter text={l.text} accent={l.accent} />
+            </At>
+          );
+        })}
+        {receipts.map((c) => {
+          if (!r(c.span[0] - 6, c.got + 14)) return null;
+          const p = lerp(to, back, prog(f, c.span), 40);
+          return (
+            <At key={c.got} x={p.x} y={p.y} scale={pop(f, c.span[0] - 6)} opacity={1 - fade(f, c.got, c.got + 14)}>
+              <Tag text="回條 ACK ✓" accent size={36} />
+            </At>
+          );
+        })}
 
         {/* ② falls */}
         {r(T.send2[0] - 8, T.lost + 60) && (
-          <At
-            x={l2.x}
-            y={l2.y + fall * 260}
-            scale={pop(f, T.send2[0] - 8) * 0.8}
-            opacity={1 - fade(f, T.lost + 28, T.lost + 58)}
-            rotate={fall * 50}
-          >
-            <PortLetter to="shop.example" ip={SHOP_IP} port="443" />
-            <div style={{ position: "absolute", top: "100%", left: 0, right: 0, marginTop: 14, display: "flex", justifyContent: "center" }}>
-              <Tag text="第 2 封" size={34} />
-            </div>
+          <At x={l2.x} y={l2.y + fall * 260} scale={pop(f, T.send2[0] - 8) * 0.8} opacity={1 - fade(f, T.lost + 28, T.lost + 58)} rotate={fall * 50}>
+            <Letter text="第 2 封" />
           </At>
         )}
-        {r(T.lost, T.waitFrom + 40) && (
-          <At x={(from.x + to.x) / 2 + 40} y={(from.y + to.y) / 2 + 30} scale={pop(f, T.lost)} opacity={1 - fade(f, T.waitFrom + 20, T.waitFrom + 40)}>
+        {r(T.lost, T.wait2) && (
+          <At x={mid.x} y={mid.y - 40} scale={pop(f, T.lost)} opacity={1 - fade(f, T.wait2 - 12, T.wait2)}>
             <Cross size={110} color={COLORS.accent} />
           </At>
         )}
-        {r(T.noRcpt, T.waitFrom + 40) && (
-          <At x={SHOP.x} y={SHOP.y + 420} scale={pop(f, T.noRcpt)} opacity={1 - fade(f, T.waitFrom + 20, T.waitFrom + 40)}>
-            <Tag text="沒有回條" accent />
+
+        {/* ③ is there, its receipt falls */}
+        {r(T.rcpt3[0] - 6, T.rlost + 60) && (
+          <At x={rc3.x} y={rc3.y + rfall * 200} scale={pop(f, T.rcpt3[0] - 6)} opacity={1 - fade(f, T.rlost + 24, T.rlost + 50)} rotate={rfall * -40}>
+            <Tag text="回條 ACK" accent size={36} />
+          </At>
+        )}
+        {r(T.rlost, T.wait3) && (
+          <At x={mid.x - 20} y={mid.y + 60} scale={pop(f, T.rlost)} opacity={1 - fade(f, T.wait3 - 12, T.wait3)}>
+            <Cross size={110} color={COLORS.accent} />
           </At>
         )}
 
-        {/* the timer */}
-        {r(T.waitFrom, T.resend[0] + 20) && (
-          <At x={HERO.x + 20} y={HERO.y + 420} scale={pop(f, T.waitFrom)} opacity={1 - fade(f, T.resend[0], T.resend[0] + 20)}>
-            <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 10 }}>
-              <Timer p={waitP} ring={f >= T.timeout} />
-              <Tag text={f >= T.timeout ? "時間到！" : "等回條…"} accent={f >= T.timeout} />
-            </div>
+        {/* the clock, the same both times */}
+        {clocks.map(
+          (c) =>
+            r(c.from, c.off + 14) && (
+              <At key={c.from} x={HERO.x + 20} y={HERO.y + 420} scale={pop(f, c.from)} opacity={1 - fade(f, c.off, c.off + 14)}>
+                <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 10 }}>
+                  <Timer p={fade(f, c.from, c.ring)} ring={f >= c.ring} />
+                  <Tag text={f >= c.ring ? "時間到！" : "等回條…"} accent={f >= c.ring} size={36} />
+                </div>
+              </At>
+            ),
+        )}
+        {r(T.wait3 + 14, T.ring3 + 12) && (
+          <At x={HERO.x + 400} y={HERO.y + 420} scale={pop(f, T.wait3 + 14)} opacity={1 - fade(f, T.ring3, T.ring3 + 12)}>
+            <Tag text="信掉了？還是回條掉了？" size={38} />
           </At>
         )}
 
-        {/* the same letter again */}
-        {r(T.resend[0] - 8, T.stamp2) && (
-          <At x={l3.x} y={l3.y} scale={pop(f, T.resend[0] - 8) * 0.8}>
-            <PortLetter to="shop.example" ip={SHOP_IP} port="443" />
-            <div style={{ position: "absolute", top: "100%", left: 0, right: 0, marginTop: 14, display: "flex", justifyContent: "center" }}>
-              <Tag text="第 2 封（再寄）" accent size={34} />
-            </div>
+        {/* ③ again: one too many */}
+        {r(T.resend3[0] - 8, T.extra + 50) && (
+          <At x={l3.x - 260 * off} y={l3.y + 250 * off * off} scale={pop(f, T.resend3[0] - 8) * 0.8} opacity={1 - fade(off, 0.5, 1)} rotate={-60 * off}>
+            <Letter text="第 3 封（再寄）" accent />
           </At>
         )}
-        {r(T.stamp2, T.got2 + 10) && (
-          <At x={win.x - 10} y={win.y + 330} scale={pop(f, T.stamp2) * 0.8} opacity={1 - fade(f, T.rcpt2[0] - 5, T.rcpt2[0])}>
-            <PortLetter to="shop.example" ip={SHOP_IP} port="443" />
-          </At>
-        )}
-        {r(T.rcpt2[0] - 6, T.got2 + 20) && (
-          <At x={rc2.x} y={rc2.y} scale={pop(f, T.rcpt2[0] - 6)} opacity={1 - fade(f, T.got2, T.got2 + 20)}>
-            <Tag text="回條 ACK ✓" accent size={34} />
+        {r(T.extra + 14, T.summary) && (
+          <At x={SHOP.x} y={1630} scale={pop(f, T.extra + 14)}>
+            <Tag text="3 號有了，這封不用" accent size={36} />
           </At>
         )}
 
-        <Hero3D {...HERO} size={HERO_SIZE} beats={MOODS} tricks={[[T.waitFrom, T.timeout, "loading"]]} />
+        <Hero3D {...HERO} size={HERO_SIZE} beats={MOODS} tricks={clocks.map((c) => [c.from, c.ring, "loading"] as const)} />
       </AbsoluteFill>
 
       {f >= T.summary && <Summary frame={f - T.summary} />}
 
-      <KeyPoint hold={KEY_POINT} text={"收到，就回「回條」\n沒回條，就「再寄一次」"} act="sit" />
+      <KeyPoint hold={KEY_POINT} text={"寧可「多寄一次」\n也不能漏掉"} act="sit" />
     </AbsoluteFill>
   );
 };
 
 const SUMMARY = [
-  { n: "1", title: "收到信，就回「回條」（ACK）", detail: "回條告訴寄信的人：這部分我收到了" },
-  { n: "2", title: "計時器到了還沒回條 → 重寄", detail: "同一封信再寄一次，不是寄新的" },
-  { n: "3", title: "所以檔案不會缺一塊", detail: "掉了的信會被補上" },
-  { n: "4", title: "這集簡化：一次只寄一封", detail: "實際 TCP 可以一次寄很多封" },
+  { n: "1", title: "收到信，就回「回條」（ACK）", detail: "告訴寄信的人：這封收到了" },
+  { n: "2", title: "等不到回條，就「再寄一次」", detail: "模擬實測：約 0.2 秒後，重寄同一封" },
+  { n: "3", title: "信掉了、回條掉了，「分不出來」", detail: "兩種都是沒回條，所以寧可多寄" },
+  { n: "4", title: "多的那封，窗口會「丟掉」", detail: "看編號，就知道已經收過" },
 ];
 
 const Summary: React.FC<{ frame: number }> = ({ frame }) => (
@@ -409,7 +439,7 @@ const Summary: React.FC<{ frame: number }> = ({ frame }) => (
             {row.n}
           </div>
           <div>
-            <div style={{ fontFamily: FONTS.body, fontWeight: 700, fontSize: i === 1 ? 40 : 44, color: COLORS.fg }}>
+            <div style={{ fontFamily: FONTS.body, fontWeight: 700, fontSize: i === 2 ? 40 : 44, color: COLORS.fg }}>
               <Highlighted text={row.title} />
             </div>
             <div style={{ marginTop: 6, fontFamily: FONTS.body, fontSize: 30, color: COLORS.muted }}>{row.detail}</div>
@@ -421,101 +451,43 @@ const Summary: React.FC<{ frame: number }> = ({ frame }) => (
 );
 
 // ---------------------------------------------------------------------------
-// Build it. Three real runs (Linux 6.18, real kernel TCP on both ends) in
-// docs/evidence/AckShort/: the first packet with data is dropped on the way, the
-// kernel sends the same bytes 1-100 again after 0.205 s, and the receipt says
-// ack 101. Rerun the experiment before changing any number here.
-// ---------------------------------------------------------------------------
-// The screen is a Chinese card (no commands, no seq/ack, no English log).
-const RECORD = [
-  { tag: "①", text: "寄出第 1～100 個位元組", result: "沒收到", ok: false },
-  { tag: "②", text: "約 0.2 秒後重寄", result: "收到了", ok: true },
-  { tag: "③", text: "回條：下一個請寄第 101 個", result: "", ok: true },
-] as const;
-
-const ROWS_AT = BUILD.map(([name], i) => BUILD_AT[name] + (i ? 8 : 24));
-
-const RecordCard: React.FC = () => {
-  const f = useCurrentFrame();
-  const upTo = ROWS_AT.filter((at) => f >= at).length - 1;
-  return (
-    <Scene duration={LEN.build + XFADE}>
-      <div style={{ position: "absolute", top: 440, left: 60, right: 60 }}>
-        <div style={{ fontFamily: FONTS.body, fontWeight: 700, fontSize: 30, color: COLORS.accent, marginBottom: 22 }}>
-          簡化後的真實紀錄
-        </div>
-        <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
-          {RECORD.map((r, i) => {
-            if (i > upTo) return null;
-            const lit = i === upTo;
-            return (
-              <div
-                key={r.tag}
-                style={{
-                  opacity: fade(f, ROWS_AT[i], ROWS_AT[i] + 12) * (lit ? 1 : 0.6),
-                  display: "flex",
-                  alignItems: "center",
-                  gap: 24,
-                  padding: "34px 36px",
-                  borderRadius: 24,
-                  backgroundColor: COLORS.surface,
-                  border: `3px solid ${lit ? COLORS.accent : COLORS.border}`,
-                  fontFamily: FONTS.body,
-                  fontWeight: 700,
-                  color: COLORS.fg,
-                }}
-              >
-                <div style={{ fontSize: 46, color: COLORS.accent }}>{r.tag}</div>
-                <div style={{ fontSize: 40, flex: 1 }}>{r.text}</div>
-                {r.result ? (
-                  <div style={{ fontSize: 36, color: r.ok ? COLORS.accent : COLORS.muted }}>{r.result}</div>
-                ) : null}
-              </div>
-            );
-          })}
-        </div>
-      </div>
-      <Hero3D
-        x={540}
-        y={1330}
-        size={200}
-        opacity={fade(f, 50, 62)}
-        beats={[[0, "worried"], [ROWS_AT[1], "wonder"], [ROWS_AT[1] + 60, "sure"], [ROWS_AT[2] + 12, "happy"]]}
-      />
-    </Scene>
-  );
-};
-
-// ---------------------------------------------------------------------------
 // Sound
 // ---------------------------------------------------------------------------
 const SFX: Sfx[] = [
-  ...heroSounds({ hook: AT.hook, point: S0 + KEY_POINT.at, build: AT.build, end: AT.end }),
+  ...heroSounds({ hook: AT.hook, point: S0 + KEY_POINT.at, blocks: AT.end, end: AT.end }),
   { file: "click.wav", at: H0 + 24, volume: 0.6 }, // send
   { file: "alert.wav", at: H0 + 70, volume: 0.35 }, // lost
-  { file: "pop.wav", at: S0 + 24, volume: 0.3 },
-  { file: "click.wav", at: S0 + KEY_POINT.on(T.send1[0]), volume: 0.5 }, // ①
-  { file: "pop.wav", at: S0 + KEY_POINT.on(T.stamp1), volume: 0.4 }, // stamp
-  { file: "confirm.wav", at: S0 + KEY_POINT.on(T.got1), volume: 0.4 }, // receipt back
-  { file: "click.wav", at: S0 + KEY_POINT.on(T.send2[0]), volume: 0.5 }, // ②
-  { file: "alert.wav", at: S0 + KEY_POINT.on(T.lost), volume: 0.4 }, // lost
-  { file: "pop.wav", at: S0 + KEY_POINT.on(T.waitFrom), volume: 0.3 },
-  { file: "alert.wav", at: S0 + KEY_POINT.on(T.timeout), volume: 0.4 }, // timer rings
-  { file: "click.wav", at: S0 + KEY_POINT.on(T.resend[0]), volume: 0.5 }, // again
-  { file: "pop.wav", at: S0 + KEY_POINT.on(T.stamp2), volume: 0.4 },
-  { file: "success.wav", at: S0 + KEY_POINT.on(T.got2), volume: 0.45 },
-  { file: "success.wav", at: S0 + KEY_POINT.on(T.summary + 10), volume: 0.4 },
-  { file: "confirm.wav", at: AT.build + BUILD_AT.receipt + 20, volume: 0.45 },
+  ...([
+    ["click.wav", T.send1[0], 0.5], // ①
+    ["pop.wav", T.stamp1, 0.4], // stamp
+    ["confirm.wav", T.got1, 0.4], // receipt back
+    ["click.wav", T.send2[0], 0.5], // ②
+    ["alert.wav", T.lost, 0.4], // lost
+    ["pop.wav", T.wait2, 0.3],
+    ["alert.wav", T.ring2, 0.35], // timer rings
+    ["click.wav", T.resend2[0], 0.5], // again
+    ["pop.wav", T.stamp2, 0.4],
+    ["confirm.wav", T.got2, 0.4],
+    ["click.wav", T.send3[0], 0.5], // ③
+    ["pop.wav", T.stamp3, 0.4],
+    ["alert.wav", T.rlost, 0.4], // the receipt is lost
+    ["pop.wav", T.wait3, 0.3],
+    ["alert.wav", T.ring3, 0.35],
+    ["click.wav", T.resend3[0], 0.5],
+    ["pop.wav", T.extra + 14, 0.4], // one too many
+    ["success.wav", T.got4, 0.45],
+    ["success.wav", T.summary + 10, 0.4],
+  ] as const).map(([file, t, volume]) => ({ file, at: S0 + KEY_POINT.on(t), volume })),
 ];
 
 export const AckShort: React.FC = () => (
   <StoryShort
-    marks={{ hook: AT.hook, pin: S0 + T.stamp1, build: AT.build, end: AT.end }}
+    marks={{ hook: AT.hook, pin: S0 + T.third, end: AT.end }}
     captions={CAPTIONS}
     music="ack-bgm.wav" // scripts/make-story-bgm.mjs, synthesized, free to use
     sfx={SFX}
     hero3d
-    cuts={<HeroCuts hook={AT.hook} build={AT.build} />}
+    cuts={<HeroCuts hook={AT.hook} blocks={AT.end} />}
   >
     <Sequence durationInFrames={LEN.intro}>
       <HeroOpener episode={5} title={"網路抖了一下\n檔案為什麼沒缺一塊？"} />
@@ -528,16 +500,13 @@ export const AckShort: React.FC = () => (
         <Stage />
       </Scene>
     </Sequence>
-    <Sequence from={AT.build} durationInFrames={LEN.build + XFADE}>
-      <RecordCard />
-    </Sequence>
     <Sequence from={AT.end}>
       <EndCard
         duration={LEN.end}
-        title="收到就回條，沒回條就重寄"
-        titleSize={68}
+        title="寧可多寄，也不漏掉"
+        titleSize={80}
         subtitle="每封信都要等回條，不是很慢嗎？"
-        chips={["ACK", "計時器", "重寄"]}
+        chips={["等回條", "再寄一次", "多的丟掉"]}
         hero3d
       />
     </Sequence>

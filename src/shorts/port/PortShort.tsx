@@ -5,7 +5,7 @@
 // Ask why (the letter reaches the building, but which window?) → Pin it down
 // (port after the colon; 443/80 filled in for you; an empty window refuses
 // the letter; your own computer = localhost; a taken window; a friend's
-// localhost is their own computer) → Build it (curl + npm run dev) → end card.
+// localhost is their own computer) → end card.
 // All timing is in frames at 30fps.
 import { AbsoluteFill, interpolate, Sequence, useCurrentFrame } from "remotion";
 import { COLORS, FONTS } from "../../brand/tokens";
@@ -22,7 +22,6 @@ import { HeroSitting } from "../../story/hero3d/kit";
 import type { Mood } from "../../story/hero3d/model";
 import { HERO_OPENER_FRAMES, HeroOpener } from "../../story/hero3d/opener";
 import { type Sfx, StoryShort } from "../../story/StoryShort";
-import { TerminalCallouts } from "../../story/TerminalCallouts";
 import { Building, type BuildingSpec, Clerk, doorXY, PortLetter, windowXY } from "./props";
 
 export const FPS = 30;
@@ -74,10 +73,9 @@ const LEN = {
   intro: HERO_OPENER_FRAMES, // channel opener
   hook: 210 + LENS_IN, // npm run dev → localhost:3000, what's :3000?
   stage: 2600 + KEY_POINT.len, // the story (ask + pin it down + summary)
-  build: 470, // curl + npm run dev
   end: 180,
 };
-const ORDER = ["intro", "hook", "stage", "build", "end"] as const;
+const ORDER = ["intro", "hook", "stage", "end"] as const;
 const { at: AT, total } = timeline(ORDER, LEN);
 export const PORT_FRAMES = total;
 
@@ -115,8 +113,6 @@ const CAPTIONS: Caption[] = [
   st(T.bump, 1890, PIN, "這個工具發現 3000 被占用\n改試 3001 號窗口"),
   st(1890, 2060, PIN, "你把「localhost:3000」\n傳給隔壁鄰居"),
   st(2060, T.summary, PIN, "鄰居的 localhost\n是「鄰居自己的電腦」\n那裡沒人顧 → 連不到"),
-  { from: AT.build, to: AT.build + 150, label: "// Build it", text: "打開終端機試試看\n（先確認 3000 沒被占用）" },
-  { from: AT.build + 150, to: AT.end, label: "// Build it", text: "Windows PowerShell\n請打「curl.exe」" },
 ];
 
 // ---------------------------------------------------------------------------
@@ -581,35 +577,10 @@ const Summary: React.FC<{ frame: number }> = ({ frame }) => (
 );
 
 // ---------------------------------------------------------------------------
-// Build it: curl shows the port, an empty window refuses, npm run dev takes
-// a window (Next.js-style dev server messages).
-// ---------------------------------------------------------------------------
-const CMD = "$ curl -v https://example.com";
-const OUTPUT = [
-  "*   Trying 104.20.23.154:443...",
-  "* Connected to example.com (104.20.23.154) port 443",
-  " ",
-  "$ curl http://localhost:3000",
-  "curl: (7) Failed to connect to localhost port 3000",
-  "      after 0 ms: Couldn't connect to server",
-  " ",
-  "$ npm run dev            # sample: Next.js-style",
-  "  - Local:   http://localhost:3000",
-  "$ npm run dev            # sample: 2nd project",
-  "  ⚠ Port 3000 is in use, trying 3001 instead.",
-];
-const CALLOUTS = [
-  { line: 1, at: 160, tag: "port 443", text: "沒寫 port，https 自動走「443」" },
-  { line: 4, at: 230, tag: "(7)", text: "連線失敗，可能沒人在監聽" },
-  { line: 8, at: 300, tag: "Local", text: "示意：這個專案坐 3000 號窗口" },
-  { line: 10, at: 370, tag: "in use", text: "示意：工具發現被占用，改試 3001" },
-];
-
-// ---------------------------------------------------------------------------
 // Sound
 // ---------------------------------------------------------------------------
 const SFX: Sfx[] = [
-  ...heroSounds({ hook: AT.hook, point: S0 + KEY_POINT.at, build: AT.build, end: AT.end }),
+  ...heroSounds({ hook: AT.hook, point: S0 + KEY_POINT.at, blocks: AT.end, end: AT.end }),
   { file: "click.wav", at: H0 + 30, volume: 0.6 }, // Enter
   { file: "pop.wav", at: H0 + 110, volume: 0.4 }, // what's :3000?
   { file: "pop.wav", at: S0 + KEY_POINT.on(T.letterIn), volume: 0.4 },
@@ -636,17 +607,16 @@ const SFX: Sfx[] = [
   { file: "pop.wav", at: S0 + KEY_POINT.on(T.share[0]), volume: 0.35 },
   { file: "alert.wav", at: S0 + KEY_POINT.on(T.nbBounce), volume: 0.4 }, // friend can't reach it
   { file: "success.wav", at: S0 + KEY_POINT.on(T.summary) + 10, volume: 0.4 },
-  { file: "confirm.wav", at: AT.build + 160, volume: 0.45 },
 ];
 
 export const PortShort: React.FC = () => (
   <StoryShort
-    marks={{ hook: AT.hook, pin: S0 + T.askEnd, build: AT.build, end: AT.end }}
+    marks={{ hook: AT.hook, pin: S0 + T.askEnd, end: AT.end }}
     captions={CAPTIONS}
     music="port-short-bgm.wav" // scripts/make-story-bgm.mjs, synthesized, free to use
     sfx={SFX}
     hero3d
-    cuts={<HeroCuts hook={AT.hook} build={AT.build} />}
+    cuts={<HeroCuts hook={AT.hook} blocks={AT.end} />}
   >
     <Sequence durationInFrames={LEN.intro}>
       <HeroOpener episode={3} title={"網址後面的「:3000」\n是什麼？"} />
@@ -658,26 +628,6 @@ export const PortShort: React.FC = () => (
       <Scene duration={LEN.stage} fadeOut={false}>
         <Stage />
       </Scene>
-    </Sequence>
-    <Sequence from={AT.build} durationInFrames={LEN.build + XFADE}>
-      <TerminalCallouts
-        duration={LEN.build + XFADE}
-        cmd={CMD}
-        output={OUTPUT}
-        callouts={CALLOUTS}
-        layout={{
-          inset: 40,
-          fontSize: 23,
-          lineHeight: 1.7,
-          pad: 26,
-          padY: [24, 30],
-          calloutTop: 1150,
-          calloutGap: 18,
-          calloutPadY: 22,
-          tagWidth: 150,
-          dimComments: false,
-        }}
-      />
     </Sequence>
     <Sequence from={AT.end}>
       <EndCard

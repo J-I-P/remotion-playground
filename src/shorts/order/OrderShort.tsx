@@ -1,16 +1,17 @@
 // "信的順序亂了，照片為什麼沒拼錯？" — Ask why #08, a story Short about TCP
 // sequence numbers. The hero (the viewer's own computer) sends a photo in nine
 // pieces; some take a detour, so they arrive out of order.
-// Ask why (put together in the order of arrival, the photo is scrambled)
-// → Pin it down (every piece gets a number before it leaves; the other side puts
-//   it in its own place and hands over only what has no gap before it)
-// → Build it (a real transfer over a road that shuffles packets, slowed down)
+// Ask why (every piece gets a number before it leaves; the other side puts it in its
+// own place) → Pin it down (the numbers do more: when 4 is lost, every later piece
+// makes the other side say "still waiting for 4", and the third time the sender knows)
 // → end card. All timing is in frames at 30fps.
 //
 // Simplifications (kept on purpose, see the PR):
 // - pieces are numbered 1, 2, 3…; real TCP numbers every byte and starts from a
 //   number that is hard to guess.
-// - receipts are left out, and only a detour causes the wrong order here.
+// - "還在等 4 號" is a duplicate ACK, and three of them trigger a fast retransmit
+//   (RFC 5681 section 3.2). Newer senders also look at time (RFC 8985).
+// - the receipts of pieces that are in order are left out.
 import React from "react";
 import { AbsoluteFill, Sequence, useCurrentFrame } from "remotion";
 import { BRAND, COLORS, FONTS } from "../../brand/tokens";
@@ -27,7 +28,6 @@ import type { Mood } from "../../story/hero3d/model";
 import { HERO_OPENER_FRAMES, HeroOpener } from "../../story/hero3d/opener";
 import { type Sfx, StoryShort } from "../../story/StoryShort";
 import { Piece, Whole } from "./Photo";
-import { REPLAY, Replay } from "./Replay";
 
 export const FPS = 30;
 
@@ -35,24 +35,23 @@ export const FPS = 30;
 // Timing
 // ---------------------------------------------------------------------------
 const T = {
-  road: 125, // the pieces leave, two of them take the detour
-  wrong: 300, // put together in the order of arrival
-  pin: 420, // number them before they leave
-  slot: 540, // again: each goes to its own place
-  gap: 690, // 4 is missing, the later ones wait
-  fill: 830, // 4 is here
-  lost: 960, // and if it never comes: it is sent again
-  summary: 1110,
+  slot: 150, // numbered: each goes to its own place
+  gap: 300, // 4 takes a detour, the later ones wait
+  fill: 420, // 4 is here
+  lost: 540, // and if 4 is lost for good?
+  say: 655, // every later piece brings back "still waiting for 4"
+  know: 830, // the third time: 4 is lost
+  again: 940, // sent again at once
+  summary: 1100,
 };
-const KEY_POINT = holdFor(T.slot);
+const KEY_POINT = holdFor(T.again);
 const LEN = {
   intro: HERO_OPENER_FRAMES,
   hook: 215 + LENS_IN,
   stage: T.summary + KEY_POINT.len + 235,
-  build: REPLAY.len,
   end: 180,
 };
-const { at: AT, total } = timeline(["intro", "hook", "stage", "build", "end"] as const, LEN);
+const { at: AT, total } = timeline(["intro", "hook", "stage", "end"] as const, LEN);
 export const ORDER_FRAMES = total;
 const XFADE = 10;
 
@@ -61,7 +60,6 @@ const XFADE = 10;
 // ---------------------------------------------------------------------------
 const H0 = AT.hook + LENS_IN;
 const S0 = AT.stage;
-const B0 = AT.build;
 const ASK = "// Ask why";
 const PIN = "// Pin it down";
 const cap = (base: number) => (from: number, to: number, label: string, text: string): Caption => ({
@@ -75,15 +73,14 @@ const st = (from: number, to: number, label: string, text: string) => cap(S0)(KE
 const CAPTIONS: Caption[] = [
   hk(0, 100, ASK, "你傳出一張照片\n它會拆成很多「小塊」上路"),
   hk(100, 215, ASK, "先寄的，不一定先到\n照片怎麼「沒拼錯」？"),
-  st(0, T.road, ASK, "切成 9 塊\n一塊裝一封信，依序寄出"),
-  st(T.road, T.wrong, ASK, "多半走同一條路\n偶爾有幾封會「繞路」"),
-  st(T.wrong, T.pin, ASK, "如果照「到的順序」拼\n照片就亂掉了"),
-  st(T.pin, T.slot, PIN, "所以寄出之前\n每一封都先寫上「編號」"),
-  st(T.slot, T.gap, PIN, "不管誰先到\n都照號碼放進「自己的格子」"),
-  st(T.gap, T.fill, PIN, "4 號還沒到\n後面的先「放著等」"),
-  st(T.fill, T.lost, PIN, "4 號到了，空格補上\n後面的「一起交出去」"),
-  st(T.lost, T.summary, PIN, "萬一 4 號真的掉了\n寄的人會「再寄一次」"),
-  ...REPLAY.captions.map((c) => ({ ...c, from: B0 + c.from, to: B0 + c.to })),
+  st(0, T.slot, ASK, "切成 9 塊，出發之前\n每一封先寫上「編號」"),
+  st(T.slot, T.gap, ASK, "不管誰先到\n都照號碼放進「自己的格子」"),
+  st(T.gap, T.fill, ASK, "4 號繞路，還沒到\n後面的先「放著等」"),
+  st(T.fill, T.lost, ASK, "4 號到了，空格補上\n後面的「一起交出去」"),
+  st(T.lost, T.say, PIN, "可是如果 4 號「掉了」\n寄的人要怎麼知道？"),
+  st(T.say, T.know, PIN, "後面每到一封，對方就回一句\n「還在等 4 號」"),
+  st(T.know, T.again, PIN, "5、6、7 都到了，還在等 4\n聽到三次，就當作「它掉了」"),
+  st(T.again, T.summary, PIN, "不用乾等，馬上補寄 4 號\n空格補上，照片完成"),
 ];
 
 // ---------------------------------------------------------------------------
@@ -198,14 +195,16 @@ const trips = (start: number, detours: Record<number, number>): Trip[] =>
     const there = detours[i + 1];
     return { n: i + 1, out, there: there ?? out + FAST, slow: there !== undefined };
   });
-// First time: 4 and 7 take the detour. Order of arrival: 1 2 3 5 6 4 8 9 7.
-const FIRST = trips(T.road + 5, { 4: T.road + 133, 7: T.road + 169 });
-const ARRIVALS = [...FIRST].sort((a, b) => a.there - b.there).map((t) => t.n);
-// Second time: 4 is stuck on the detour until T.fill.
+// First: 4 is stuck on the detour until T.fill.
 const SECOND = trips(T.slot + 8, { 4: T.fill + 8 });
-// What if 4 is lost: it falls off the road and goes again.
-const FALL = { out: T.lost + 6, at: T.lost + 36, gone: T.lost + 62 };
-const AGAIN: Trip = { n: 4, out: T.lost + 70, there: T.lost + 116, slow: false };
+// Then: 4 falls off the road, 5 6 7 arrive one by one, and 4 goes again.
+const FALL = { out: T.lost + 22, at: T.lost + 52, gone: T.lost + 80 };
+const trip = (n: number, out: number): Trip => ({ n, out, there: out + FAST, slow: false });
+const LATER = [trip(5, T.say - 40), trip(6, T.say + 15), trip(7, T.say + 70)];
+const AGAIN = trip(4, T.again + 6);
+const REST = [trip(8, T.again + 22), trip(9, T.again + 38)];
+const SAY = 40; // frames a "still waiting for 4" takes to get back
+const heard = (f: number) => LATER.filter((t) => f >= t.there + 6 + SAY).length;
 
 const DETOUR_PATH = Array.from({ length: 41 }, (_, i) => lerp(FROM, TO, i / 40, DETOUR)).map((p) => `${p.x},${p.y}`).join(" ");
 const Roads: React.FC<{ detour: number }> = ({ detour }) => (
@@ -232,8 +231,8 @@ const Rides: React.FC<{ f: number; list: Trip[]; badge: number }> = ({ f, list, 
 // The photo being put together, under the road.
 const CELL = 138;
 const GRID = { x: 90, y: 990 };
-const Frame: React.FC<{ cells: { n: number; state: "in" | "wait"; at: number }[]; f: number; badge: boolean; shake?: number }> = ({ cells, f, badge, shake = 0 }) => (
-  <div style={{ position: "absolute", left: GRID.x + shake, top: GRID.y, width: CELL * 3 + 12, height: CELL * 3 + 12 }}>
+const Frame: React.FC<{ cells: { n: number; state: "in" | "wait"; at: number }[]; f: number; badge: boolean }> = ({ cells, f, badge }) => (
+  <div style={{ position: "absolute", left: GRID.x, top: GRID.y, width: CELL * 3 + 12, height: CELL * 3 + 12 }}>
     <div style={{ position: "absolute", inset: -6, borderRadius: 14, border: `4px solid ${BRAND.slateLight}`, backgroundColor: COLORS.surface }} />
     {Array.from({ length: 9 }, (_, i) => {
       const c = cells[i];
@@ -276,10 +275,10 @@ const Frame: React.FC<{ cells: { n: number; state: "in" | "wait"; at: number }[]
 );
 
 // Which pieces are here at beat f, and how far they run without a gap.
-const arrived = (f: number): { n: number; at: number }[] => {
-  const four = f >= T.lost ? AGAIN.there : SECOND[3].there;
-  return SECOND.map((t) => ({ n: t.n, at: t.n === 4 ? four : t.there })).filter((t) => f >= t.at);
-};
+const arrived = (f: number): { n: number; at: number }[] =>
+  (f < T.lost ? SECOND.map((t) => ({ n: t.n, at: t.there })) : [...[1, 2, 3].map((n) => ({ n, at: T.lost - 100 })), ...[...LATER, AGAIN, ...REST].map((t) => ({ n: t.n, at: t.there }))]).filter(
+    (t) => f >= t.at,
+  );
 const ready = (f: number) => {
   const here = new Set(arrived(f).map((t) => t.n));
   let n = 0;
@@ -322,78 +321,55 @@ const Lists: React.FC<{ f: number }> = ({ f }) => {
 };
 
 const MOODS: [number, Mood][] = [
-  [0, "calm"], [T.road + 70, "wonder"], [T.wrong, "alarmed"], [T.pin, "sure"], [T.slot + 20, "calm"], [T.gap, "worried"], [T.fill + 8, "happy"], [T.lost + 20, "alarmed"], [AGAIN.out, "sure"],
+  [0, "calm"], [T.gap, "worried"], [T.fill + 8, "happy"], [T.lost, "calm"], [FALL.at, "wonder"], [T.know, "alarmed"], [T.again, "sure"], [REST[1].there, "happy"],
 ];
 
 const Stage: React.FC = () => {
   const frame = useCurrentFrame();
   const f = KEY_POINT.beatAt(frame);
-  const second = f >= T.slot;
-  const badge = pop(f, T.pin + 16);
+  const slots = f >= T.slot;
   const lost = f >= T.lost;
-  const shake = 8 * Math.sin(f * 1.4) * Math.min(fade(f, T.wrong + 4, T.wrong + 8), 1 - fade(f, T.wrong + 22, T.wrong + 34));
   const upTo = ready(f);
   const fallP = fade(f, FALL.at, FALL.gone);
-  const cells = second
-    ? Array.from({ length: 9 }, (_, i) => {
-        const here = arrived(f).find((t) => t.n === i + 1);
-        return here && { n: i + 1, state: i + 1 <= upTo ? ("in" as const) : ("wait" as const), at: here.at };
-      })
-    : ARRIVALS.map((n) => {
-        const t = FIRST[n - 1];
-        return f >= t.there ? { n, state: "in" as const, at: t.there } : undefined;
-      });
+  const cells = Array.from({ length: 9 }, (_, i) => {
+    const here = arrived(f).find((t) => t.n === i + 1);
+    return here && { n: i + 1, state: i + 1 <= upTo ? ("in" as const) : ("wait" as const), at: here.at };
+  });
   return (
     <AbsoluteFill>
       <AbsoluteFill style={{ opacity: 1 - fade(f, T.summary, T.summary + 14) }}>
-        <Roads detour={fade(f, T.road, T.road + 14)} />
-        <Server face={inside(f, T.wrong, T.pin) ? "(・_・;)" : inside(f, T.gap, T.fill) ? "(・_・)" : "(・ω・)"} />
+        <Roads detour={fade(f, T.slot, T.slot + 14) * (1 - fade(f, T.lost - 8, T.lost))} />
+        <Server face={inside(f, T.gap, T.fill) || inside(f, T.say, AGAIN.there) ? "(・_・)" : "(・ω・)"} />
         <Hero3D {...HERO} size={120} beats={MOODS.map(([t, mood]) => [KEY_POINT.on(t), mood] as const)} opacity={KEY_POINT.heroOpacity(frame)} />
 
-        {/* cutting it up, and later numbering it: the pieces sit under the road */}
-        {(f < T.road + 110 || inside(f, T.pin - 12, T.slot)) && (
-          <AbsoluteFill style={{ opacity: f < T.pin - 12 ? 1 : Math.min(fade(f, T.pin - 6, T.pin + 6), 1 - fade(f, T.slot - 10, T.slot)) }}>
-            {f < 34 && (
-              <At x={540} y={1200} scale={pop(f, 4)}>
+        {/* cutting it up and numbering it: the pieces sit under the road */}
+        {!slots && (
+          <AbsoluteFill style={{ opacity: 1 - fade(f, T.slot - 10, T.slot) }}>
+            {f < 26 && (
+              <At x={540} y={1200} scale={pop(f, 2)}>
                 <Whole size={420} />
               </At>
             )}
-            {f >= 34 &&
+            {f >= 26 &&
               Array.from({ length: 9 }, (_, i) => {
-                if (f < T.pin - 12 && f >= FIRST[i].out) return null;
-                const spread = prog(f, [36, 64]);
+                const spread = prog(f, [28, 52]);
                 const from = { x: 540 + ((i % 3) - 1) * 140, y: 1200 + (Math.floor(i / 3) - 1) * 140 };
                 const to = { x: 540 + ((i % 3) - 1) * 200, y: 1200 + (Math.floor(i / 3) - 1) * 180 };
                 const p = lerp(from, to, spread);
                 return (
                   <At key={i} x={p.x} y={p.y} scale={1}>
-                    <Mail n={i + 1} size={130} badge={f >= T.pin ? 1.4 * pop(f, T.pin + 14 + i * 7) : 0} />
+                    <Mail n={i + 1} size={130} badge={1.4 * pop(f, 56 + i * 6)} />
                   </At>
                 );
               })}
           </AbsoluteFill>
         )}
 
-        <Rides f={f} list={second ? SECOND : FIRST} badge={second ? 1 : 0} />
+        <Rides f={f} list={lost ? [...LATER, AGAIN, ...REST] : SECOND} badge={1} />
 
-        {/* first time: in the order of arrival */}
-        {inside(f, T.road + 45, T.pin) && (
-          <AbsoluteFill style={{ opacity: Math.min(fade(f, T.road + 110, T.road + 122), 1 - fade(f, T.pin - 12, T.pin)) }}>
-            <Frame cells={cells as never} f={f} badge={false} shake={shake} />
-            <At x={780} y={1050} scale={pop(f, T.wrong + 6)}>
-              <Tag text="拼錯了" accent size={64} />
-            </At>
-            <At x={780} y={1270} scale={pop(f, T.wrong + 16)}>
-              <Whole size={210} />
-            </At>
-            <At x={780} y={1412} scale={pop(f, T.wrong + 16)}>
-              <div style={{ fontFamily: FONTS.body, fontWeight: 700, fontSize: 34, color: COLORS.muted }}>原本的照片</div>
-            </At>
-          </AbsoluteFill>
-        )}
-        {/* second time: by number */}
-        {second && (
-          <AbsoluteFill style={{ opacity: fade(f, T.slot, T.slot + 12) }}>
+        {/* each goes to its own place */}
+        {slots && (
+          <AbsoluteFill style={{ opacity: fade(f, T.slot, T.slot + 12) * (lost ? fade(f, T.lost + 4, T.lost + 14) : 1 - fade(f, T.lost - 8, T.lost)) }}>
             <Frame cells={cells as never} f={f} badge />
             <Lists f={f} />
           </AbsoluteFill>
@@ -411,31 +387,45 @@ const Stage: React.FC = () => {
             <Mail n={4} badge={1} />
           </div>
         )}
-        {lost && <Rides f={f} list={[AGAIN]} badge={1} />}
-        {lost && (
-          <At x={500} y={780} scale={pop(f, AGAIN.out)} opacity={1 - fade(f, AGAIN.there, AGAIN.there + 10)}>
-            <Tag text="同一個編號，再寄一次" size={36} />
+        {/* the other side keeps saying the same thing */}
+        {LATER.map((t) => {
+          const out = t.there + 6;
+          if (!inside(f, out, out + SAY)) return null;
+          return (
+            <At key={t.n} x={lerp({ x: 640, y: 0 }, FROM, prog(f, [out, out + SAY])).x} y={730} scale={pop(f, out)}>
+              <Tag text="還在等 4 號" size={36} />
+            </At>
+          );
+        })}
+        {heard(f) > 0 && f < T.again && (
+          <At x={380} y={890} scale={pop(f, LATER[heard(f) - 1].there + 6 + SAY)}>
+            <Tag text={`「還在等 4 號」× ${heard(f)}`} accent={heard(f) === 3} size={44} />
+          </At>
+        )}
+        {f >= T.again && (
+          <At x={500} y={800} scale={pop(f, AGAIN.out)} opacity={1 - fade(f, AGAIN.there + 20, AGAIN.there + 30)}>
+            <Tag text="4 號，馬上再寄一次" size={40} />
           </At>
         )}
       </AbsoluteFill>
       {f >= T.summary && <Summary frame={f - T.summary} />}
-      <KeyPoint hold={KEY_POINT} text={"寄之前先「編號」\n收到再照號碼排好"} act="thumb" />
+      <KeyPoint hold={KEY_POINT} text={"編號不只排順序\n還看得出「誰掉了」"} act="thumb" />
     </AbsoluteFill>
   );
 };
 
 const SUMMARY = [
-  { title: "每封信都有「編號」", detail: "寄的人在出發前就寫好" },
-  { title: "照號碼放，不照先後放", detail: "晚到的也會回到自己的格子" },
-  { title: "缺一號，後面的先等", detail: "補齊了，才一起交給程式" },
-  { title: "這裡簡化：一封一個號碼", detail: "真正的 TCP 是替每個位元組編號" },
+  { title: "每封信都有「編號」", detail: "照號碼放，不照先後放" },
+  { title: "缺一號，後面的先等", detail: "模擬實測：24 封晚到，一封都沒放錯" },
+  { title: "每到一封，都說「還缺誰」", detail: "一直是同一號，就當作它掉了" },
+  { title: "聽到三次，「馬上補寄」", detail: "這是常見的做法，不用乾等時間到" },
 ];
 
 const Summary: React.FC<{ frame: number }> = ({ frame }) => (
   <div style={{ position: "absolute", top: 210, left: 90, right: 90 }}>
     <div style={{ opacity: fade(frame, 4, 14) }}>
       <MonoLabel>// Pin it down</MonoLabel>
-      <div style={{ marginTop: 20, fontFamily: FONTS.body, fontWeight: 700, fontSize: 66, color: COLORS.fg }}>序號，亂了也排得回來</div>
+      <div style={{ marginTop: 20, fontFamily: FONTS.body, fontWeight: 700, fontSize: 66, color: COLORS.fg }}>編號的兩個用處</div>
     </div>
     <HeroSitting x={810} ground={232} at={20} from={frame} until={LEN.stage - BLOCKS_CUT - KEY_POINT.on(T.summary)} />
     <div style={{ marginTop: 70, display: "flex", flexDirection: "column", gap: 32 }}>
@@ -471,30 +461,29 @@ const Summary: React.FC<{ frame: number }> = ({ frame }) => (
 // ---------------------------------------------------------------------------
 const stageAt = (t: number) => S0 + Math.round(KEY_POINT.on(t));
 const SFX: Sfx[] = [
-  ...heroSounds({ hook: AT.hook, point: S0 + KEY_POINT.at, build: AT.build, end: AT.end }),
+  ...heroSounds({ hook: AT.hook, point: S0 + KEY_POINT.at, blocks: AT.end, end: AT.end }),
   { file: "click.wav", at: H0 + 36, volume: 0.45 },
   { file: "alert.wav", at: H0 + 150, volume: 0.35 },
-  { file: "click.wav", at: stageAt(36), volume: 0.45 },
-  { file: "click.wav", at: stageAt(FIRST[0].out), volume: 0.45 },
-  { file: "alert.wav", at: stageAt(T.wrong + 6), volume: 0.35 },
-  ...[0, 3, 6].map((i) => ({ file: "pop.wav", at: stageAt(T.pin + 14 + i * 7), volume: 0.4 })),
+  { file: "click.wav", at: stageAt(28), volume: 0.45 },
+  ...[0, 3, 6].map((i) => ({ file: "pop.wav", at: stageAt(56 + i * 6), volume: 0.4 })),
   ...SECOND.filter((t) => t.n !== 4).map((t) => ({ file: "pop.wav", at: stageAt(t.there), volume: 0.3 })),
   { file: "confirm.wav", at: stageAt(SECOND[3].there), volume: 0.45 },
-  { file: "alert.wav", at: stageAt(FALL.at), volume: 0.3 },
+  { file: "alert.wav", at: stageAt(FALL.at), volume: 0.35 },
+  ...LATER.map((t) => ({ file: "pop.wav", at: stageAt(t.there + 6 + SAY), volume: 0.4 })),
+  { file: "alert.wav", at: stageAt(T.know), volume: 0.35 },
   { file: "click.wav", at: stageAt(AGAIN.out), volume: 0.45 },
   { file: "confirm.wav", at: stageAt(AGAIN.there), volume: 0.45 },
   { file: "success.wav", at: stageAt(T.summary + 10), volume: 0.4 },
-  ...REPLAY.sfx.map((s) => ({ ...s, at: B0 + s.at })),
 ];
 
 export const OrderShort: React.FC = () => (
   <StoryShort
-    marks={{ hook: AT.hook, pin: S0 + T.pin, build: AT.build, end: AT.end }}
+    marks={{ hook: AT.hook, pin: S0 + T.lost, end: AT.end }}
     captions={CAPTIONS}
     music="order-bgm.wav" // scripts/make-story-bgm.mjs, synthesized, free to use
     sfx={SFX}
     hero3d
-    cuts={<HeroCuts hook={AT.hook} build={AT.build} />}
+    cuts={<HeroCuts hook={AT.hook} blocks={AT.end} />}
   >
     <Sequence durationInFrames={LEN.intro}>
       <HeroOpener episode={8} title={"信的順序亂了\n照片為什麼「沒拼錯」？"} />
@@ -507,18 +496,13 @@ export const OrderShort: React.FC = () => (
         <Stage />
       </Scene>
     </Sequence>
-    <Sequence from={AT.build} durationInFrames={LEN.build + XFADE}>
-      <Scene duration={LEN.build + XFADE}>
-        <Replay />
-      </Scene>
-    </Sequence>
     <Sequence from={AT.end}>
       <EndCard
         duration={LEN.end}
-        title="照號碼排，就不會亂"
-        titleSize={84}
+        title="編號，還看得出誰掉了"
+        titleSize={76}
         subtitle="如果要的是「快」，還需要停下來等嗎？"
-        chips={["先編號", "照號碼放", "補齊再交"]}
+        chips={["先編號", "還缺誰", "馬上補寄"]}
         hero3d
       />
     </Sequence>

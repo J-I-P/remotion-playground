@@ -2,8 +2,7 @@
 // error correction. A friend's computer cuts each video frame into parts and
 // sends them to the hero (the viewer's own computer). One part gets lost.
 // Ask why (asking for it again takes a round trip) → Pin it down (send the sum
-// of the parts too, and work the lost one out) → Build it (250 frames, without
-// and with a backup part) → end card. All timing is in frames at 30fps.
+// of the parts too, and work the lost one out) → end card. All timing is in frames at 30fps.
 //
 // Simplifications (kept on purpose, see the PR):
 // - the backup is a plain sum of small numbers; real codes XOR the bytes (RFC 8627).
@@ -26,7 +25,6 @@ import { Hero3D } from "../../story/hero3d/Hero3D";
 import type { Mood } from "../../story/hero3d/model";
 import { HERO_OPENER_FRAMES, HeroOpener } from "../../story/hero3d/opener";
 import { type Sfx, StoryShort } from "../../story/StoryShort";
-import { REPLAY, Replay } from "./Replay";
 
 // ---------------------------------------------------------------------------
 // Timing
@@ -47,10 +45,9 @@ const LEN = {
   intro: HERO_OPENER_FRAMES,
   hook: 215 + LENS_IN,
   stage: T.summary + KEY_POINT.len + 235,
-  build: REPLAY.len,
   end: 180,
 };
-const { at: AT, total } = timeline(["intro", "hook", "stage", "build", "end"] as const, LEN);
+const { at: AT, total } = timeline(["intro", "hook", "stage", "end"] as const, LEN);
 export const FEC_FRAMES = total;
 const XFADE = 10;
 
@@ -59,7 +56,6 @@ const XFADE = 10;
 // ---------------------------------------------------------------------------
 const H0 = AT.hook + LENS_IN;
 const S0 = AT.stage;
-const B0 = AT.build;
 const ASK = "// Ask why";
 const PIN = "// Pin it down";
 const cap = (base: number) => (from: number, to: number, label: string, text: string): Caption => ({
@@ -82,7 +78,6 @@ const CAPTIONS: Caption[] = [
   st(T.solve, T.cost, PIN, "總和減掉收到的\n就是「漏掉的那塊」"),
   st(T.cost, T.name, PIN, "代價是每次都要多寄\n一次掉兩塊，也「算不回來」"),
   st(T.name, T.summary, PIN, "這叫「前向錯誤更正」\n英文縮寫是 FEC"),
-  ...REPLAY.captions.map((c) => ({ ...c, from: B0 + c.from, to: B0 + c.to })),
 ];
 
 // ---------------------------------------------------------------------------
@@ -395,7 +390,7 @@ const Stage: React.FC = () => {
 
 const SUMMARY = [
   { title: "先多寄一塊「備份」", detail: "備份就是其他幾塊的總和" },
-  { title: "掉了一塊，當場「算回來」", detail: "不用等對方重寄一次" },
+  { title: "掉了一塊，當場「算回來」", detail: "模擬實測 250 格：破掉 27 格，變 3 格" },
   { title: "代價是多用流量", detail: "一次掉太多塊，還是救不回來" },
   { title: "這裡簡化：用加法", detail: "真的多半用 XOR，也會看路況決定" },
 ];
@@ -405,7 +400,7 @@ const SUMMARY = [
 // ---------------------------------------------------------------------------
 const stageAt = (t: number) => S0 + Math.round(KEY_POINT.on(t));
 const SFX: Sfx[] = [
-  ...heroSounds({ hook: AT.hook, point: S0 + KEY_POINT.at, build: AT.build, end: AT.end }),
+  ...heroSounds({ hook: AT.hook, point: S0 + KEY_POINT.at, blocks: AT.end, end: AT.end }),
   { file: "alert.wav", at: H0 + GONE[0] + 4, volume: 0.35 },
   { file: "pop.wav", at: H0 + GONE[1] + 4, volume: 0.45 },
   ...FIRST.map((out) => ({ file: "click.wav", at: stageAt(out), volume: 0.3 })),
@@ -420,17 +415,16 @@ const SFX: Sfx[] = [
   { file: "pop.wav", at: stageAt(LIMITS[1].at), volume: 0.35 },
   { file: "confirm.wav", at: stageAt(T.name + 8), volume: 0.35 },
   { file: "success.wav", at: stageAt(T.summary + 10), volume: 0.4 },
-  ...REPLAY.sfx.map((s) => ({ ...s, at: B0 + s.at })),
 ];
 
 export const FecShort: React.FC = () => (
   <StoryShort
-    marks={{ hook: AT.hook, pin: S0 + T.pin, build: AT.build, end: AT.end }}
+    marks={{ hook: AT.hook, pin: S0 + T.pin, end: AT.end }}
     captions={CAPTIONS}
     music="fec-bgm.wav" // scripts/make-story-bgm.mjs, synthesized, free to use
     sfx={SFX}
     hero3d
-    cuts={<HeroCuts hook={AT.hook} build={AT.build} />}
+    cuts={<HeroCuts hook={AT.hook} blocks={AT.end} />}
   >
     <Sequence durationInFrames={LEN.intro}>
       <HeroOpener episode={10} title={"漏掉的那塊\n不用重寄也能「補回來」？"} />
@@ -441,11 +435,6 @@ export const FecShort: React.FC = () => (
     <Sequence from={AT.stage} durationInFrames={LEN.stage}>
       <Scene duration={LEN.stage} fadeOut={false}>
         <Stage />
-      </Scene>
-    </Sequence>
-    <Sequence from={AT.build} durationInFrames={LEN.build + XFADE}>
-      <Scene duration={LEN.build + XFADE}>
-        <Replay />
       </Scene>
     </Sequence>
     <Sequence from={AT.end}>

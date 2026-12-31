@@ -1,23 +1,22 @@
-// "資料要來回確認，為什麼不會很慢？" — Ask why #06, a story Short about the TCP
-// send window. The hero (the viewer's own
-// computer, never named on screen) sends a photo to an album server as numbered letters.
-// Ask why (one letter, wait for its receipt, next letter: mostly waiting)
-// → Pin it down (send a batch first; the amount allowed on the way is the
-//   window; every receipt slides it; its size is the smaller of two limits)
-// → Build it (two real transfers replayed at real speed)
-// → end card. All timing is in frames at 30fps.
+// "網速一樣，離得遠的網站為什麼比較慢？" — Ask why #06, a story Short about the TCP
+// send window and the round trip. The hero (the viewer's own computer, never named
+// on screen) downloads the same file from a site nearby and from one far away.
+// Ask why (a longer road only makes the letters late once... but the site sends a
+// few, stops, and waits for the receipts) → Pin it down (every wait is a whole round
+// trip, and the window needs round trips to grow as well; so sites keep a copy near
+// you) → end card. All timing is in frames at 30fps.
 //
 // Simplifications (kept on purpose, see the PR):
-// - the window is counted in letters; real TCP counts bytes.
-// - the window stays at 4 while it slides; real TCP starts around 10 packets
-//   and grows it as receipts come back (slow start).
+// - the window is counted in letters and starts at 4; real TCP counts bytes and
+//   starts around 10 packets (RFC 6928).
 // - one receipt per letter; real receipts are cumulative and may cover several.
+// - a long download on a clean road opens the window far enough in the end, and the
+//   gap shrinks. A limit on the receiving side has the same effect (RFC 7323 section 1.1).
 import React from "react";
 import { AbsoluteFill, Sequence, useCurrentFrame } from "remotion";
 import { BRAND, COLORS, FONTS } from "../../brand/tokens";
 import { MonoLabel, Scene } from "../parts";
-import { Building, type BuildingSpec, Clerk, windowXY } from "../port/props";
-import { fade, inside, kf, lerp, pop, timeline, type XY } from "../../story/anim";
+import { fade, inside, lerp, pop, prog, timeline } from "../../story/anim";
 import { type Caption, Highlighted } from "../../story/Captions";
 import { At } from "../../story/cast";
 import { EndCard } from "../../story/EndCard";
@@ -27,66 +26,39 @@ import { HeroSitting } from "../../story/hero3d/kit";
 import type { Mood } from "../../story/hero3d/model";
 import { HERO_OPENER_FRAMES, HeroOpener } from "../../story/hero3d/opener";
 import { type Sfx, StoryShort } from "../../story/StoryShort";
-import { ONE_AT_A_TIME, WINDOWED } from "./measured";
 
 export const FPS = 30;
 
 // ---------------------------------------------------------------------------
 // Timing
 // ---------------------------------------------------------------------------
-
-const LETTERS = 8;
-const WINDOW = 4;
-
-// Beats inside the stage (frames from the start of the stage scene).
 const T = {
-  split: 20, // the photo becomes numbered letters
-  one: 130, // one at a time starts
-  pin: 480, // queue refills, send a batch instead
-  name: 580, // the batch gets its name: the window
-  slide: 690, // first receipt is back, the window slides
-  flow: 820,
-  size: 940, // how big is the window?
-  smaller: 1060, // take the smaller limit
-  summary: 1180,
+  rule: 125, // four at most, then stop and wait
+  near: 255, // the receipts are back at once
+  far: 375, // a whole round trip for every four
+  grow: 520, // the window opens wider...
+  slow: 650, // ...one round trip at a time
+  copy: 780, // so keep a copy nearby
+  summary: 945,
 };
-
-// The story holds still here while the key point card plays over it.
-const KEY_POINT = holdFor(T.size);
-
+const KEY_POINT = holdFor(T.grow);
 const LEN = {
   intro: HERO_OPENER_FRAMES,
   hook: 200 + LENS_IN,
   stage: T.summary + KEY_POINT.len + 230,
-  build: 655,
   end: 180,
 };
-const { at: AT, total } = timeline(["intro", "hook", "stage", "build", "end"] as const, LEN);
+const { at: AT, total } = timeline(["intro", "hook", "stage", "end"] as const, LEN);
 export const WINDOW_FRAMES = total;
 const XFADE = 10;
-
-// A letter's trip: leaves, arrives, and its receipt is back.
-type Trip = { n: number; out: number; there: number; back: number };
-const trip = (n: number, out: number, oneWay: number): Trip => ({ n, out, there: out + oneWay, back: out + 2 * oneWay });
-
-const ONE_WAY = 48;
-const ONE_TRIPS = [0, 1, 2].map((i) => trip(i + 1, T.one + 10 + i * (2 * ONE_WAY + 14), ONE_WAY));
-
-// Letters 1-4 leave back to back; each receipt lets exactly one more go.
-const BATCH_WAY = 90;
-const BATCH_TRIPS = Array.from({ length: LETTERS }, (_, i) =>
-  trip(i + 1, T.pin + 30 + Math.floor(i / WINDOW) * 2 * BATCH_WAY + (i % WINDOW) * 22, BATCH_WAY),
-);
 
 // ---------------------------------------------------------------------------
 // Captions
 // ---------------------------------------------------------------------------
 const H0 = AT.hook + LENS_IN;
 const S0 = AT.stage;
-const B0 = AT.build;
 const ASK = "// Ask why";
 const PIN = "// Pin it down";
-const BUILD = "// Build it";
 const cap = (base: number) => (from: number, to: number, label: string, text: string): Caption => ({
   from: base + from,
   to: base + to,
@@ -95,31 +67,22 @@ const cap = (base: number) => (from: number, to: number, label: string, text: st
 });
 const hk = cap(H0);
 const st = (from: number, to: number, label: string, text: string) => cap(S0)(KEY_POINT.on(from), KEY_POINT.until(to), label, text);
-const bd = cap(B0);
-const RACE = 135; // the two transfers start (frames into build)
-const raceEnd = RACE + Math.round(ONE_AT_A_TIME[99] * FPS);
 const CAPTIONS: Caption[] = [
-  hk(0, 95, ASK, "怕資料弄丟\n就請對方回報一聲「收到」"),
-  hk(95, 200, ASK, "但每寄一份都停下來等\n不是很慢嗎？"),
-  st(0, T.one, ASK, "你傳出一張照片\n它會拆成一封封編號的小信"),
-  st(T.one, 300, ASK, "最單純的寄法：寄一封\n等「回條」回來，再寄下一封"),
-  st(300, T.pin, ASK, "信和回條在路上時\n你的電腦只能「乾等」"),
-  st(T.pin, T.name, PIN, "其實不用等\n先連續寄出「一批」"),
-  st(T.name, T.slide, PIN, "還沒等到回條，最多能先寄幾封\n這個範圍叫「視窗」"),
-  st(T.slide, T.flow, PIN, "每回來一張回條\n視窗往前滑，再寄一封"),
-  st(T.flow, T.size, PIN, "路上一直有信在跑\n就不會白白空等"),
-  st(T.size, T.smaller, PIN, "視窗能開多大？看兩件事\n對方收得下，路上也不塞"),
-  st(T.smaller, T.summary, PIN, "兩個上限\n取「比較小」的那個"),
-  bd(0, RACE, BUILD, "真的測一次\n同樣 100 封，看誰先寄完"),
-  bd(RACE, RACE + 110, BUILD, "一次寄一批的\n不到半秒就全部確認了"),
-  bd(RACE + 110, raceEnd + 10, BUILD, "一次一封的\n還在等下一張回條"),
-  bd(raceEnd + 10, LEN.build, BUILD, "寄的東西一樣多\n差在有沒有「空等」"),
+  hk(0, 95, ASK, "同樣的網速\n下載「一樣大」的檔案"),
+  hk(95, 200, ASK, "近的網站一下就好\n遠的為什麼「慢這麼多」？"),
+  st(0, T.rule, ASK, "路比較長，信當然晚到\n可是這樣「只晚一次」啊？"),
+  st(T.rule, T.near, ASK, "其實網站不會一口氣寄完\n先寄幾封，就「停下來等回條」"),
+  st(T.near, T.far, PIN, "近的，回條「一下就到」\n馬上接著寄，很快寄完"),
+  st(T.far, T.grow, PIN, "遠的，每寄幾封\n就要等「一大趟來回」"),
+  st(T.grow, T.slow, PIN, "一次能先寄幾封，叫「視窗」\n一路順利，就會越開越大"),
+  st(T.slow, T.copy, PIN, "可是每加大一次\n也得先等「一趟來回」"),
+  st(T.copy, T.summary, PIN, "所以很多網站會把檔案\n先放一份在「離你近」的地方"),
 ];
 
 // ---------------------------------------------------------------------------
 // Props
 // ---------------------------------------------------------------------------
-const Tag: React.FC<{ text: string; accent?: boolean; size?: number }> = ({ text, accent = false, size = 32 }) => (
+const Tag: React.FC<{ text: string; accent?: boolean; size?: number }> = ({ text, accent = false, size = 36 }) => (
   <div
     style={{
       padding: "10px 22px",
@@ -137,42 +100,18 @@ const Tag: React.FC<{ text: string; accent?: boolean; size?: number }> = ({ text
   </div>
 );
 
-// A small numbered envelope.
-const ENV = { w: 92, h: 66 };
-const Envelope: React.FC<{ n: number; state?: "wait" | "sent" | "done" }> = ({ n, state = "wait" }) => (
-  <svg width={ENV.w} height={ENV.h} viewBox={`0 0 ${ENV.w} ${ENV.h}`} style={{ display: "block", opacity: state === "sent" ? 0.45 : 1 }}>
-    <rect
-      x={2}
-      y={2}
-      width={ENV.w - 4}
-      height={ENV.h - 4}
-      rx={9}
-      fill={state === "wait" ? BRAND.paper : COLORS.surface}
-      stroke={state === "wait" ? BRAND.paper : state === "done" ? COLORS.accent : COLORS.muted}
-      strokeWidth={3}
-      strokeDasharray={state === "sent" ? "8 6" : undefined}
-    />
-    {state === "wait" && <path d={`M5 7 L${ENV.w / 2} 30 L${ENV.w - 5} 7`} fill="none" stroke={BRAND.slateLight} strokeWidth={3} />}
-    <text
-      x={ENV.w / 2}
-      y={state === "wait" ? 55 : 46}
-      textAnchor="middle"
-      fontFamily={FONTS.mono}
-      fontWeight={700}
-      fontSize={state === "wait" ? 28 : 34}
-      fill={state === "wait" ? BRAND.navy : state === "done" ? COLORS.accent : COLORS.muted}
-    >
-      {state === "done" ? "✓" : n}
-    </text>
+const Envelope: React.FC = () => (
+  <svg width={54} height={40} viewBox="0 0 54 40" style={{ display: "block" }}>
+    <rect x={1} y={1} width={52} height={38} rx={6} fill={BRAND.paper} />
+    <path d="M4 5 L27 23 L50 5" fill="none" stroke={BRAND.slateLight} strokeWidth={4} />
   </svg>
 );
-
-const Receipt: React.FC<{ n: number }> = ({ n }) => (
+const Receipt: React.FC = () => (
   <div
     style={{
-      width: 84,
-      height: 50,
-      borderRadius: 25,
+      width: 48,
+      height: 34,
+      borderRadius: 17,
       backgroundColor: COLORS.accent,
       color: COLORS.onAccent,
       display: "flex",
@@ -180,79 +119,136 @@ const Receipt: React.FC<{ n: number }> = ({ n }) => (
       justifyContent: "center",
       fontFamily: FONTS.mono,
       fontWeight: 700,
-      fontSize: 28,
+      fontSize: 26,
     }}
   >
-    {`${n}✓`}
+    ✓
   </div>
 );
 
-const Photo: React.FC = () => (
-  <svg width={260} height={200} viewBox="0 0 260 200" style={{ display: "block" }}>
-    <rect width={260} height={200} rx={16} fill={BRAND.paper} />
-    <rect x={14} y={14} width={232} height={172} rx={8} fill={BRAND.slateLight} />
-    <circle cx={190} cy={62} r={22} fill={COLORS.accent} />
-    <path d="M14 178 L92 84 L146 146 L178 112 L246 178 Q246 186 238 186 L22 186 Q14 186 14 178 Z" fill={BRAND.navy800} />
-  </svg>
+// ---------------------------------------------------------------------------
+// Two sites, two roads. Letters travel at the same speed on both.
+// ---------------------------------------------------------------------------
+const HERO = { x: 145, y: 790 };
+const HERO_SIZE = 125;
+const DOOR = 265; // where both roads reach the hero
+const SPEED = 7.4; // px a frame
+type Site = { name: string; x: number; y: number; way: number };
+const site = (name: string, x: number, y: number): Site => ({ name, x, y, way: Math.round((x - 100 - DOOR) / SPEED) });
+const NEAR = site("近的網站", 515, 610);
+const FAR = site("遠的網站", 905, 970);
+const BOX = { w: 200, h: 150 };
+
+const Place: React.FC<{ s: Site; note?: string; pulse?: number }> = ({ s, note, pulse = 0 }) => (
+  <At x={s.x} y={s.y}>
+    <div
+      style={{
+        width: BOX.w,
+        height: BOX.h,
+        boxSizing: "border-box",
+        borderRadius: 20,
+        backgroundColor: COLORS.surface,
+        border: `4px solid ${note ? COLORS.accent : BRAND.slateLight}`,
+        boxShadow: pulse ? `0 0 ${40 * pulse}px ${COLORS.accent}` : undefined,
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+        justifyContent: "center",
+        gap: 8,
+        fontFamily: FONTS.body,
+        fontWeight: 700,
+        fontSize: 38,
+        color: COLORS.fg,
+        whiteSpace: "nowrap",
+      }}
+    >
+      {s.name}
+      {note && <div style={{ fontSize: 32, color: COLORS.accent }}>{note}</div>}
+    </div>
+  </At>
 );
 
-// ---------------------------------------------------------------------------
-// The road between the dot and the server
-// ---------------------------------------------------------------------------
-const HERO = { x: 150, y: 720 };
-const HERO_SIZE = 120;
-const SERVER: BuildingSpec = { x: 880, y: 720, width: 280, ports: ["收件"] };
-const ROAD = { from: 270, to: 690, out: 660, back: 790 };
-
-const Server: React.FC<{ face: string; glow?: number }> = ({ face, glow = 0 }) => {
-  const win = windowXY(SERVER, 0);
-  return (
-    <>
-      <Building {...SERVER} name="相簿" plate="伺服器" open={[true]} glow={[glow]} />
-      <Clerk x={win.x} y={win.y} face={face} />
-    </>
-  );
-};
-
-const Road: React.FC<{ opacity?: number }> = ({ opacity = 1 }) => (
-  <svg width={1080} height={1920} style={{ position: "absolute", inset: 0, opacity }}>
-    {[ROAD.out, ROAD.back].map((y) => (
-      <line key={y} x1={ROAD.from - 40} x2={ROAD.to + 30} y1={y} y2={y} stroke={COLORS.border} strokeWidth={4} strokeDasharray="10 14" />
+const Road: React.FC<{ s: Site }> = ({ s }) => (
+  <svg width={1080} height={1920} style={{ position: "absolute", inset: 0 }}>
+    {[-26, 26].map((dy) => (
+      <line key={dy} x1={DOOR} x2={s.x - BOX.w / 2} y1={s.y + dy} y2={s.y + dy} stroke={COLORS.border} strokeWidth={4} strokeDasharray="10 14" />
     ))}
   </svg>
 );
 
-const Trips: React.FC<{ f: number; trips: Trip[] }> = ({ f, trips }) => (
-  <>
-    {trips.map((t) => {
-      const going = inside(f, t.out, t.there);
-      if (!going && !inside(f, t.there, t.back)) return null;
-      const p = going ? fade(f, t.out, t.there) : fade(f, t.there, t.back);
-      const x = going ? ROAD.from + (ROAD.to - ROAD.from) * p : ROAD.to - (ROAD.to - ROAD.from) * p;
-      return (
-        <At key={t.n} x={x} y={going ? ROAD.out : ROAD.back} scale={pop(f, going ? t.out : t.there)}>
-          {going ? <Envelope n={t.n} /> : <Receipt n={t.n} />}
-        </At>
-      );
-    })}
-  </>
+// A letter leaves the site, arrives, and its receipt goes back.
+type Trip = { out: number; there: number; back: number };
+const WINDOW = 4;
+const LETTERS = 24;
+const GAP = 13; // frames between two letters of a batch
+const tripsFrom = (s: Site, start: number, n = LETTERS): Trip[] =>
+  Array.from({ length: n }, (_, i) => {
+    const round = Math.max(2 * s.way, WINDOW * GAP);
+    const out = start + Math.floor(i / WINDOW) * round + (i % WINDOW) * GAP;
+    return { out, there: out + s.way, back: out + 2 * s.way };
+  });
+const Trips: React.FC<{ f: number; s: Site; trips: Trip[]; receipts?: boolean }> = ({ f, s, trips, receipts = true }) => {
+  const end = s.x - BOX.w / 2 - 36;
+  return (
+    <>
+      {trips.map((t, i) => {
+        const coming = inside(f, t.out, t.there);
+        if (!coming && !(receipts && inside(f, t.there, t.back))) return null;
+        const p = coming ? fade(f, t.out, t.there) : fade(f, t.there, t.back);
+        return (
+          <At key={i} x={coming ? end + (DOOR - end) * p : DOOR + (end - DOOR) * p} y={s.y + (coming ? -26 : 26)}>
+            {coming ? <Envelope /> : <Receipt />}
+          </At>
+        );
+      })}
+    </>
+  );
+};
+// Everything that may leave has left, and no receipt is back yet.
+const waiting = (f: number, trips: Trip[]) => {
+  const sent = trips.filter((t) => f >= t.out + 4).length;
+  const acked = trips.filter((t) => f >= t.back).length;
+  return sent > 0 && sent < trips.length && sent - acked === WINDOW;
+};
+const got = (f: number, trips: Trip[]) => trips.filter((t) => f >= t.there).length;
+
+// How much of the file is here, one cell a letter.
+const Files: React.FC<{ rows: { name: string; n: number }[] }> = ({ rows }) => (
+  <div style={{ position: "absolute", left: 90, right: 90, top: 1190, display: "flex", flexDirection: "column", gap: 28 }}>
+    {rows.map((r) => (
+      <div key={r.name}>
+        <div style={{ display: "flex", justifyContent: "space-between", fontFamily: FONTS.body, fontWeight: 700, fontSize: 38, color: COLORS.fg }}>
+          <span>{r.name}</span>
+          <span style={{ color: r.n >= LETTERS ? COLORS.accent : COLORS.muted }}>{r.n >= LETTERS ? "下載完成 ✓" : `${Math.floor((r.n / LETTERS) * 100)}%`}</span>
+        </div>
+        <div style={{ marginTop: 14, display: "flex", gap: 6 }}>
+          {Array.from({ length: LETTERS }, (_, i) => (
+            <div key={i} style={{ flex: 1, height: 48, borderRadius: 6, backgroundColor: i < r.n ? COLORS.accent : "rgba(255,255,255,0.08)" }} />
+          ))}
+        </div>
+      </div>
+    ))}
+  </div>
 );
 
 // ---------------------------------------------------------------------------
-// Hook: letter out, receipt back, and a lot of waiting
+// Hook: the same file from both sites
 // ---------------------------------------------------------------------------
 const Hook: React.FC = () => {
   const f = Math.max(0, useCurrentFrame() - LENS_IN);
-  const trips = [trip(1, 14, 38), trip(2, 104, 38)];
   return (
     <Scene duration={LEN.hook + XFADE}>
-      <Road />
-      <Server face="(・ω・)" />
-      <Trips f={f} trips={trips} />
-      <Hero3D {...HERO} size={HERO_SIZE} beats={[[0, "calm"], [LENS_IN + 100, "worried"]]} />
-      <At x={540} y={1150} scale={pop(f, 108)}>
-        <Tag text="寄 → 等 → 寄 → 等 → …" accent size={52} />
-      </At>
+      <Road s={NEAR} />
+      <Road s={FAR} />
+      <Place s={NEAR} />
+      <Place s={FAR} />
+      <Files
+        rows={[
+          { name: "近的網站", n: Math.floor(LETTERS * fade(f, 20, 95)) },
+          { name: "遠的網站", n: Math.floor(LETTERS * 0.42 * fade(f, 26, 200)) },
+        ]}
+      />
+      <Hero3D {...HERO} size={HERO_SIZE} beats={[[0, "calm"], [LENS_IN + 100, "wonder"]]} />
     </Scene>
   );
 };
@@ -260,212 +256,161 @@ const Hook: React.FC = () => {
 // ---------------------------------------------------------------------------
 // The stage
 // ---------------------------------------------------------------------------
-const QUEUE = { y: 1110, step: 112 };
-const slot = (i: number): XY => ({ x: 540 + (i - (LETTERS - 1) / 2) * QUEUE.step, y: QUEUE.y });
+const ONE = { near: tripsFrom(NEAR, 24, 1), far: tripsFrom(FAR, 24, 1) };
+const RUN = { near: tripsFrom(NEAR, T.rule + 6), far: tripsFrom(FAR, T.rule + 6) };
 
-const Queue: React.FC<{ f: number; trips: Trip[] }> = ({ f, trips }) => (
-  <>
-    {Array.from({ length: LETTERS }, (_, i) => {
-      const s = slot(i);
-      const home = lerp({ x: 540, y: QUEUE.y }, s, fade(f, T.split + 30, T.split + 55));
-      const t = trips[i];
-      const state = !t || f < t.out ? "wait" : f < t.back ? "sent" : "done";
-      return (
-        <At key={i} x={home.x} y={home.y} scale={t && f >= t.back ? 0.85 + 0.15 * pop(f, t.back) : 1}>
-          <Envelope n={i + 1} state={state} />
-        </At>
-      );
-    })}
-  </>
-);
-
-// One-at-a-time as a time strip: tiny bits of sending, long stretches of waiting.
-const STRIP = { left: 92, width: 896, y: 1290 };
-const WaitStrip: React.FC<{ f: number }> = ({ f }) => {
-  const start = ONE_TRIPS[0].out;
-  const px = STRIP.width / (T.pin - 10 - start);
+// The window over time: a step up needs a round trip, short or long.
+const CHART = { left: 90, width: 900, h: 250 };
+const STEPS = [4, 8, 16, 32];
+const Growth: React.FC<{ f: number }> = ({ f }) => {
+  const now = Math.min(1, Math.max(0, (f - T.grow - 12) / (T.copy - T.grow - 42))) * CHART.width;
+  const rows = [
+    { name: "近的網站", top: 480, step: 105 },
+    { name: "遠的網站", top: 930, step: 390 },
+  ];
   return (
-    <div style={{ position: "absolute", top: STRIP.y, left: STRIP.left, width: STRIP.width }}>
-      <div style={{ position: "relative", height: 76, borderRadius: 14, backgroundColor: COLORS.surface, overflow: "hidden" }}>
-        {ONE_TRIPS.map((t) => {
-          const send = 10;
-          const w = Math.max(0, Math.min(f, t.back) - t.out - send) * px;
-          return (
-            <React.Fragment key={t.n}>
-              <div style={{ position: "absolute", left: (t.out - start) * px, width: f >= t.out ? send * px : 0, top: 0, bottom: 0, backgroundColor: COLORS.accent }} />
-              <div
-                style={{
-                  position: "absolute",
-                  left: (t.out - start + send) * px,
-                  width: w,
-                  top: 0,
-                  bottom: 0,
-                  backgroundColor: "rgba(157,176,196,0.28)",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  overflow: "hidden",
-                  fontFamily: FONTS.body,
-                  fontWeight: 700,
-                  fontSize: 34,
-                  color: COLORS.fg,
-                  whiteSpace: "nowrap",
-                }}
-              >
-                {w > 90 ? "等…" : ""}
-              </div>
-            </React.Fragment>
-          );
-        })}
-      </div>
-      <div style={{ marginTop: 18, display: "flex", gap: 36, fontFamily: FONTS.body, fontSize: 32, color: COLORS.muted }}>
-        <span>
-          <span style={{ color: COLORS.accent }}>■</span> 在寄信
-        </span>
-        <span>■ 在等回條</span>
-      </div>
-    </div>
-  );
-};
-
-// The frame around the letters that may be on the way right now.
-const WindowFrame: React.FC<{ f: number }> = ({ f }) => {
-  const pad = 14;
-  const edge = BATCH_TRIPS.slice(0, LETTERS - WINDOW).reduce((a, t) => a + fade(f, t.back - 4, t.back + 6), 0);
-  const x = slot(0).x - ENV.w / 2 - pad + edge * QUEUE.step;
-  const w = (WINDOW - 1) * QUEUE.step + ENV.w + pad * 2;
-  const named = fade(f, T.name, T.name + 12);
-  return (
-    <div style={{ position: "absolute", left: x, top: QUEUE.y - 62, width: w, height: 124, opacity: fade(f, T.pin + 8, T.pin + 20) }}>
-      <div
-        style={{
-          position: "absolute",
-          inset: 0,
-          borderRadius: 22,
-          border: `6px solid ${COLORS.accent}`,
-          boxSizing: "border-box",
-          backgroundColor: "rgba(255,106,0,0.10)",
-        }}
-      />
-      <div style={{ position: "absolute", top: 146, left: 0, right: 0, display: "flex", justifyContent: "center", opacity: named }}>
-        <Tag text="視窗：最多 4 封在路上" accent size={34} />
-      </div>
-    </div>
-  );
-};
-
-// Two limits as bars; the smaller one sets the window.
-const LIMITS = [
-  { title: "對方還收得下", n: 8, at: T.size + 10 },
-  { title: "路上不會塞", n: 4, at: T.size + 40 },
-];
-const Limits: React.FC<{ f: number }> = ({ f }) => (
-  <div style={{ position: "absolute", top: 1010, left: 90, right: 90, display: "flex", flexDirection: "column", gap: 30, opacity: fade(f, T.size, T.size + 10) }}>
-    {LIMITS.map((l, k) => {
-      const picked = k === 1 && f >= T.smaller;
-      const faded = k === 0 && f >= T.smaller;
-      return (
-        <div
-          key={l.title}
-          style={{
-            opacity: fade(f, l.at, l.at + 10) * (faded ? 0.5 : 1),
-            padding: "26px 34px",
-            borderRadius: 24,
-            backgroundColor: COLORS.surface,
-            border: `4px solid ${picked ? COLORS.accent : COLORS.border}`,
-          }}
-        >
-          <div style={{ display: "flex", justifyContent: "space-between", fontFamily: FONTS.body, fontWeight: 700, fontSize: 42, color: COLORS.fg }}>
-            <span>{l.title}</span>
-            <span style={{ color: picked ? COLORS.accent : COLORS.muted }}>{`${l.n} 封`}</span>
+    <>
+      {rows.map((r) => (
+        <div key={r.name} style={{ position: "absolute", left: CHART.left, top: r.top, width: CHART.width }}>
+          <div style={{ fontFamily: FONTS.body, fontWeight: 700, fontSize: 42, color: COLORS.fg }}>{r.name}</div>
+          <div style={{ position: "relative", marginTop: 16, height: CHART.h, borderBottom: `4px solid ${BRAND.slateLight}` }}>
+            {STEPS.map((n, i) => {
+              const from = i * r.step;
+              const last = i === STEPS.length - 1;
+              const w = Math.min(now, last ? CHART.width : from + r.step, CHART.width) - from;
+              if (w <= 0) return null;
+              const h = 52 + i * 62;
+              return (
+                <div
+                  key={n}
+                  style={{
+                    position: "absolute",
+                    left: from,
+                    bottom: 0,
+                    width: Math.max(0, w - 6),
+                    height: h,
+                    borderRadius: "10px 10px 0 0",
+                    backgroundColor: COLORS.accent,
+                    opacity: 0.55 + i * 0.15,
+                    overflow: "hidden",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    fontFamily: FONTS.body,
+                    fontWeight: 700,
+                    fontSize: 36,
+                    color: COLORS.onAccent,
+                    whiteSpace: "nowrap",
+                  }}
+                >
+                  {w > 80 ? `${n} 封` : ""}
+                </div>
+              );
+            })}
           </div>
-          <div style={{ marginTop: 20, display: "flex", gap: 14 }}>
-            {Array.from({ length: LETTERS }, (_, i) => (
-              <div
-                key={i}
-                style={{
-                  flex: 1,
-                  height: 44,
-                  borderRadius: 8,
-                  backgroundColor: i < l.n && f >= l.at + 6 + i * 3 ? (picked ? COLORS.accent : BRAND.paper) : "rgba(255,255,255,0.08)",
-                }}
-              />
-            ))}
+          <div style={{ marginTop: 16, height: 50, fontFamily: FONTS.body, fontSize: 36, color: COLORS.muted, opacity: fade(f, T.slow, T.slow + 12) }}>
+            {r.step < 200 ? "一趟來回很短，馬上又加大" : "一趟來回很長，要等很久才加大"}
           </div>
         </div>
-      );
-    })}
-    <div style={{ alignSelf: "center", transform: `scale(${pop(f, T.smaller + 12)})` }}>
-      <Tag text="→ 視窗開 4 封" accent size={44} />
-    </div>
-  </div>
-);
+      ))}
+      <div style={{ position: "absolute", left: CHART.left, width: CHART.width, top: 1400, textAlign: "right", fontFamily: FONTS.body, fontSize: 34, color: COLORS.muted }}>時間 →</div>
+    </>
+  );
+};
 
-// What he feels, by story beat.
+// The copy that lives nearby.
+const COPY = { ...NEAR, name: "附近這份", x: 590, y: 700 };
+const COPY_WAY = Math.round((COPY.x - 100 - DOOR) / SPEED);
+// By now the window is wide open: eight letters in one go, each worth three cells.
+const COPY_RUN: Trip[] = Array.from({ length: LETTERS / 3 }, (_, i) => {
+  const out = T.copy + 50 + i * 9;
+  return { out, there: out + COPY_WAY, back: out + 2 * COPY_WAY };
+});
+
 const MOODS: [number, Mood][] = [
-  [0, "calm"], [300, "worried"], [T.pin, "wonder"], [T.pin + 28, "calm"], [T.name + 6, "sure"], [T.slide, "happy"], [T.size, "wonder"], [T.smaller, "sure"],
+  [0, "calm"], [ONE.near[0].there, "happy"], [ONE.near[0].there + 26, "wonder"], [T.rule, "calm"], [T.near + 30, "happy"], [T.far, "worried"], [T.copy, "calm"], [T.copy + 80, "happy"],
 ];
 
 const Stage: React.FC = () => {
   const frame = useCurrentFrame();
   const f = KEY_POINT.beatAt(frame);
-  const batch = f >= T.pin;
-  const sizing = f >= T.size;
-  const trips = batch ? BATCH_TRIPS : ONE_TRIPS;
-  const arrived = trips.reduce((a, t) => Math.max(a, inside(f, t.there, t.there + 14) ? 1 - fade(f, t.there, t.there + 14) : 0), 0);
-  const queueIn = fade(f, T.split + 26, T.split + 34);
+  const running = f >= T.rule;
+  const chart = f >= T.grow && f < T.copy;
+  const move = prog(f, [T.copy + 14, T.copy + 44]);
+  const box = lerp({ x: FAR.x, y: FAR.y }, { x: COPY.x, y: COPY.y }, move, -60);
+  const roads = f < T.grow ? 1 : fade(f, T.copy, T.copy + 12);
   return (
     <AbsoluteFill>
       <AbsoluteFill style={{ opacity: 1 - fade(f, T.summary, T.summary + 14) }}>
-        <Road opacity={fade(f, 60, 80)} />
-        <Server face="(・ω・)" glow={arrived} />
-        <Hero3D
-          {...HERO}
-          size={HERO_SIZE}
-          beats={MOODS.map(([t, mood]) => [KEY_POINT.on(t), mood] as const)}
-          tricks={ONE_TRIPS.map((t) => [t.out + 16, t.back, "loading"] as const)} // waits for each receipt
-          opacity={KEY_POINT.heroOpacity(frame)}
-        />
-        <Trips f={f} trips={trips} />
-
-        {f < T.split + 34 && (
-          <At x={540} y={QUEUE.y} scale={pop(f, 4) * kf(f, [[T.split + 14, 1], [T.split + 32, 0.35]])} opacity={1 - queueIn}>
-            <Photo />
-          </At>
+        {f < T.grow && (
+          <>
+            <Road s={NEAR} />
+            <Road s={FAR} />
+            <Trips f={f} s={NEAR} trips={running ? RUN.near : ONE.near} receipts={running} />
+            <Trips f={f} s={FAR} trips={running ? RUN.far : ONE.far} receipts={running} />
+            <Place s={NEAR} note={running && waiting(f, RUN.near) && f < T.near ? "等回條…" : undefined} />
+            <Place s={FAR} note={running && waiting(f, RUN.far) ? "等回條…" : undefined} />
+            {!running && (
+              <At x={540} y={1240} scale={pop(f, ONE.far[0].there + 4)}>
+                <Tag text="信飛久一點，也只差這一下" size={46} />
+              </At>
+            )}
+            {running && (
+              <AbsoluteFill style={{ opacity: fade(f, T.rule, T.rule + 10) }}>
+                <Files
+                  rows={[
+                    { name: "近的網站", n: got(f, RUN.near) },
+                    { name: "遠的網站", n: got(f, RUN.far) },
+                  ]}
+                />
+              </AbsoluteFill>
+            )}
+          </>
         )}
-        {f >= T.split + 26 && (
-          <AbsoluteFill style={{ opacity: queueIn * (1 - fade(f, T.size - 14, T.size)) }}>
-            <Queue f={f} trips={trips} />
-            {batch && <WindowFrame f={f} />}
+        {chart && (
+          <AbsoluteFill style={{ opacity: Math.min(fade(f, T.grow, T.grow + 10), 1 - fade(f, T.copy - 10, T.copy)) }}>
+            <Growth f={f} />
           </AbsoluteFill>
         )}
-        {inside(f, T.one, T.pin) && (
-          <AbsoluteFill style={{ opacity: fade(f, T.one, T.one + 12) * (1 - fade(f, T.pin - 12, T.pin)) }}>
-            <WaitStrip f={f} />
+        {f >= T.copy && (
+          <AbsoluteFill style={{ opacity: roads }}>
+            <Road s={FAR} />
+            <Place s={FAR} />
+            {move >= 1 && <Road s={COPY} />}
+            <Trips f={f} s={COPY} trips={COPY_RUN} />
+            {f >= T.copy + 14 && <Place s={{ ...COPY, ...box }} pulse={Math.sin(fade(f, T.copy + 40, T.copy + 70) * Math.PI)} />}
+            <Files rows={[{ name: "從附近下載", n: got(f, COPY_RUN) * 3 }]} />
           </AbsoluteFill>
         )}
-        {sizing && <Limits f={f} />}
+        {!chart && (
+          <Hero3D
+            {...HERO}
+            size={HERO_SIZE}
+            beats={MOODS.map(([t, mood]) => [KEY_POINT.on(t), mood] as const)}
+            opacity={KEY_POINT.heroOpacity(frame) * roads}
+          />
+        )}
       </AbsoluteFill>
       {f >= T.summary && <Summary frame={f - T.summary} />}
 
-      {/* the answer in one line, before how big the window gets */}
-      <KeyPoint hold={KEY_POINT} text={"不用每封都等回條\n先寄「一批」，邊收邊寄"} act="cheer" />
+      {/* the answer in one line, before the window grows */}
+      <KeyPoint hold={KEY_POINT} text={"慢的不是「網速」\n是每次都要「等回條」"} act="thumb" />
     </AbsoluteFill>
   );
 };
 
 const SUMMARY = [
-  { title: "不用等回條，先寄一批", detail: "把等待的時間拿來寄信" },
-  { title: "能先寄的範圍，叫「視窗」", detail: "回條回來，視窗就往前滑" },
-  { title: "大小看對方，也看路況", detail: "兩個上限，取比較小的" },
-  { title: "這裡簡化：用「封」來數", detail: "真正的 TCP 算位元組，大小會調整" },
+  { title: "寄幾封，就「等回條」", detail: "能先寄的量，叫「視窗」" },
+  { title: "離得遠，每次「等更久」", detail: "網速再快，也省不掉這趟來回" },
+  { title: "視窗加大，也要「等來回」", detail: "模擬實測：網速不限，100 封也要 0.46 秒" },
+  { title: "解法：「放近一點」", detail: "很多網站會在各地各放一份" },
 ];
 
 const Summary: React.FC<{ frame: number }> = ({ frame }) => (
   <div style={{ position: "absolute", top: 210, left: 90, right: 90 }}>
     <div style={{ opacity: fade(frame, 4, 14) }}>
       <MonoLabel>// Pin it down</MonoLabel>
-      <div style={{ marginTop: 20, fontFamily: FONTS.body, fontWeight: 700, fontSize: 72, color: COLORS.fg }}>視窗，讓路上不空著</div>
+      <div style={{ marginTop: 20, fontFamily: FONTS.body, fontWeight: 700, fontSize: 72, color: COLORS.fg }}>離得遠，等得久</div>
     </div>
     <HeroSitting x={810} ground={232} at={20} from={frame} until={LEN.stage - BLOCKS_CUT - KEY_POINT.on(T.summary)} />
     <div style={{ marginTop: 70, display: "flex", flexDirection: "column", gap: 32 }}>
@@ -514,111 +459,37 @@ const Summary: React.FC<{ frame: number }> = ({ frame }) => (
 );
 
 // ---------------------------------------------------------------------------
-// Build it: two real transfers, replayed at real speed from the captures in
-// docs/evidence/WindowShort/ (Linux 6.18, real kernel TCP on both ends, 100
-// packets of 1448 bytes, 50 ms each way, no loss). "One" caps the kernel at a
-// single packet in flight; "normal" is the kernel default.
-// ---------------------------------------------------------------------------
-const LANES = [
-  { title: "一次寄一批", acks: WINDOWED },
-  { title: "一次一封", acks: ONE_AT_A_TIME },
-];
-
-const Race: React.FC = () => {
-  const f = useCurrentFrame();
-  const t = Math.max(0, (f - RACE) / FPS);
-  const over = f >= raceEnd + 10;
-  return (
-    <Scene duration={LEN.build + XFADE}>
-      <div style={{ position: "absolute", top: 440, left: 80, right: 80, display: "flex", flexDirection: "column", gap: 34 }}>
-        {LANES.map((lane, k) => {
-          const end = lane.acks[99];
-          const done = lane.acks.filter((a) => a <= t).length;
-          const finished = t >= end;
-          const lit = finished && k === 0;
-          return (
-            <div
-              key={lane.title}
-              style={{
-                opacity: fade(f, 8 + k * 14, 20 + k * 14),
-                padding: "30px 36px 34px",
-                borderRadius: 26,
-                backgroundColor: COLORS.surface,
-                border: `4px solid ${lit ? COLORS.accent : COLORS.border}`,
-              }}
-            >
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
-                <span style={{ fontFamily: FONTS.body, fontWeight: 700, fontSize: 46, color: COLORS.fg }}>{lane.title}</span>
-                <span style={{ fontFamily: FONTS.mono, fontWeight: 700, fontSize: 60, color: finished ? COLORS.accent : COLORS.fg }}>
-                  {Math.min(t, end).toFixed(2)}
-                  <span style={{ fontFamily: FONTS.body, fontSize: 36 }}> 秒</span>
-                </span>
-              </div>
-              <div style={{ marginTop: 22, display: "grid", gridTemplateColumns: "repeat(20, 1fr)", gap: 9 }}>
-                {Array.from({ length: 100 }, (_, i) => (
-                  <div key={i} style={{ height: 30, borderRadius: 6, backgroundColor: i < done ? COLORS.accent : "rgba(255,255,255,0.10)" }} />
-                ))}
-              </div>
-              <div style={{ marginTop: 20, fontFamily: FONTS.body, fontSize: 34, color: COLORS.muted }}>
-                {`已確認 ${done} / 100 封`}
-              </div>
-            </div>
-          );
-        })}
-      </div>
-      <div style={{ position: "absolute", top: 1345, left: 80, right: 80, textAlign: "center", opacity: fade(f, 40, 54) }}>
-        <div style={{ fontFamily: FONTS.body, fontWeight: 700, fontSize: 38, color: COLORS.fg }}>實測紀錄，原速重播</div>
-        <div style={{ marginTop: 12, fontFamily: FONTS.body, fontSize: 32, lineHeight: 1.5, color: COLORS.muted }}>
-          電腦上模擬的網路：來回約 0.1 秒，不掉信
-          <br />
-          你的網路不同，差距也會不同
-        </div>
-      </div>
-      {over && (
-        <At x={540} y={1610} scale={pop(f, raceEnd + 14)}>
-          <Tag text={`${WINDOWED[99].toFixed(2)} 秒 vs ${ONE_AT_A_TIME[99].toFixed(2)} 秒`} accent size={58} />
-        </At>
-      )}
-    </Scene>
-  );
-};
-
-// ---------------------------------------------------------------------------
 // Sound
 // ---------------------------------------------------------------------------
 const SFX: Sfx[] = [
-  ...heroSounds({ hook: AT.hook, point: S0 + KEY_POINT.at, build: AT.build, end: AT.end }),
-  { file: "click.wav", at: H0 + 14, volume: 0.5 },
-  { file: "pop.wav", at: H0 + 108, volume: 0.4 },
-  { file: "pop.wav", at: S0 + 4, volume: 0.35 },
-  { file: "click.wav", at: S0 + KEY_POINT.on(T.split + 28), volume: 0.45 },
-  ...ONE_TRIPS.flatMap((t) => [
-    { file: "click.wav", at: S0 + KEY_POINT.on(t.out), volume: 0.5 },
-    { file: "pop.wav", at: S0 + KEY_POINT.on(t.back), volume: 0.35 },
-  ]),
-  ...BATCH_TRIPS.slice(0, WINDOW).map((t) => ({ file: "click.wav", at: S0 + KEY_POINT.on(t.out), volume: 0.45 })),
-  { file: "confirm.wav", at: S0 + KEY_POINT.on(T.name), volume: 0.35 },
-  ...BATCH_TRIPS.slice(0, WINDOW).map((t) => ({ file: "pop.wav", at: S0 + KEY_POINT.on(t.back), volume: 0.4 })),
-  { file: "pop.wav", at: S0 + KEY_POINT.on(LIMITS[0].at), volume: 0.35 },
-  { file: "pop.wav", at: S0 + KEY_POINT.on(LIMITS[1].at), volume: 0.35 },
-  { file: "confirm.wav", at: S0 + KEY_POINT.on(T.smaller + 12), volume: 0.4 },
-  { file: "success.wav", at: S0 + KEY_POINT.on(T.summary + 10), volume: 0.4 },
-  { file: "click.wav", at: B0 + RACE, volume: 0.6 },
-  { file: "success.wav", at: B0 + RACE + Math.round(WINDOWED[99] * FPS), volume: 0.45 },
-  { file: "confirm.wav", at: B0 + raceEnd, volume: 0.45 },
+  ...heroSounds({ hook: AT.hook, point: S0 + KEY_POINT.at, blocks: AT.end, end: AT.end }),
+  { file: "click.wav", at: H0 + 20, volume: 0.5 },
+  { file: "confirm.wav", at: H0 + 95, volume: 0.4 },
+  ...([
+    ["click.wav", ONE.near[0].out, 0.45],
+    ["pop.wav", ONE.near[0].there, 0.35],
+    ["pop.wav", ONE.far[0].there, 0.35],
+    ...RUN.far.filter((t, i) => i % WINDOW === 0 && t.out < T.grow).map((t) => ["click.wav", t.out, 0.4] as const),
+    ["success.wav", RUN.near[LETTERS - 1].there, 0.4], // the near one is done
+    ["pop.wav", T.grow + 14, 0.35],
+    ["pop.wav", T.slow, 0.35],
+    ["pop.wav", T.copy + 16, 0.4],
+    ["confirm.wav", T.copy + 44, 0.4],
+    ["success.wav", COPY_RUN[COPY_RUN.length - 1].there, 0.4],
+  ] as const).map(([file, t, volume]) => ({ file, at: S0 + KEY_POINT.on(t), volume })),
 ];
 
 export const WindowShort: React.FC = () => (
   <StoryShort
-    marks={{ hook: AT.hook, pin: S0 + T.pin, build: AT.build, end: AT.end }}
+    marks={{ hook: AT.hook, pin: S0 + T.near, end: AT.end }}
     captions={CAPTIONS}
     music="window-bgm.wav" // scripts/make-story-bgm.mjs, synthesized, free to use
     sfx={SFX}
     hero3d
-    cuts={<HeroCuts hook={AT.hook} build={AT.build} />}
+    cuts={<HeroCuts hook={AT.hook} blocks={AT.end} />}
   >
     <Sequence durationInFrames={LEN.intro}>
-      <HeroOpener episode={6} title={"資料要來回確認\n為什麼不會「很慢」？"} />
+      <HeroOpener episode={6} title={"網速一樣，離得遠\n為什麼「比較慢」？"} />
     </Sequence>
     <Sequence from={AT.hook} durationInFrames={LEN.hook + XFADE}>
       <Hook />
@@ -628,16 +499,13 @@ export const WindowShort: React.FC = () => (
         <Stage />
       </Scene>
     </Sequence>
-    <Sequence from={AT.build} durationInFrames={LEN.build + XFADE}>
-      <Race />
-    </Sequence>
     <Sequence from={AT.end}>
       <EndCard
         duration={LEN.end}
-        title="不用封封等，一次寄一批"
-        titleSize={76}
+        title="離得遠，等得久"
+        titleSize={92}
         subtitle="路上突然塞車，寄信的人怎麼知道要慢下來？"
-        chips={["先寄一批", "收回條", "視窗往前滑"]}
+        chips={["先寄幾封", "等回條", "放近一點"]}
         hero3d
       />
     </Sequence>

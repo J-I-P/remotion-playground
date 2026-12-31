@@ -2,7 +2,7 @@
 // QUIC connection migration. The hero (the viewer's own phone) gets letters from
 // a site, then leaves home: Wi-Fi becomes the mobile network, and the address changes.
 // Ask why (a site that knows you by address has to start over) → Pin it down (a
-// number tag that stays the same) → Build it (a real connection changes address)
+// number tag that stays the same)
 // → end card. All timing is in frames at 30fps.
 //
 // Simplifications (kept on purpose, see the PR):
@@ -25,7 +25,6 @@ import type { Mood } from "../../story/hero3d/model";
 import { HERO_OPENER_FRAMES, HeroOpener } from "../../story/hero3d/opener";
 import { type Sfx, StoryShort } from "../../story/StoryShort";
 import { Scene } from "../parts";
-import { REPLAY, Replay } from "./Replay";
 
 // ---------------------------------------------------------------------------
 // Timing
@@ -46,10 +45,9 @@ const LEN = {
   intro: HERO_OPENER_FRAMES,
   hook: 215 + LENS_IN,
   stage: T.summary + KEY_POINT.len + 235,
-  build: REPLAY.len,
   end: 180,
 };
-const { at: AT, total } = timeline(["intro", "hook", "stage", "build", "end"] as const, LEN);
+const { at: AT, total } = timeline(["intro", "hook", "stage", "end"] as const, LEN);
 export const MIGRATE_FRAMES = total;
 const XFADE = 10;
 
@@ -58,7 +56,6 @@ const XFADE = 10;
 // ---------------------------------------------------------------------------
 const H0 = AT.hook + LENS_IN;
 const S0 = AT.stage;
-const B0 = AT.build;
 const ASK = "// Ask why";
 const PIN = "// Pin it down";
 const cap = (base: number) => (from: number, to: number, label: string, text: string): Caption => ({ from: base + from, to: base + to, label, text });
@@ -76,7 +73,6 @@ const CAPTIONS: Caption[] = [
   st(T.check, T.name, PIN, "網站先確認「你在那裡」\n就接著寄到新地址"),
   st(T.name, T.limit, PIN, "號碼牌叫「連線 ID」\n這種連線叫 QUIC"),
   st(T.limit, T.summary, PIN, "不是「每個 App」都有\n有的是斷了再偷偷重連"),
-  ...REPLAY.captions.map((c) => ({ ...c, from: B0 + c.from, to: B0 + c.to })),
 ];
 
 // ---------------------------------------------------------------------------
@@ -358,7 +354,7 @@ const SUMMARY = [
 // ---------------------------------------------------------------------------
 const stageAt = (t: number) => S0 + Math.round(KEY_POINT.on(t));
 const SFX: Sfx[] = [
-  ...heroSounds({ hook: AT.hook, point: S0 + KEY_POINT.at, build: AT.build, end: AT.end }),
+  ...heroSounds({ hook: AT.hook, point: S0 + KEY_POINT.at, blocks: AT.end, end: AT.end }),
   { file: "click.wav", at: H0 + SWITCH, volume: 0.5 },
   { file: "pop.wav", at: H0 + 112, volume: 0.45 },
   ...[34, 58, 82, T.move + 66, HELLO1, REDO, REDO + 42, REDO + 62, GIVE + 40, HELLO2, ASKS, REPLY, ...GO_ON].map((t) => ({ file: "click.wav", at: stageAt(t), volume: 0.28 })),
@@ -368,17 +364,16 @@ const SFX: Sfx[] = [
   { file: "pop.wav", at: stageAt(WAYS[0].at), volume: 0.35 },
   { file: "pop.wav", at: stageAt(WAYS[1].at), volume: 0.35 },
   { file: "success.wav", at: stageAt(T.summary + 10), volume: 0.4 },
-  ...REPLAY.sfx.map((s) => ({ ...s, at: B0 + s.at })),
 ];
 
 export const MigrateShort: React.FC = () => (
   <StoryShort
-    marks={{ hook: AT.hook, pin: S0 + T.pin, build: AT.build, end: AT.end }}
+    marks={{ hook: AT.hook, pin: S0 + T.pin, end: AT.end }}
     captions={CAPTIONS}
     music="migrate-bgm.wav" // scripts/make-story-bgm.mjs, synthesized, free to use
     sfx={SFX}
     hero3d
-    cuts={<HeroCuts hook={AT.hook} build={AT.build} />}
+    cuts={<HeroCuts hook={AT.hook} blocks={AT.end} />}
   >
     <Sequence durationInFrames={LEN.intro}>
       <HeroOpener episode={11} title={"走出家門換了網路\n連線為什麼「沒斷」？"} />
@@ -389,11 +384,6 @@ export const MigrateShort: React.FC = () => (
     <Sequence from={AT.stage} durationInFrames={LEN.stage}>
       <Scene duration={LEN.stage} fadeOut={false}>
         <Stage />
-      </Scene>
-    </Sequence>
-    <Sequence from={AT.build} durationInFrames={LEN.build + XFADE}>
-      <Scene duration={LEN.build + XFADE}>
-        <Replay />
       </Scene>
     </Sequence>
     <Sequence from={AT.end}>

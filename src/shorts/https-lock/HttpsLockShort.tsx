@@ -1,8 +1,8 @@
 // "為什麼網址前面有 https，鎖頭到底在鎖什麼？" — a story Short.
 // Ask why (the lock, then http as a postcard) → Pin it down (the classic
 // TLS 1.2 RSA key exchange as a story: certificate, a secret sent in a locked
-// box, both sides turning it into the session key, sealed letters) → Build it
-// (look at a real connection with curl -v) → one warning → end card.
+// box, both sides turning it into the session key, sealed letters) → one
+// warning → end card.
 // The hero plays the viewer's own computer, so captions say 電腦 and never
 // give him a name.
 //
@@ -21,7 +21,6 @@ import { HeroSitting } from "../../story/hero3d/kit";
 import type { Mood } from "../../story/hero3d/model";
 import { HERO_OPENER_FRAMES, HeroOpener } from "../../story/hero3d/opener";
 import { type Sfx, StoryShort } from "../../story/StoryShort";
-import { TerminalCallouts } from "../../story/TerminalCallouts";
 import { At, Box, Bystander, Cross, Envelope, Key, Padlock, Postcard, Secret, Shop } from "./props";
 
 export const FPS = 30;
@@ -37,11 +36,10 @@ const LEN = {
   hook: 270 + LENS_IN, // the lock in the address bar: what is it locking?
   http: HTTP, // http = a postcard everyone on the way can read and edit
   pin: 1580 + KEY_POINT.len, // how https locks it, then the three things the lock means
-  build: 330, // curl -v: the same steps, for real
   twist: 240, // phishing sites have the lock too
   end: 180,
 };
-const ORDER = ["intro", "hook", "http", "pin", "build", "twist", "end"] as const;
+const ORDER = ["intro", "hook", "http", "pin", "twist", "end"] as const;
 const { at: AT, total } = timeline(ORDER, LEN);
 export const HTTPS_LOCK_FRAMES = total;
 
@@ -78,8 +76,6 @@ const CAPTIONS: Caption[] = [
   { from: pin(1090), to: pinUntil(1175), label: "// Pin it down", text: "信被動過，封口就裂開\n商店一看就知道「被改過」，丟掉" },
   { from: pin(1175), to: pinUntil(1260), label: "// Pin it down", text: "那如果有人假冒商店\n寄自己的鎖來？" },
   { from: pin(1260), to: pinUntil(1350), label: "// Pin it down", text: "鎖上沒有憑證機構的「印章」\n電腦就不收" },
-  { from: AT.build, to: AT.build + 130, label: "// Build it", text: "自己試試，在終端機輸入\ncurl -v https://example.com" },
-  { from: AT.build + 130, to: AT.twist, label: "// Build it", text: "看這次連線用哪個「TLS 版本」\n憑證有沒有「驗證通過」" },
   { from: AT.twist, to: AT.twist + 115, label: "// 最後提醒 · 網址為示意", text: "但注意：\n釣魚網站「一樣有鎖頭」" },
   { from: AT.twist + 115, to: AT.end, label: "// 最後提醒 · 網址為示意", text: "鎖頭不保證「對方是好人」\n點進去前，先核對「網域」" },
 ];
@@ -805,99 +801,10 @@ const Summary: React.FC<{ frame: number }> = ({ frame }) => (
 );
 
 // ---------------------------------------------------------------------------
-// Build it: the same story in curl -v output
-// ---------------------------------------------------------------------------
-// The story above is the classic TLS 1.2 RSA key exchange. This part only
-// looks at a real connection: which TLS version it used and whether the
-// certificate checked out. It does not try to force RSA: --tls-max only caps
-// the version, and nothing in this output (cipher, certificate type, verify
-// ok) tells you which key exchange was used.
-//
-// OUTPUT is trimmed from a real run (curl 8.7.1, macOS 26.7, 2026-12-21);
-// it differs by machine and server, so the scene says so on screen. The
-// "(304)" is how this curl build prints TLS 1.3 (version 0x0304).
-const CMD = "$ curl -v https://example.com";
-// The handshake lines in between are left out ("* …") so the rest can be
-// set larger on a phone.
-const OUTPUT = [
-  "* Connected to example.com (104.20.23.154) port 443",
-  "* …",
-  "* SSL connection using TLSv1.3 / AEAD-CHACHA20-POLY1305-SHA256",
-  "*  subject: CN=example.com",
-  '*  subjectAltName: host "example.com" matched cert\'s "example.com"',
-  "*  SSL certificate verify ok.",
-  "< HTTP/2 200",
-];
-// The longest line (64 characters) fits at 24px with a little room:
-// 64 × 14.4px = 922px of the 972px inside the terminal. Below it, the highlighted line again at a
-// size a phone can read (LineLoupe), then the note and the callouts.
-const TERMINAL_LAYOUT = { fontSize: 24, lineHeight: 1.6, inset: 30, pad: 24, calloutTop: 1100 };
-// Which output line each callout points at, and when it appears.
-const CALLOUTS = [
-  { line: 2, at: 130, tag: "TLSv1.3", text: "這次連線的「版本」與加密套件" },
-  { line: 4, at: 195, tag: "matched", text: "憑證上的網域「對得上」網址" },
-  { line: 5, at: 260, tag: "verify ok", text: "這次連線的憑證「驗證通過」" },
-];
-
-// Under the terminal: this is one real run, not the only possible output.
-const OutputNote: React.FC = () => {
-  const f = useCurrentFrame();
-  return (
-    <div
-      style={{
-        position: "absolute",
-        top: 1040,
-        left: 70,
-        right: 70,
-        opacity: fade(f, 120, 130) * (1 - fade(f, LEN.build, LEN.build + XFADE)),
-        fontFamily: FONTS.body,
-        fontSize: 28,
-        color: COLORS.muted,
-      }}
-    >
-      ※ 實測輸出節錄，內容依環境而異
-    </div>
-  );
-};
-
-// The line the current callout points at, repeated large enough to read on
-// a phone. Wraps instead of cutting the line off.
-const LineLoupe: React.FC = () => {
-  const f = useCurrentFrame();
-  const current = [...CALLOUTS].reverse().find((c) => f >= c.at);
-  if (!current) return null;
-  const sinceSwitch = f - current.at;
-  return (
-    <div
-      style={{
-        position: "absolute",
-        top: 905,
-        left: 30,
-        right: 30,
-        opacity: Math.min(fade(sinceSwitch, 0, 8), 1 - fade(f, LEN.build, LEN.build + XFADE)),
-        padding: "16px 24px 16px 18px",
-        borderLeft: `6px solid ${COLORS.accent}`,
-        borderRadius: 12,
-        backgroundColor: "rgba(255,106,0,0.14)",
-        fontFamily: FONTS.mono,
-        fontWeight: 700,
-        fontSize: 30,
-        lineHeight: 1.4,
-        color: COLORS.fg,
-        whiteSpace: "pre-wrap",
-        overflowWrap: "anywhere",
-      }}
-    >
-      {OUTPUT[current.line]}
-    </div>
-  );
-};
-
-// ---------------------------------------------------------------------------
 // Sound: SFX in public/sfx, each pinned to its story beat.
 // ---------------------------------------------------------------------------
 const SFX: Sfx[] = [
-  ...heroSounds({ hook: AT.hook, point: S + KEY_POINT.at, build: AT.build, end: AT.end }),
+  ...heroSounds({ hook: AT.hook, point: S + KEY_POINT.at, blocks: AT.twist, end: AT.end }),
   { file: "pop.wav", at: H0 + 70, volume: 0.4 }, // hero wonders
   { file: "pop.wav", at: H0 + HOOK.tagS, volume: 0.4 }, // S = Secure
   { file: "click.wav", at: H0 + HOOK.dropS, volume: 0.6 }, // s deleted
@@ -914,18 +821,17 @@ const SFX: Sfx[] = [
   { file: "alert.wav", at: pin(B.reject), volume: 0.4 }, // tampered letter rejected
   { file: "alert.wav", at: pin(B.fakeCross), volume: 0.4 }, // impostor rejected
   { file: "success.wav", at: pin(B.summary + 10), volume: 0.4 }, // summary
-  { file: "confirm.wav", at: AT.build + CALLOUTS[2].at, volume: 0.45 }, // verify ok
   { file: "alert.wav", at: AT.twist + TWIST.mark, volume: 0.4 }, // look-alike URL
 ];
 
 export const HttpsLockShort: React.FC = () => (
   <StoryShort
-    marks={{ hook: AT.hook, pin: AT.pin, build: AT.build, end: AT.end }}
+    marks={{ hook: AT.hook, pin: AT.pin, end: AT.end }}
     captions={CAPTIONS}
     music="https-lock-bgm.wav" // scripts/make-story-bgm.mjs, synthesized, free to use
     sfx={SFX}
     hero3d
-    cuts={<HeroCuts hook={AT.hook} build={AT.build} />}
+    cuts={<HeroCuts hook={AT.hook} blocks={AT.twist} />}
   >
     <Sequence durationInFrames={LEN.intro}>
       <HeroOpener episode={1} title={"網址前面的「鎖頭」\n到底在鎖什麼？"} />
@@ -937,11 +843,6 @@ export const HttpsLockShort: React.FC = () => (
       <Scene duration={LEN.http + LEN.pin} fadeOut={false}>
         <Stage />
       </Scene>
-    </Sequence>
-    <Sequence from={AT.build} durationInFrames={LEN.build + XFADE}>
-      <TerminalCallouts duration={LEN.build + XFADE} cmd={CMD} output={OUTPUT} callouts={CALLOUTS} layout={TERMINAL_LAYOUT} />
-      <OutputNote />
-      <LineLoupe />
     </Sequence>
     <Sequence from={AT.twist} durationInFrames={LEN.twist + XFADE}>
       <Twist />

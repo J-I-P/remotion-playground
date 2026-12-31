@@ -2,8 +2,7 @@
 // head-of-line blocking. A site sends three photos, cut into boxes, to the hero
 // (the viewer's own computer). One box falls off the road.
 // Ask why (all boxes share one numbered queue, so everything behind it waits) →
-// Pin it down (one queue per photo) → Build it (six photos over a real QUIC
-// connection, both ways) → end card. All timing is in frames at 30fps.
+// Pin it down (one queue per photo) → end card. All timing is in frames at 30fps.
 //
 // Simplifications (kept on purpose, see the PR):
 // - three photos, three boxes each, taking strict turns. A real page mixes far more.
@@ -27,7 +26,6 @@ import { HERO_OPENER_FRAMES, HeroOpener } from "../../story/hero3d/opener";
 import { type Sfx, StoryShort } from "../../story/StoryShort";
 import { Scene } from "../parts";
 import { Photo, Strips } from "./photos";
-import { REPLAY, Replay } from "./Replay";
 
 // ---------------------------------------------------------------------------
 // Timing
@@ -48,10 +46,9 @@ const LEN = {
   intro: HERO_OPENER_FRAMES,
   hook: 215 + LENS_IN,
   stage: T.summary + KEY_POINT.len + 235,
-  build: REPLAY.len,
   end: 180,
 };
-const { at: AT, total } = timeline(["intro", "hook", "stage", "build", "end"] as const, LEN);
+const { at: AT, total } = timeline(["intro", "hook", "stage", "end"] as const, LEN);
 export const QUEUE_FRAMES = total;
 const XFADE = 10;
 
@@ -60,7 +57,6 @@ const XFADE = 10;
 // ---------------------------------------------------------------------------
 const H0 = AT.hook + LENS_IN;
 const S0 = AT.stage;
-const B0 = AT.build;
 const ASK = "// Ask why";
 const PIN = "// Pin it down";
 const cap = (base: number) => (from: number, to: number, label: string, text: string): Caption => ({ from: base + from, to: base + to, label, text });
@@ -78,7 +74,6 @@ const CAPTIONS: Caption[] = [
   st(T.solve, T.name, PIN, "另外兩張圖\n不用等，「先看到了」"),
   st(T.name, T.road, PIN, "新的做法叫「HTTP/3」\n底下靠 QUIC 分開排"),
   st(T.road, T.summary, PIN, "但走的還是同一條路\n路塞住，「全部都會慢」"),
-  ...REPLAY.captions.map((c) => ({ ...c, from: B0 + c.from, to: B0 + c.to })),
 ];
 
 // ---------------------------------------------------------------------------
@@ -313,7 +308,7 @@ const Stage: React.FC = () => {
 };
 
 const SUMMARY = [
-  { title: "共用一條，「照號碼」拆", detail: "少一箱，後面的到了也得等" },
+  { title: "共用一條，「照號碼」拆", detail: "模擬實測：掉 1 塊，另外 4 張圖也在等" },
   { title: "分開排，只等「那一張」", detail: "其他圖照樣先顯示" },
   { title: "走的還是同一條路", detail: "路塞住時，每張圖都會變慢" },
   { title: "不是每個網站都有", detail: "網站和瀏覽器都要支援 HTTP/3" },
@@ -324,7 +319,7 @@ const SUMMARY = [
 // ---------------------------------------------------------------------------
 const stageAt = (t: number) => S0 + Math.round(KEY_POINT.on(t));
 const SFX: Sfx[] = [
-  ...heroSounds({ hook: AT.hook, point: S0 + KEY_POINT.at, build: AT.build, end: AT.end }),
+  ...heroSounds({ hook: AT.hook, point: S0 + KEY_POINT.at, blocks: AT.end, end: AT.end }),
   { file: "alert.wav", at: H0 + 40, volume: 0.3 },
   { file: "pop.wav", at: H0 + 112, volume: 0.45 },
   ...OUT1.map((out) => ({ file: "click.wav", at: stageAt(out), volume: 0.25 })),
@@ -339,17 +334,16 @@ const SFX: Sfx[] = [
   { file: "pop.wav", at: stageAt(WAYS[0].at), volume: 0.35 },
   { file: "pop.wav", at: stageAt(WAYS[1].at), volume: 0.35 },
   { file: "success.wav", at: stageAt(T.summary + 10), volume: 0.4 },
-  ...REPLAY.sfx.map((s) => ({ ...s, at: B0 + s.at })),
 ];
 
 export const QueueShort: React.FC = () => (
   <StoryShort
-    marks={{ hook: AT.hook, pin: S0 + T.pin, build: AT.build, end: AT.end }}
+    marks={{ hook: AT.hook, pin: S0 + T.pin, end: AT.end }}
     captions={CAPTIONS}
     music="queue-bgm.wav" // scripts/make-story-bgm.mjs, synthesized, free to use
     sfx={SFX}
     hero3d
-    cuts={<HeroCuts hook={AT.hook} build={AT.build} />}
+    cuts={<HeroCuts hook={AT.hook} blocks={AT.end} />}
   >
     <Sequence durationInFrames={LEN.intro}>
       <HeroOpener episode={12} title={"一張圖卡住\n其他圖為什麼「也要等」？"} />
@@ -360,11 +354,6 @@ export const QueueShort: React.FC = () => (
     <Sequence from={AT.stage} durationInFrames={LEN.stage}>
       <Scene duration={LEN.stage} fadeOut={false}>
         <Stage />
-      </Scene>
-    </Sequence>
-    <Sequence from={AT.build} durationInFrames={LEN.build + XFADE}>
-      <Scene duration={LEN.build + XFADE}>
-        <Replay />
       </Scene>
     </Sequence>
     <Sequence from={AT.end}>

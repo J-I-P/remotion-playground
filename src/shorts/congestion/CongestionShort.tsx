@@ -4,7 +4,6 @@
 // Ask why (the queue at the crossing is full, letters get dropped, nobody says so)
 // → Pin it down (a missing receipt is the clue: halve the batch, then add one
 //   letter at a time, and halve again at the next loss)
-// → Build it (a real transfer replayed at real speed: the road gets narrow, then wide again)
 // → end card. All timing is in frames at 30fps.
 //
 // Simplifications (kept on purpose, see the PR):
@@ -30,7 +29,6 @@ import type { Mood } from "../../story/hero3d/model";
 import { HERO_OPENER_FRAMES, HeroOpener } from "../../story/hero3d/opener";
 import { type Sfx, StoryShort } from "../../story/StoryShort";
 import { FALL, type Lane, queueUp, type Ride, type Spot, spotOf } from "./road";
-import { REPLAY, Replay } from "./Replay";
 
 export const FPS = 30;
 
@@ -55,10 +53,9 @@ const LEN = {
   intro: HERO_OPENER_FRAMES,
   hook: 215 + LENS_IN,
   stage: T.summary + KEY_POINT.len + 240,
-  build: REPLAY.len,
   end: 180,
 };
-const { at: AT, total } = timeline(["intro", "hook", "stage", "build", "end"] as const, LEN);
+const { at: AT, total } = timeline(["intro", "hook", "stage", "end"] as const, LEN);
 export const CONGESTION_FRAMES = total;
 const XFADE = 10;
 
@@ -67,7 +64,6 @@ const XFADE = 10;
 // ---------------------------------------------------------------------------
 const H0 = AT.hook + LENS_IN;
 const S0 = AT.stage;
-const B0 = AT.build;
 const ASK = "// Ask why";
 const PIN = "// Pin it down";
 const cap = (base: number) => (from: number, to: number, label: string, text: string): Caption => ({
@@ -90,7 +86,6 @@ const CAPTIONS: Caption[] = [
   st(T.grow, T.again, PIN, "回條都到齊了\n下一批就「多寄 1 封」"),
   st(T.again, T.fair, PIN, "加到又有信掉了\n就再減半，重新慢慢加"),
   st(T.fair, T.summary, PIN, "大家的電腦都「讓一點」\n路口才不會一直塞死"),
-  ...REPLAY.captions.map((c) => ({ ...c, from: B0 + c.from, to: B0 + c.to })),
 ];
 
 // ---------------------------------------------------------------------------
@@ -483,7 +478,7 @@ const Stage: React.FC = () => {
 
 const SUMMARY = [
   { title: "少了回條，就當作塞車", detail: "掉信有別的原因，先慢下來最保險" },
-  { title: "掉信就「減」，沒事就慢慢加", detail: "一直試，找出現在能寄多少" },
+  { title: "掉信就「減」，沒事就慢慢加", detail: "模擬實測：路變窄，不到 1 秒少一半多" },
   { title: "大家都會自己調", detail: "看網頁、傳檔案時，多半都這樣讓" },
   { title: "這裡簡化：減半、每次加 1", detail: "這是經典做法，新的做法加減幅度不同" },
 ];
@@ -545,7 +540,7 @@ const Summary: React.FC<{ frame: number }> = ({ frame }) => (
 // ---------------------------------------------------------------------------
 const stageAt = (t: number) => S0 + Math.round(KEY_POINT.on(t));
 const SFX: Sfx[] = [
-  ...heroSounds({ hook: AT.hook, point: S0 + KEY_POINT.at, build: AT.build, end: AT.end }),
+  ...heroSounds({ hook: AT.hook, point: S0 + KEY_POINT.at, blocks: AT.end, end: AT.end }),
   { file: "alert.wav", at: H0 + 62, volume: 0.35 },
   ...ROUNDS.flatMap((r) => [
     { file: "click.wav", at: stageAt(r.at), volume: 0.45 },
@@ -555,17 +550,16 @@ const SFX: Sfx[] = [
   { file: "alert.wav", at: stageAt(T.pin + 10), volume: 0.35 },
   { file: "confirm.wav", at: stageAt(T.fair + 24), volume: 0.35 },
   { file: "success.wav", at: stageAt(T.summary + 10), volume: 0.4 },
-  ...REPLAY.sfx.map((s) => ({ ...s, at: B0 + s.at })),
 ];
 
 export const CongestionShort: React.FC = () => (
   <StoryShort
-    marks={{ hook: AT.hook, pin: S0 + T.pin, build: AT.build, end: AT.end }}
+    marks={{ hook: AT.hook, pin: S0 + T.pin, end: AT.end }}
     captions={CAPTIONS}
     music="congestion-bgm.wav" // scripts/make-story-bgm.mjs, synthesized, free to use
     sfx={SFX}
     hero3d
-    cuts={<HeroCuts hook={AT.hook} build={AT.build} />}
+    cuts={<HeroCuts hook={AT.hook} blocks={AT.end} />}
   >
     <Sequence durationInFrames={LEN.intro}>
       <HeroOpener episode={7} title={"網路塞車了，電腦\n怎麼知道要「慢下來」？"} />
@@ -576,11 +570,6 @@ export const CongestionShort: React.FC = () => (
     <Sequence from={AT.stage} durationInFrames={LEN.stage}>
       <Scene duration={LEN.stage} fadeOut={false}>
         <Stage />
-      </Scene>
-    </Sequence>
-    <Sequence from={AT.build} durationInFrames={LEN.build + XFADE}>
-      <Scene duration={LEN.build + XFADE}>
-        <Replay />
       </Scene>
     </Sequence>
     <Sequence from={AT.end}>
