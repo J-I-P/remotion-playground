@@ -24,6 +24,7 @@
 | Ask why 17・Wi-Fi 輪流 | Wi-Fi 訊號滿格，為什麼還是慢？ | WifiShort | [Issue #81](https://github.com/J-I-P/remotion-playground/issues/81) | 待確認 |
 | Ask why 18・共用地址 | 全家共用一個地址，網站回信怎麼找到你？ | ShareShort | [Issue #83](https://github.com/J-I-P/remotion-playground/issues/83) | 待確認 |
 | 橫式長片・塞車與排隊 | 有人上傳，視訊為什麼就卡？ | UploadCallLong | [Issue #61](https://github.com/J-I-P/remotion-playground/issues/61) | 待確認 |
+| 橫式長片・來回與頻寬 | 網速快十倍，小網頁為什麼沒有比較快？ | PageLoadLong | [程式](../src/long/pageload/PageLoadLong.tsx) | 待確認 |
 | 橫式寓言 01・燈塔上的抄寫員 | 長期金鑰外洩後，過去的通訊還安全嗎？ | ForwardSecrecyEp01A / B | [分支 commit](https://github.com/J-I-P/remotion-playground/commit/ec3e821) | 待確認 |
 
 本表只記錄做過的題目與來源連結，供去重使用，不寫進度。進度看 Issue 與 PR，排程與發布看 Project。Claude 在製作 PR 中新增或更新本集，附選題 Issue 或來源。只有作者確認或取得公開連結才記為已發布。資料有落差時以實際分支、PR 與作者決定為準。

@@ -55,6 +55,8 @@ const EPISODES = {
   share: { hook: 92, stage: 310, tamper: 530, pin: 640, stings: [1105, 1330], build: 1330, end: 1565, total: 1745, seed: 15 },
   // src/long/upload/UploadCallLong.tsx: 12 minutes, so encode the wav to mp3 (see the README there)
   "upload-call": { cold: 845, hook: 1055, stage: 1133, tamper: 3143, pin: 5602, stings: [5554, 11461, 16454], build: 11509, end: 20616, total: 20823, seed: 7, calm: [[7873, 9273], [16502, 18167], [19971, 20616]] },
+  // src/long/pageload/PageLoadLong.tsx: 12.5 minutes, so encode the wav to mp3 (see the README there)
+  "page-load": { cold: 849, hook: 1059, stage: 1137, tamper: 7374, pin: 3996, stings: [8760, 13733, 15709, 16482], build: 9873, end: 22372, total: 22550, seed: 7, calm: [[11126, 13353], [17076, 18000], [21600, 22372]] },
 };
 const name = process.argv[2];
 const ep = EPISODES[name];
