@@ -106,8 +106,8 @@ const Road: React.FC<{ again?: boolean }> = ({ again = false }) => {
       })}
       <Hero3D
         x={540} y={1090} size={210} energy={0.7}
-        beats={again ? [[0, "calm"], [T.found + 70, "sure"]] : [[0, "wonder"], [T.locked, "calm"], [T.found, "alarmed"]]}
-        tricks={again ? [] : [[T.story + LENS_IN, T.locked - 10, "search"], [T.locked + 20, T.found - 4, "search"]]}
+        beats={again ? [[0, "calm"], [40, "sure"]] : [[0, "wonder"], [T.locked - T.story, "calm"], [T.found - T.story, "alarmed"]]}
+        tricks={again ? [] : [[LENS_IN, T.locked - T.story - 10, "search"], [T.locked - T.story + 20, T.found - T.story - 4, "search"]]}
       />
       <At x={540} y={1660}><Tag text={`模擬攔下 ${n} 次連線，找到鑰匙 0 把`} size={44} accent /></At>
       {shown > 0 && [320, 760].map((x, i) => (
