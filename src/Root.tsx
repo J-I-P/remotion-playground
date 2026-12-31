@@ -10,6 +10,7 @@ import { TCP_FRAMES, TcpShort } from "./shorts/tcp/TcpShort";
 import { ACK_FRAMES, AckShort } from "./shorts/ack/AckShort";
 import { SHARE_FRAMES, ShareShort } from "./shorts/share/ShareShort";
 import { TURN_FRAMES, TurnShort } from "./shorts/turn/TurnShort";
+import { WIFI_FRAMES, WifiShort } from "./shorts/wifi/WifiShort";
 import { WINDOW_FRAMES, WindowShort } from "./shorts/window/WindowShort";
 import { CONGESTION_FRAMES, CongestionShort } from "./shorts/congestion/CongestionShort";
 import { ORDER_FRAMES, OrderShort } from "./shorts/order/OrderShort";
@@ -202,6 +203,15 @@ export const RemotionRoot: React.FC = () => {
         id="TurnShort"
         component={TurnShort}
         durationInFrames={TURN_FRAMES}
+        fps={SHORT_FPS}
+        width={1080}
+        height={1920}
+      />
+      {/* Story Short #17: full Wi-Fi bars, why is it still slow? (shared airtime) */}
+      <Composition
+        id="WifiShort"
+        component={WifiShort}
+        durationInFrames={WIFI_FRAMES}
         fps={SHORT_FPS}
         width={1080}
         height={1920}
