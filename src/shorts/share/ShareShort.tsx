@@ -12,6 +12,7 @@
 //   router can be told to let certain numbers in.
 import React from "react";
 import { AbsoluteFill, Sequence, useCurrentFrame } from "remotion";
+import { BRAND, FONTS } from "../../brand/tokens";
 import { fade, inside, pop, prog, timeline } from "../../story/anim";
 import { type Caption } from "../../story/Captions";
 import { SummaryList, Tag } from "../../story/cards";
@@ -156,7 +157,7 @@ const Hook: React.FC = () => {
       <At x={WEB.x - 20} y={680} scale={pop(f, 30)} opacity={1 - fade(f, 90, 98)}><Tag text="都是同一家？" size={44} /></At>
       {f >= 100 && (
         <At x={WEB.x + (ROUTER.x - WEB.x) * prog(f, [108, 140])} y={ROUTER.y - 190} scale={pop(f, 100)}>
-          <div style={{ width: 130, height: 92, borderRadius: 14, backgroundColor: "#F5F1EA", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 700, fontSize: 60, color: "#0F1E2E" }}>?</div>
+          <div style={{ width: 130, height: 92, borderRadius: 14, backgroundColor: BRAND.paper, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: FONTS.body, fontWeight: 700, fontSize: 60, color: BRAND.navy }}>?</div>
         </At>
       )}
       <At x={540} y={1330} scale={pop(f, 142)}><Tag text="給你，還是給電視？" accent size={52} /></At>
