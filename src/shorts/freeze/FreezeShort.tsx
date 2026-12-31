@@ -1,22 +1,23 @@
-// "網路只慢半秒，畫面為什麼停住？" — Ask why #14, a story Short about the buffer.
+// "網路一不穩，視訊為什麼慢半拍？" — Ask why #14, a story Short about the buffer.
 // A call is pictures shown one after another. The hero (the viewer's own computer)
-// keeps a few next to him, so a picture that comes a little late is not noticed.
-// Ask why (pictures, the road is uneven, a few spare ones) → Pin it down (half a
-// second late: the spare ones run out, so the last picture stays; keeping more
-// means seeing everything later) → Build it (real Chrome) → end card.
+// holds a few back on purpose, so a picture that comes late is not noticed.
+// Ask why (pictures, the road is uneven) → Pin it down (he holds some back; he looks
+// at how late they come to decide how many; a rough road means a longer wait; when
+// the whole road stops, he does not play what was missed but jumps to now, and
+// then lets go of the extra ones slowly) → end card.
 // All timing is in frames at 30fps.
 //
 // Simplifications (kept on purpose, see the PR):
-// - slowed down a lot: a call changes about 30 pictures a second, and the half
-//   second is drawn longer.
-// - one packet is one picture. A real picture is often cut into several, and most
-//   only store what changed since the one before.
+// - slowed down a lot: a call changes about 30 pictures a second.
+// - "as many as the latest one was late" stands for a statistical estimate of how
+//   much the delay varies.
+// - one packet is one picture. A real picture is often cut into several.
 // - no sound. The computer keeps a buffer for sound as well, and can stretch it.
 import React from "react";
 import { AbsoluteFill, Sequence, useCurrentFrame } from "remotion";
 import { BRAND, COLORS, FONTS } from "../../brand/tokens";
 import { fade, inside, lerp, pop, prog, timeline } from "../../story/anim";
-import { type Caption } from "../../story/Captions";
+import type { Caption } from "../../story/Captions";
 import { SummaryList, Tag } from "../../story/cards";
 import { At } from "../../story/cast";
 import { EndCard } from "../../story/EndCard";
@@ -26,31 +27,28 @@ import type { Mood } from "../../story/hero3d/model";
 import { HERO_OPENER_FRAMES, HeroOpener } from "../../story/hero3d/opener";
 import { type Sfx, StoryShort } from "../../story/StoryShort";
 import { Scene } from "../parts";
-import { REPLAY, Replay } from "./Replay";
 import { Shot } from "./shot";
 
 // Beats inside the stage (frames from the start of the stage scene).
 const T = {
-  send: 120, // every picture comes from the friend
-  uneven: 235, // some quick, some slow
-  spare: 345, // keep a few next to you
-  cover: 475, // one is late, nobody notices
-  slow: 595, // the road slows by half a second
-  empty: 705, // nothing left to show
-  more: 825, // keep more then?
-  trade: 940, // a call can't
-  movie: 1055, // a film can
-  summary: 1175,
+  uneven: 110, // some quick, some slow
+  hold: 225, // keep a few back on purpose
+  how: 350, // how many? look at how late they come
+  grow: 480, // a rougher road, more of them
+  late: 600, // so you see everything later
+  stall: 735, // the whole road stops
+  skip: 850, // it opens again: jump to now
+  ease: 985, // and let go of the extra ones slowly
+  summary: 1115,
 };
-const KEY_POINT = holdFor(T.more);
+const KEY_POINT = holdFor(T.late);
 const LEN = {
   intro: HERO_OPENER_FRAMES,
   hook: 215 + LENS_IN,
   stage: T.summary + KEY_POINT.len + 235,
-  build: REPLAY.len,
   end: 180,
 };
-const { at: AT, total } = timeline(["intro", "hook", "stage", "build", "end"] as const, LEN);
+const { at: AT, total } = timeline(["intro", "hook", "stage", "end"] as const, LEN);
 export const FREEZE_FRAMES = total;
 const XFADE = 10;
 
@@ -59,26 +57,23 @@ const XFADE = 10;
 // ---------------------------------------------------------------------------
 const H0 = AT.hook + LENS_IN;
 const S0 = AT.stage;
-const B0 = AT.build;
 const ASK = "// Ask why";
 const PIN = "// Pin it down";
 const cap = (base: number) => (from: number, to: number, label: string, text: string): Caption => ({ from: base + from, to: base + to, label, text });
 const hk = cap(H0);
 const st = (from: number, to: number, label: string, text: string) => cap(S0)(KEY_POINT.on(from), KEY_POINT.until(to), label, text);
 const CAPTIONS: Caption[] = [
-  hk(0, 105, ASK, "跟朋友視訊到一半\n畫面突然「停住」"),
-  hk(105, 215, ASK, "網路只是慢了「半秒」\n畫面為什麼就不動了？"),
-  st(0, T.send, ASK, "影片其實是一張張圖\n換得夠快，看起來就「會動」"),
-  st(T.send, T.uneven, ASK, "視訊的時候，每一張\n都從朋友那邊「送過來」"),
-  st(T.uneven, T.spare, ASK, "路上忽快忽慢\n畫面就跟著「一頓一頓」"),
-  st(T.spare, T.cover, ASK, "所以電腦會先等一下\n手邊「留幾張備用」"),
-  st(T.cover, T.slow, ASK, "有一張晚到\n先放手邊的，「看不出來」"),
-  st(T.slow, T.empty, PIN, "這次路上塞住\n後面的都「晚了半秒」"),
-  st(T.empty, T.more, PIN, "手邊的一下就用完\n只好「停在最後一張」"),
-  st(T.more, T.trade, PIN, "那多留一點不就好了？\n留越多，看到的就「越晚」"),
-  st(T.trade, T.movie, PIN, "視訊要你一句我一句\n晚太多，就會「搶話」"),
-  st(T.movie, T.summary, PIN, "看影片沒有人等你回話\n可以先留「好幾秒」"),
-  ...REPLAY.captions.map((c) => ({ ...c, from: B0 + c.from, to: B0 + c.to })),
+  hk(0, 105, ASK, "網路不太穩的時候\n視訊講話老是「搶話」"),
+  hk(105, 215, ASK, "你看到的朋友\n為什麼總是「慢半拍」？"),
+  st(0, T.uneven, ASK, "視訊是一張張圖\n從朋友那邊「送過來」"),
+  st(T.uneven, T.hold, ASK, "路上忽快忽慢\n來一張換一張，會「一頓一頓」"),
+  st(T.hold, T.how, PIN, "所以圖到了，電腦不急著放\n「故意」先扣著幾張"),
+  st(T.how, T.grow, PIN, "要扣幾張？\n看最近的圖「晚到多少」"),
+  st(T.grow, T.late, PIN, "路越亂，晚到越多\n它就「扣越多」"),
+  st(T.late, T.stall, PIN, "扣越多，你看到的就越晚\n對話就「慢半拍」了"),
+  st(T.stall, T.skip, PIN, "萬一整條路都停住\n扣著的用完，畫面就「不動」"),
+  st(T.skip, T.ease, PIN, "路通了，漏掉的一次到齊\n它不補播，直接「跳到現在」"),
+  st(T.ease, T.summary, PIN, "怕路又停，它先「多扣一點」\n順了，再慢慢放掉"),
 ];
 
 // ---------------------------------------------------------------------------
@@ -99,15 +94,33 @@ const run = (c: Call) => {
   return list;
 };
 const BUMPY = [0, 14, 2, 24, 4, 0, 26, 6, 18, 0, 22, 4];
-const PLAIN = run({ start: T.send - 36, end: T.spare, first: 1, keep: 0, late: (i) => BUMPY[i % 12] * (i > 4 ? 1 : 0) });
-const HALF = 235; // the half second, drawn long
-const SPARE = run({ start: T.spare - 36, end: T.more, first: 13, keep: 3, late: (i, out) => (out > T.slow - 34 ? HALF : i === 9 ? 34 : 0) });
+const PLAIN = run({ start: -36, end: T.hold, first: 1, keep: 0, late: (i, out) => (out > T.uneven - 40 ? BUMPY[i % 12] : 0) });
+const HOLD = run({ start: T.hold - 36, end: T.how, first: 15, keep: 2, late: (i) => (i === 3 ? 26 : 0) });
+// The road stops: nothing arrives from STOPPED until OPEN, then all of it at once.
+const STOPPED = T.stall + 14;
+const OPEN = T.skip + 18;
+const JUMP = OPEN + 26;
+const EXTRA = 3; // held back after the stop, 1 before it
+const STALL = (() => {
+  const list = run({ start: T.stall - 100, end: T.summary, first: 41, keep: 1, late: () => 0 });
+  const held = list.filter((p) => p.here >= STOPPED && p.here < OPEN);
+  held.forEach((p, i) => Object.assign(p, { here: OPEN + i * 3, wait: 99 }));
+  const next = list.indexOf(held[held.length - 1]) - EXTRA + 1; // the oldest one still worth showing
+  let show = JUMP;
+  list.forEach((p, i) => {
+    if (held.includes(p) && i < next) p.show = Infinity; // out of date, never shown
+    if (i >= next) {
+      p.show = Math.max(show, p.here);
+      show = p.show + (show > T.ease + 20 && p.show - p.here > EVERY ? EVERY - 5 : EVERY); // catch up a little each time
+    }
+  });
+  return list;
+})();
+const MISSED = STALL.filter((p) => p.show === Infinity);
 type Ride = (typeof PLAIN)[number];
 const shownOf = (list: Ride[], f: number) => list.filter((p) => p.show <= f).pop();
-const stockOf = (list: Ride[], f: number) => list.filter((p) => p.here <= f && p.show > f);
-const last = SPARE.filter((p) => p.out <= T.slow - 34).pop() as Ride;
-const DRY = last.show; // the tray is empty from here
-const STUCK = DRY + EVERY; // and the next picture should have been up
+const stockOf = (list: Ride[], f: number) => list.filter((p) => p.here <= f && p.show > f && p.show !== Infinity);
+const STUCK = Math.max(...STALL.filter((p) => p.show < STOPPED + 60).map((p) => p.show)) + EVERY;
 
 // ---------------------------------------------------------------------------
 // Pieces
@@ -172,38 +185,23 @@ const Friend: React.FC = () => (
 
 const HERO = { x: 205, y: 855 };
 const MOODS: [number, Mood][] = [
-  [0, "calm"], [T.send, "plain"], [T.uneven + 20, "worried"], [T.spare + 20, "calm"], [T.cover - 30, "happy"], [T.cover + 40, "wonder"], [T.cover + 90, "sure"], [T.slow + 30, "worried"], [STUCK, "alarmed"],
+  [0, "calm"], [T.uneven + 20, "worried"], [T.hold + 20, "calm"], [T.hold + 80, "happy"], [T.stall, "plain"], [STUCK, "alarmed"], [T.skip + 10, "wonder"], [JUMP, "happy"], [T.ease + 8, "plain"], [T.ease + 80, "calm"],
 ];
 
-const Story: React.FC<{ f: number; heroOpacity: number }> = ({ f, heroOpacity }) => {
-  const spare = f >= T.spare;
-  const list = spare ? SPARE : PLAIN;
+// The road, what is held back and the screen
+const Road: React.FC<{ f: number; list: Ride[] }> = ({ f, list }) => {
+  const tray = f >= T.hold;
   const on = shownOf(list, f);
-  const stock = spare ? stockOf(list, f) : [];
-  const stuck = f >= STUCK;
-  const flip = f < T.send ? Math.floor(f < 62 ? f / 15 : 4 + (f - 62) / 3) : 0;
-  const late = SPARE[9];
+  const stock = tray ? stockOf(list, f) : [];
+  const stuck = f >= STUCK && f < JUMP;
+  const bump = HOLD[3];
   return (
     <>
-      {f < T.send && (
-        <div style={{ opacity: 1 - fade(f, T.send - 10, T.send) }}>
-          {Array.from({ length: 6 }, (_, i) => (
-            <At key={i} x={165 + i * 150} y={620} scale={pop(f, 2 + i * 3)}>
-              <Card n={i + 1} hot={flip % 6 === i} />
-            </At>
-          ))}
-          <Words y={735} color={COLORS.muted}>一張一張換</Words>
-        </div>
-      )}
-      {f >= T.send - 36 && (
-        <div style={{ opacity: fade(f, T.send - 8, T.send + 4) }}>
-          <Friend />
-          <Riders list={list} f={f} />
-        </div>
-      )}
-      {spare && (
-        <div style={{ position: "absolute", left: 365, top: 720, width: 640, height: 220, boxSizing: "border-box", borderRadius: 26, border: `5px ${f >= DRY ? `solid ${COLORS.accent}` : `dashed ${BRAND.slateLight}`}`, backgroundColor: COLORS.surface, opacity: fade(f, T.spare, T.spare + 10) }}>
-          <div style={{ marginTop: 6, textAlign: "center", fontFamily: FONTS.body, fontWeight: 700, fontSize: 36, color: f >= DRY ? COLORS.accent : COLORS.fg }}>{f >= DRY ? "備用的用完了" : "手邊的備用（緩衝）"}</div>
+      <Friend />
+      <Riders list={list} f={f} />
+      {tray && (
+        <div style={{ position: "absolute", left: 365, top: 720, width: 640, height: 220, boxSizing: "border-box", borderRadius: 26, border: `5px ${stuck ? `solid ${COLORS.accent}` : `dashed ${BRAND.slateLight}`}`, backgroundColor: COLORS.surface, opacity: fade(f, T.hold, T.hold + 10) }}>
+          <div style={{ marginTop: 6, textAlign: "center", fontFamily: FONTS.body, fontWeight: 700, fontSize: 36, color: stuck ? COLORS.accent : COLORS.fg }}>{stuck && f < OPEN ? "扣著的用完了" : "先扣著（緩衝）"}</div>
         </div>
       )}
       {stock.map((p, i) => {
@@ -215,89 +213,132 @@ const Story: React.FC<{ f: number; heroOpacity: number }> = ({ f, heroOpacity })
           </At>
         );
       })}
-      <Screen n={f < T.send ? (flip % 6) + 1 : (on ?? shownOf(PLAIN, T.spare) ?? PLAIN[0]).n} stuck={stuck} dim={spare && !on} label>
+      <Screen n={(on ?? shownOf(PLAIN, T.hold) ?? PLAIN[0]).n} stuck={stuck} dim={!on}>
         {stuck && (
           <At x={SCREEN.w / 2 + 14} y={SCREEN.w * 0.33} scale={pop(f, STUCK)}>
             <Tag text="停住了…" accent size={64} />
           </At>
         )}
-        {spare && !on && (
-          <At x={SCREEN.w / 2 + 14} y={SCREEN.w * 0.33} scale={pop(f, T.spare + 8)}>
-            <Tag text="先等一下" size={56} />
+        {inside(f, JUMP, T.ease) && (
+          <At x={SCREEN.w / 2 + 14} y={SCREEN.w * 0.52} scale={pop(f, JUMP + 4)}>
+            <Tag text="跳到現在" accent size={56} />
+          </At>
+        )}
+        {f < T.how && f >= T.hold && !on && (
+          <At x={SCREEN.w / 2 + 14} y={SCREEN.w * 0.33} scale={pop(f, T.hold + 8)}>
+            <Tag text="等一下再放" size={56} />
           </At>
         )}
       </Screen>
-      {inside(f, T.uneven + 10, T.spare) && (
+      {/* the ones that came too late drop away */}
+      {MISSED.map((p, i) => {
+        const t = f - p.here;
+        if (t < 0 || t > 62) return null;
+        const y = 1020 + 800 * prog(t, [34 + i * 3, 60]) ** 2;
+        return (
+          <At key={p.n} x={430 + i * 150} y={y} scale={pop(t, 0)}>
+            <div style={{ opacity: 0.6 * (1 - fade(t, 50, 62)) }}><Card n={p.n} width={112} /></div>
+          </At>
+        );
+      })}
+      {inside(f, OPEN + 8, OPEN + 48) && (
+        <At x={910} y={1020} scale={pop(f, OPEN + 8)}>
+          <Tag text="過期了" size={40} />
+        </At>
+      )}
+      {inside(f, JUMP + 14, T.ease) && (
+        <At x={540} y={1610} scale={pop(f, JUMP + 14)}>
+          <Tag text="補播的話，會一直比現在慢" size={42} />
+        </At>
+      )}
+      {f >= T.ease + 18 && f < T.summary && (
+        <At x={540} y={1610} scale={pop(f, T.ease + 18)}>
+          <Tag text="多扣的，一點一點放掉" size={42} />
+        </At>
+      )}
+      {inside(f, T.uneven + 10, T.hold) && (
         <At x={540} y={820} scale={pop(f, T.uneven + 10)}>
           <Tag text="來了才能換下一張" size={44} />
         </At>
       )}
-      {inside(f, late.out + TRAVEL, T.slow) && (
-        <At x={540} y={1610} scale={pop(f, late.out + TRAVEL)}>
-          <Tag text={`${late.n} 號晚到，畫面照樣在動`} size={42} />
+      {inside(f, bump.out + TRAVEL, T.how) && (
+        <At x={540} y={1610} scale={pop(f, bump.out + TRAVEL)}>
+          <Tag text={`${bump.n} 號晚到，也接得上`} size={42} />
         </At>
       )}
-      <Hero3D x={f < T.spare ? 860 : HERO.x} y={HERO.y} size={120} beats={MOODS} tricks={[[T.spare + 24, T.cover - 40, "loading"]]} opacity={heroOpacity * (f < T.spare ? 1 - fade(f, T.spare - 8, T.spare) : fade(f, T.spare, T.spare + 8))} />
     </>
   );
 };
 
 // ---------------------------------------------------------------------------
-// Keep more? What the friend does now, what is kept, what you see
+// How many? One bar for each of the last pictures: how late it came
 // ---------------------------------------------------------------------------
-const PACE = 5;
-const Keep: React.FC<{ f: number }> = ({ f }) => {
-  const kept = 1 + Math.round(5 * prog(f, [T.more + 25, T.more + 85]));
-  const now = 20 + Math.floor((f - T.more) / PACE);
-  const talk = f >= T.trade;
+const LATE = [0.5, 1.2, 0.4, 1.9, 0.8, 1.4, 0.6, 1.7, 1.1, 0.7, 3.1, 1.6, 4.2, 2.4, 4.9, 1.9, 3.6, 4.7, 2.2, 4.4, 3.3];
+const SEEN = 8;
+const UNIT = 62; // pixels per picture of lateness
+const BASE = 850;
+const Gauge: React.FC<{ f: number }> = ({ f }) => {
+  const t = f - T.how;
+  const rough = f - T.grow;
+  // 8 bars rise at first, then new ones come in from the right
+  const at = SEEN - 1 + (rough < 0 ? 2 * prog(t, [70, 125]) : 2 + 11 * prog(rough, [0, 92]));
+  const worst = Math.max(...LATE.filter((_, i) => i > at - SEEN && i <= at)) * prog(t, [14, 40]);
+  const kept = Math.max(1, Math.ceil(worst));
   return (
     <>
-      <Words x={290} y={490} size={42}>朋友現在</Words>
-      <Words x={790} y={490} size={42} color={kept > 3 ? COLORS.accent : COLORS.fg}>你看到的</Words>
-      <Screen n={now} x={290} y={650} w={390} />
-      <Screen n={now - kept} x={790} y={650} w={390} />
-      <div style={{ position: "absolute", left: 80, top: 860, width: 920, height: 220, boxSizing: "border-box", borderRadius: 26, backgroundColor: COLORS.surface, border: `5px dashed ${BRAND.slateLight}` }}>
-        <div style={{ marginTop: 6, textAlign: "center", fontFamily: FONTS.body, fontWeight: 700, fontSize: 36, color: COLORS.fg }}>手邊的備用</div>
+      <Words y={468} size={36} color={COLORS.muted}>一根是一張圖，越高越晚到</Words>
+      <div style={{ position: "absolute", left: 110, top: 480, width: 860, height: BASE - 480, overflow: "hidden" }}>
+        {LATE.map((v, i) => {
+          const x = 60 + (i - (at - SEEN + 1)) * 105;
+          if (x < -90 || x > 870) return null;
+          const h = v * UNIT * prog(t, [6 + Math.min(i, 8) * 3, 26 + Math.min(i, 8) * 3]);
+          return <div key={i} style={{ position: "absolute", left: x - 32, bottom: 0, width: 64, height: h, borderRadius: "12px 12px 0 0", backgroundColor: v > worst - 0.01 ? COLORS.accent : BRAND.slateLight }} />;
+        })}
       </div>
-      {Array.from({ length: kept }, (_, i) => (
-        <At key={i} x={165 + i * 150} y={990} scale={pop(f, T.more + 20 + i * 11)}>
-          <Card n={now - kept + 1 + i} width={118} />
+      <div style={{ position: "absolute", left: 110, top: BASE, width: 860, height: 6, backgroundColor: COLORS.border }} />
+      <div style={{ position: "absolute", left: 110, top: BASE - worst * UNIT - 4, width: 860, borderTop: `6px dashed ${COLORS.accent}`, opacity: fade(t, 30, 42) }} />
+      <div style={{ position: "absolute", left: 80, top: 930, width: 920, height: 220, boxSizing: "border-box", borderRadius: 26, backgroundColor: COLORS.surface, border: `5px dashed ${BRAND.slateLight}` }}>
+        <div style={{ marginTop: 6, textAlign: "center", fontFamily: FONTS.body, fontWeight: 700, fontSize: 36, color: COLORS.fg }}>先扣著</div>
+      </div>
+      {t > 44 && Array.from({ length: kept }, (_, i) => (
+        <At key={i} x={210 + i * 165} y={1060} scale={pop(t, 48 + i * 9)}>
+          <Card n={i + 31} width={128} />
         </At>
       ))}
-      {!talk && (
-        <At x={540} y={1190} scale={pop(f, T.more + 85)}>
-          <Tag text="備用越多，你慢越多張" accent size={48} />
-        </At>
-      )}
-      {talk && (
-        <>
-          <At x={290} y={1200} scale={pop(f, T.trade + 10)}><Tag text="週六可以嗎？" size={46} /></At>
-          <At x={290} y={1300} scale={pop(f, T.trade + 44)}><Tag text="還是週日？" size={46} /></At>
-          <At x={790} y={1300} scale={pop(f, T.trade + 48)}><Tag text="可以！" accent size={46} /></At>
-          <At x={290} y={1400} scale={pop(f, T.trade + 76)}><Tag text="…哪一天？" size={46} /></At>
-          <Words x={290} y={1120} size={34} color={COLORS.muted}>朋友</Words>
-          <Words x={790} y={1120} size={34} color={COLORS.muted}>你</Words>
-        </>
-      )}
+      <At x={540} y={1240} scale={pop(t, 66)}>
+        <Tag text={rough < 0 ? "最久晚 2 張，就扣 2 張" : "晚到越久，扣得越多"} accent size={48} />
+      </At>
     </>
   );
 };
 
-const Movie: React.FC<{ f: number }> = ({ f }) => {
-  const t = f - T.movie;
-  const played = 0.18 + t / 2600;
-  const loaded = 0.24 + 0.4 * prog(t, [14, 56]);
+// ---------------------------------------------------------------------------
+// What the friend does now, what is held back, what you see
+// ---------------------------------------------------------------------------
+const PACE = 5;
+const KEPT = 5;
+const Behind: React.FC<{ f: number }> = ({ f }) => {
+  const now = 50 + Math.floor((f - T.late) / PACE);
   return (
     <>
-      <Words y={490} size={46}>看影片</Words>
-      <Screen n={Math.floor(f / 3)} x={540} y={810} w={820} label={false} movie />
-      <div style={{ position: "absolute", left: 110, top: 1130, width: 860, height: 22, borderRadius: 11, backgroundColor: COLORS.border, overflow: "hidden" }}>
-        <div style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: `${loaded * 100}%`, backgroundColor: BRAND.paper, opacity: 0.6 }} />
-        <div style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: `${played * 100}%`, backgroundColor: COLORS.accent }} />
+      <Words x={290} y={472} size={42}>朋友現在</Words>
+      <Words x={790} y={472} size={42} color={COLORS.accent}>你看到的</Words>
+      <Screen n={now} x={290} y={650} w={390} />
+      <Screen n={now - KEPT} x={790} y={650} w={390} />
+      <div style={{ position: "absolute", left: 80, top: 860, width: 920, height: 220, boxSizing: "border-box", borderRadius: 26, backgroundColor: COLORS.surface, border: `5px dashed ${BRAND.slateLight}` }}>
+        <div style={{ marginTop: 6, textAlign: "center", fontFamily: FONTS.body, fontWeight: 700, fontSize: 36, color: COLORS.fg }}>模擬實測：路一亂，多扣到約 0.3 秒</div>
       </div>
-      <At x={110 + 860 * 0.45} y={1240} scale={pop(t, 50)}>
-        <Tag text="淺色這段，就是先留好的" size={46} />
-      </At>
+      {Array.from({ length: KEPT }, (_, i) => (
+        <At key={i} x={210 + i * 165} y={990}>
+          <Card n={now - KEPT + 1 + i} width={128} />
+        </At>
+      ))}
+      <At x={290} y={1200} scale={pop(f, T.late + 14)}><Tag text="週六可以嗎？" size={46} /></At>
+      <At x={290} y={1300} scale={pop(f, T.late + 50)}><Tag text="還是週日？" size={46} /></At>
+      <At x={790} y={1300} scale={pop(f, T.late + 54)}><Tag text="可以！" accent size={46} /></At>
+      <At x={290} y={1400} scale={pop(f, T.late + 84)}><Tag text="…哪一天？" size={46} /></At>
+      <Words x={290} y={1120} size={34} color={COLORS.muted}>朋友</Words>
+      <Words x={790} y={1120} size={34} color={COLORS.muted}>你</Words>
     </>
   );
 };
@@ -305,46 +346,50 @@ const Movie: React.FC<{ f: number }> = ({ f }) => {
 const Stage: React.FC = () => {
   const frame = useCurrentFrame();
   const f = KEY_POINT.beatAt(frame);
+  const on = KEY_POINT.on;
+  const part = (from: number, to: number, el: React.ReactNode) =>
+    f >= from && f < to + 8 && <AbsoluteFill style={{ opacity: (from ? fade(f, from, from + 8) : 1) * (1 - fade(f, to, to + 8)) }}>{el}</AbsoluteFill>;
+  const road = f < T.how || f >= T.stall;
   return (
     <AbsoluteFill>
-      {f < T.more && <Story f={f} heroOpacity={KEY_POINT.heroOpacity(frame)} />}
-      {f >= T.more && (
-        <AbsoluteFill style={{ opacity: 1 - fade(f, T.summary, T.summary + 14) }}>
-          {f < T.movie + 8 && <AbsoluteFill style={{ opacity: 1 - fade(f, T.movie - 2, T.movie + 8) }}><Keep f={f} /></AbsoluteFill>}
-          {f >= T.movie && <AbsoluteFill style={{ opacity: fade(f, T.movie, T.movie + 10) }}><Movie f={f} /></AbsoluteFill>}
-          <Hero3D x={540} y={1560} size={130} beats={[[KEY_POINT.on(T.more), "wonder"], [KEY_POINT.on(T.more + 80), "worried"], [KEY_POINT.on(T.trade + 48), "alarmed"], [KEY_POINT.on(T.movie + 6), "happy"]]} />
-        </AbsoluteFill>
-      )}
-      {f >= T.summary && <SummaryList frame={f - T.summary} title="畫面為什麼停住？" rows={SUMMARY} until={LEN.stage - BLOCKS_CUT - KEY_POINT.on(T.summary)} />}
-      <KeyPoint hold={KEY_POINT} text={"停住，是因為\n手邊的「用完了」"} act="look" />
+      {part(0, T.how, <Road f={f} list={f < T.hold ? PLAIN : HOLD} />)}
+      {part(T.how, T.late, <Gauge f={f} />)}
+      {part(T.late, T.stall, <Behind f={f} />)}
+      {part(T.stall, T.summary, <Road f={f} list={STALL} />)}
+      {f < T.summary + 8 &&
+        (road ? (
+          <Hero3D x={f < T.hold ? 860 : HERO.x} y={HERO.y} size={120} beats={MOODS.map(([t, m]) => [on(t), m])} opacity={(1 - fade(f, T.summary, T.summary + 8)) * (f < T.hold ? 1 - fade(f, T.hold - 8, T.hold) : fade(f, T.hold, T.hold + 8))} />
+        ) : (
+          <Hero3D x={540} y={1560} size={130} opacity={KEY_POINT.heroOpacity(frame)} beats={[[T.how, "wonder"], [T.how + 66, "sure"], [T.grow + 30, "worried"], [on(T.late), "plain"], [on(T.late + 54), "alarmed"]]} />
+        ))}
+      {f >= T.summary && <SummaryList frame={f - T.summary} title="為什麼慢半拍？" rows={SUMMARY} until={LEN.stage - BLOCKS_CUT - on(T.summary)} />}
+      <KeyPoint hold={KEY_POINT} text={"路越亂，它越「故意」\n讓你晚一點看到"} act="look" />
     </AbsoluteFill>
   );
 };
 
 const SUMMARY = [
-  { title: "影片是「一張接一張」", detail: "每一刻都要有下一張可以換" },
-  { title: "手邊會「留幾張備用」", detail: "這叫緩衝，用來撐過忽快忽慢" },
-  { title: "慢得比備用久，就「停住」", detail: "沒有下一張，只好停在最後一張" },
-  { title: "留多少，看「等不等得起」", detail: "視訊只留一點，看影片能留好幾秒" },
+  { title: "電腦會「故意扣著」幾張", detail: "這叫緩衝，用來撐過忽快忽慢" },
+  { title: "路越亂，「扣越多」", detail: "看最近的圖晚到多少，一直在調" },
+  { title: "停住之後，「跳到現在」", detail: "漏掉的不補播，不然會一直落後" },
+  { title: "每家軟體不太一樣", detail: "片中是瀏覽器的做法，只看畫面" },
 ];
 
 // ---------------------------------------------------------------------------
-// Hook: the friend is about to say something, and the picture stops
+// Hook: two people keep talking at the same time
 // ---------------------------------------------------------------------------
-const STOP = 62;
 const Hook: React.FC = () => {
   const f = Math.max(0, useCurrentFrame() - LENS_IN);
-  const stuck = f >= STOP;
   return (
     <Scene duration={LEN.hook + XFADE}>
-      <Screen n={Math.floor(Math.min(f, STOP) / 2.5) + 3} x={540} y={790} w={780} stuck={stuck} label={false}>
-        <At x={405} y={260} scale={stuck ? pop(f, STOP + 6) : 0}>
-          <Tag text="停住了…" accent size={68} />
-        </At>
+      <Screen n={Math.floor(f / 2.5) + 3} x={540} y={770} w={760} label={false}>
+        <At x={180} y={60} scale={pop(f, 14)}><Tag text="週六可以嗎？" size={50} /></At>
+        <At x={160} y={160} scale={pop(f, 58)}><Tag text="還是週日？" size={50} /></At>
       </Screen>
-      <Hero3D x={540} y={1310} size={160} beats={[[0, "happy"], [LENS_IN + STOP + 4, "alarmed"], [LENS_IN + 112, "wonder"]]} />
-      <At x={540} y={1500} scale={pop(f, 118)}>
-        <Tag text="才半秒，也會停？" size={50} />
+      <At x={760} y={1190} scale={pop(f, 61)}><Tag text="可以！" accent size={56} /></At>
+      <Hero3D x={540} y={1370} size={160} beats={[[0, "happy"], [LENS_IN + 66, "alarmed"], [LENS_IN + 112, "wonder"]]} />
+      <At x={540} y={1560} scale={pop(f, 118)}>
+        <Tag text="只是網路慢嗎？" size={50} />
       </At>
     </Scene>
   );
@@ -355,37 +400,38 @@ const Hook: React.FC = () => {
 // ---------------------------------------------------------------------------
 const stageAt = (t: number) => S0 + Math.round(KEY_POINT.on(t));
 const SFX: Sfx[] = [
-  ...heroSounds({ hook: AT.hook, point: S0 + KEY_POINT.at, build: AT.build, end: AT.end }),
-  { file: "alert.wav", at: H0 + STOP, volume: 0.35 },
+  ...heroSounds({ hook: AT.hook, point: S0 + KEY_POINT.at, blocks: AT.end, end: AT.end }),
+  { file: "pop.wav", at: H0 + 14, volume: 0.35 },
+  { file: "pop.wav", at: H0 + 58, volume: 0.35 },
+  { file: "alert.wav", at: H0 + 64, volume: 0.3 },
   { file: "pop.wav", at: H0 + 118, volume: 0.4 },
-  { file: "click.wav", at: stageAt(62), volume: 0.35 },
   { file: "pop.wav", at: stageAt(T.uneven + 10), volume: 0.4 },
-  { file: "click.wav", at: stageAt(T.spare + 8), volume: 0.4 },
-  { file: "confirm.wav", at: stageAt(SPARE[0].show), volume: 0.4 },
-  { file: "pop.wav", at: stageAt(SPARE[9].out + TRAVEL), volume: 0.4 },
-  { file: "alert.wav", at: stageAt(T.slow + 6), volume: 0.3 },
+  { file: "click.wav", at: stageAt(T.hold + 8), volume: 0.4 },
+  { file: "confirm.wav", at: stageAt(HOLD[0].show), volume: 0.4 },
+  { file: "click.wav", at: stageAt(T.how + 34), volume: 0.4 },
+  { file: "pop.wav", at: stageAt(T.how + 66), volume: 0.4 },
+  { file: "alert.wav", at: stageAt(T.grow + 24), volume: 0.3 },
+  { file: "pop.wav", at: stageAt(T.late + 14), volume: 0.35 },
+  { file: "pop.wav", at: stageAt(T.late + 50), volume: 0.35 },
+  { file: "pop.wav", at: stageAt(T.late + 84), volume: 0.35 },
   { file: "alert.wav", at: stageAt(STUCK), volume: 0.4 },
-  { file: "click.wav", at: stageAt(T.more + 25), volume: 0.4 },
-  { file: "pop.wav", at: stageAt(T.more + 85), volume: 0.4 },
-  { file: "pop.wav", at: stageAt(T.trade + 10), volume: 0.35 },
-  { file: "pop.wav", at: stageAt(T.trade + 48), volume: 0.35 },
-  { file: "pop.wav", at: stageAt(T.trade + 76), volume: 0.35 },
-  { file: "confirm.wav", at: stageAt(T.movie + 50), volume: 0.4 },
+  { file: "click.wav", at: stageAt(OPEN), volume: 0.45 },
+  { file: "success.wav", at: stageAt(JUMP), volume: 0.4 },
+  { file: "pop.wav", at: stageAt(T.ease + 18), volume: 0.4 },
   { file: "success.wav", at: stageAt(T.summary + 10), volume: 0.4 },
-  ...REPLAY.sfx.map((s) => ({ ...s, at: B0 + s.at })),
 ];
 
 export const FreezeShort: React.FC = () => (
   <StoryShort
-    marks={{ hook: AT.hook, pin: S0 + T.slow, build: AT.build, end: AT.end }}
+    marks={{ hook: AT.hook, pin: S0 + T.hold, end: AT.end }}
     captions={CAPTIONS}
     music="freeze-bgm.wav" // scripts/make-story-bgm.mjs, synthesized, free to use
     sfx={SFX}
     hero3d
-    cuts={<HeroCuts hook={AT.hook} build={AT.build} />}
+    cuts={<HeroCuts hook={AT.hook} blocks={AT.end} />}
   >
     <Sequence durationInFrames={LEN.intro}>
-      <HeroOpener episode={14} title={"網路只慢半秒\n畫面為什麼「停住」？"} />
+      <HeroOpener episode={14} title={"網路一不穩\n視訊為什麼「慢半拍」？"} />
     </Sequence>
     <Sequence from={AT.hook} durationInFrames={LEN.hook + XFADE}>
       <Hook />
@@ -395,18 +441,13 @@ export const FreezeShort: React.FC = () => (
         <Stage />
       </Scene>
     </Sequence>
-    <Sequence from={AT.build} durationInFrames={LEN.build + XFADE}>
-      <Scene duration={LEN.build + XFADE}>
-        <Replay />
-      </Scene>
-    </Sequence>
     <Sequence from={AT.end}>
       <EndCard
         duration={LEN.end}
-        title="停住，是備用的用完了"
+        title="慢半拍，是電腦故意的"
         titleSize={76}
         subtitle="家人一上傳檔案，開網頁為什麼也變慢？"
-        chips={["一張接一張", "留幾張備用", "用完就停"]}
+        chips={["看晚到多少", "先扣幾張", "跳回現在"]}
         hero3d
       />
     </Sequence>
