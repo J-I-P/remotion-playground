@@ -8,6 +8,7 @@ import { DNS_FRAMES, DnsShort } from "./shorts/dns/DnsShort";
 import { PORT_FRAMES, PortShort } from "./shorts/port/PortShort";
 import { TCP_FRAMES, TcpShort } from "./shorts/tcp/TcpShort";
 import { ACK_FRAMES, AckShort } from "./shorts/ack/AckShort";
+import { TURN_FRAMES, TurnShort } from "./shorts/turn/TurnShort";
 import { WINDOW_FRAMES, WindowShort } from "./shorts/window/WindowShort";
 import { CONGESTION_FRAMES, CongestionShort } from "./shorts/congestion/CongestionShort";
 import { ORDER_FRAMES, OrderShort } from "./shorts/order/OrderShort";
@@ -145,6 +146,15 @@ export const RemotionRoot: React.FC = () => {
         id="QueueShort"
         component={QueueShort}
         durationInFrames={QUEUE_FRAMES}
+        fps={SHORT_FPS}
+        width={1080}
+        height={1920}
+      />
+      {/* Story Short #16: how does a router decide who goes first? (fair queueing, fq_codel) */}
+      <Composition
+        id="TurnShort"
+        component={TurnShort}
+        durationInFrames={TURN_FRAMES}
         fps={SHORT_FPS}
         width={1080}
         height={1920}
