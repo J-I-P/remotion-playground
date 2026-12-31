@@ -14,6 +14,7 @@ import { ORDER_FRAMES, OrderShort } from "./shorts/order/OrderShort";
 import { UDP_FRAMES, UdpShort } from "./shorts/udp/UdpShort";
 import { FEC_FRAMES, FecShort } from "./shorts/fec/FecShort";
 import { MIGRATE_FRAMES, MigrateShort } from "./shorts/migrate/MigrateShort";
+import { PAGE_FRAMES, PageShort } from "./shorts/page/PageShort";
 import { QUEUE_FRAMES, QueueShort } from "./shorts/queue/QueueShort";
 
 // Episode data holds React components (the phone screens), which can't go
@@ -145,6 +146,15 @@ export const RemotionRoot: React.FC = () => {
         id="QueueShort"
         component={QueueShort}
         durationInFrames={QUEUE_FRAMES}
+        fps={SHORT_FPS}
+        width={1080}
+        height={1920}
+      />
+      {/* Story Short #15: somebody uploads, why is a web page slow too? (queue on the way out, round trips) */}
+      <Composition
+        id="PageShort"
+        component={PageShort}
+        durationInFrames={PAGE_FRAMES}
         fps={SHORT_FPS}
         width={1080}
         height={1920}
