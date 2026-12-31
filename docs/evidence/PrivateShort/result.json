@@ -8,7 +8,7 @@
    "name_in_first_message": true,
    "path_on_the_wire": false,
    "page_text_on_the_wire": false,
-   "bytes_seen": 4079
+   "bytes_seen": 4037
   },
   {
    "incognito": true,
@@ -17,7 +17,7 @@
    "name_in_first_message": true,
    "path_on_the_wire": false,
    "page_text_on_the_wire": false,
-   "bytes_seen": 4079
+   "bytes_seen": 4101
   },
   {
    "incognito": true,
@@ -26,7 +26,7 @@
    "name_in_first_message": true,
    "path_on_the_wire": false,
    "page_text_on_the_wire": false,
-   "bytes_seen": 4111
+   "bytes_seen": 4069
   },
   {
    "incognito": false,
@@ -35,7 +35,7 @@
    "name_in_first_message": true,
    "path_on_the_wire": false,
    "page_text_on_the_wire": false,
-   "bytes_seen": 4015
+   "bytes_seen": 4005
   }
  ]
 }

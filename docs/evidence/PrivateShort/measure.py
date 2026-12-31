@@ -9,7 +9,7 @@
 import json, os, socket, ssl, subprocess, tempfile, threading
 
 CHROME = os.environ["CHROME"]
-NAME, PATH, BODY = "shop.example.test", "/secret-gift-page", "THIS-IS-THE-PAGE-TEXT"
+NAME, PATH, BODY = "gift.example", "/secret-gift-page", "THIS-IS-THE-PAGE-TEXT"
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 
