@@ -1,0 +1,232 @@
+{
+  "quick": false,
+  "rate_bps": 10000000,
+  "queue_limit": 500,
+  "one_way_delay_ms": 20.0,
+  "page_bytes": 60000,
+  "shape": "9mbit",
+  "upload_at_s": 3.0,
+  "upload_end_s": 28.0,
+  "settled_s": 10.0,
+  "total_s": 30.0,
+  "rounds": {
+    "quiet": [
+      {
+        "pages": 12,
+        "connect_ms": 40.9,
+        "first_byte_ms": 81.6,
+        "page_ms": 162.1,
+        "page_max_ms": 162.3,
+        "video_settled": {
+          "sent": 1800,
+          "lost": 0,
+          "late_or_lost": 0,
+          "median_ms": 21.1,
+          "p95_ms": 21.2,
+          "max_ms": 21.5
+        },
+        "upload_mbps_settled": 0.0,
+        "road_queue_max": 12
+      },
+      {
+        "pages": 12,
+        "connect_ms": 40.9,
+        "first_byte_ms": 81.7,
+        "page_ms": 162.3,
+        "page_max_ms": 162.6,
+        "video_settled": {
+          "sent": 1800,
+          "lost": 0,
+          "late_or_lost": 0,
+          "median_ms": 21.1,
+          "p95_ms": 21.3,
+          "max_ms": 21.5
+        },
+        "upload_mbps_settled": 0.0,
+        "road_queue_max": 11
+      },
+      {
+        "pages": 12,
+        "connect_ms": 40.9,
+        "first_byte_ms": 81.5,
+        "page_ms": 162.2,
+        "page_max_ms": 162.5,
+        "video_settled": {
+          "sent": 1800,
+          "lost": 0,
+          "late_or_lost": 0,
+          "median_ms": 21.1,
+          "p95_ms": 21.4,
+          "max_ms": 21.6
+        },
+        "upload_mbps_settled": 0.0,
+        "road_queue_max": 13
+      }
+    ],
+    "long500": [
+      {
+        "pages": 7,
+        "connect_ms": 516.4,
+        "first_byte_ms": 1054.4,
+        "page_ms": 2173.5,
+        "page_max_ms": 2786.2,
+        "video_settled": {
+          "sent": 1800,
+          "lost": 2,
+          "late_or_lost": 1800,
+          "median_ms": 516.1,
+          "p95_ms": 588.6,
+          "max_ms": 597.8
+        },
+        "upload_mbps_settled": 8.88,
+        "road_queue_max": 500
+      },
+      {
+        "pages": 8,
+        "connect_ms": 523.5,
+        "first_byte_ms": 1052.7,
+        "page_ms": 2092.2,
+        "page_max_ms": 2341.6,
+        "video_settled": {
+          "sent": 1800,
+          "lost": 8,
+          "late_or_lost": 1800,
+          "median_ms": 511.5,
+          "p95_ms": 585.9,
+          "max_ms": 591.6
+        },
+        "upload_mbps_settled": 8.88,
+        "road_queue_max": 500
+      },
+      {
+        "pages": 7,
+        "connect_ms": 521.5,
+        "first_byte_ms": 1047.2,
+        "page_ms": 2107.4,
+        "page_max_ms": 3349.2,
+        "video_settled": {
+          "sent": 1800,
+          "lost": 0,
+          "late_or_lost": 1800,
+          "median_ms": 510.7,
+          "p95_ms": 590.8,
+          "max_ms": 598.9
+        },
+        "upload_mbps_settled": 8.88,
+        "road_queue_max": 500
+      }
+    ],
+    "split500": [
+      {
+        "pages": 12,
+        "connect_ms": 41.0,
+        "first_byte_ms": 83.7,
+        "page_ms": 171.9,
+        "page_max_ms": 172.4,
+        "video_settled": {
+          "sent": 1800,
+          "lost": 0,
+          "late_or_lost": 0,
+          "median_ms": 21.5,
+          "p95_ms": 22.0,
+          "max_ms": 22.4
+        },
+        "upload_mbps_settled": 8.87,
+        "road_queue_max": 500
+      },
+      {
+        "pages": 12,
+        "connect_ms": 40.8,
+        "first_byte_ms": 83.7,
+        "page_ms": 171.5,
+        "page_max_ms": 172.4,
+        "video_settled": {
+          "sent": 1800,
+          "lost": 0,
+          "late_or_lost": 0,
+          "median_ms": 21.5,
+          "p95_ms": 22.1,
+          "max_ms": 22.5
+        },
+        "upload_mbps_settled": 8.87,
+        "road_queue_max": 500
+      },
+      {
+        "pages": 12,
+        "connect_ms": 40.9,
+        "first_byte_ms": 84.0,
+        "page_ms": 172.1,
+        "page_max_ms": 173.1,
+        "video_settled": {
+          "sent": 1800,
+          "lost": 0,
+          "late_or_lost": 0,
+          "median_ms": 21.6,
+          "p95_ms": 22.1,
+          "max_ms": 22.5
+        },
+        "upload_mbps_settled": 8.87,
+        "road_queue_max": 500
+      }
+    ],
+    "sqm": [
+      {
+        "pages": 12,
+        "connect_ms": 41.3,
+        "first_byte_ms": 82.9,
+        "page_ms": 165.3,
+        "page_max_ms": 167.2,
+        "video_settled": {
+          "sent": 1800,
+          "lost": 0,
+          "late_or_lost": 0,
+          "median_ms": 21.6,
+          "p95_ms": 22.7,
+          "max_ms": 23.5
+        },
+        "upload_mbps_settled": 7.55,
+        "road_queue_max": 15
+      },
+      {
+        "pages": 12,
+        "connect_ms": 41.2,
+        "first_byte_ms": 82.7,
+        "page_ms": 165.2,
+        "page_max_ms": 167.1,
+        "video_settled": {
+          "sent": 1800,
+          "lost": 2,
+          "late_or_lost": 2,
+          "median_ms": 23.0,
+          "p95_ms": 29.2,
+          "max_ms": 31.1
+        },
+        "upload_mbps_settled": 7.52,
+        "road_queue_max": 15
+      },
+      {
+        "pages": 12,
+        "connect_ms": 41.7,
+        "first_byte_ms": 83.0,
+        "page_ms": 165.1,
+        "page_max_ms": 166.0,
+        "video_settled": {
+          "sent": 1800,
+          "lost": 0,
+          "late_or_lost": 0,
+          "median_ms": 21.6,
+          "p95_ms": 22.6,
+          "max_ms": 23.5
+        },
+        "upload_mbps_settled": 7.58,
+        "road_queue_max": 10
+      }
+    ]
+  },
+  "sqm_qdisc": "qdisc htb 1: root refcnt 2 r2q 10 default 0x1 direct_packets_stat 0 direct_qlen 1000\n Sent 27439160 bytes 19708 pkt (dropped 33, overlimits 17807 requeues 0) \n backlog 0b 0p requeues 0\nqdisc fq_codel 8004: parent 1:1 limit 10240p flows 1024 quantum 1500 target 5ms interval 100ms memory_limit 32Mb ecn drop_batch 64 \n Sent 27439160 bytes 19708 pkt (dropped 33, overlimits 0 requeues 0) \n backlog 0b 0p requeues 0\n  maxpacket 1500 drop_overlimit 0 new_flow_count 2564 ecn_mark 0\n  new_flows_len 0 old_flows_len 1\n",
+  "versions": {
+    "kernel": "7.0.0-1021-aws",
+    "python": "3.14.4",
+    "tc": "tc utility, iproute2-6.19.0, libbpf 1.6.3"
+  }
+}
