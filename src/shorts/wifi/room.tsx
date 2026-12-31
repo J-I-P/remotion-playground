@@ -1,11 +1,11 @@
 // The room of this episode: a router, the hero beside it, a phone in the far corner,
-// and a strip of time that shows who is talking.
+// the video he is trying to watch, and a strip of time that shows who is talking.
 import { BRAND, COLORS, FONTS } from "../../brand/tokens";
-import { fade, inside, pop } from "../../story/anim";
+import { inside } from "../../story/anim";
 import { At } from "../../story/cast";
 
 export type Who = "you" | "far";
-export type Talk = { who: Who; from: number; to: number; crash?: boolean };
+export type Talk = { who: Who; from: number; to: number };
 export const ROUTER = { x: 150, y: 800 };
 export const HERO = { x: 420, y: 800, size: 130 };
 export const CORNER = { x: 900, y: 800 };
@@ -50,25 +50,48 @@ export const Wall: React.FC<{ opacity?: number }> = ({ opacity = 1 }) => (
 export const Words: React.FC<{ f: number; talks: Talk[]; farX: number }> = ({ f, talks, farX }) => (
   <>
     {talks.map((t) => {
-      if (!inside(f, t.from, t.to + (t.crash ? 34 : 0))) return null;
+      if (!inside(f, t.from, t.to)) return null;
       const p = Math.min(1, (f - t.from) / (t.to - t.from));
       const you = t.who === "you";
       const start = you ? HERO.x - 70 : farX - 80;
-      const end = t.crash ? (you ? start - 55 : 330) : ROUTER.x + 100;
+      const end = ROUTER.x + 100;
       return (
         <At key={`${t.who}${t.from}`} x={start + (end - start) * p} y={you ? HERO.y + 5 : HERO.y + 185}>
-          <div style={{ position: "relative" }}>
-            <div style={{ width: 52, height: 52, boxSizing: "border-box", borderRadius: 11, backgroundColor: COLOR[t.who], border: `3px solid ${BRAND.navy}`, opacity: t.crash && f >= t.to ? 0.4 : 1 }} />
-            {t.crash && f >= t.to && (
-              <svg width={52} height={52} viewBox="0 0 52 52" style={{ position: "absolute", inset: 0, transform: `scale(${1.4 * pop(f, t.to)})` }}>
-                <path d="M10 10 L42 42 M42 10 L10 42" stroke={COLORS.fg} strokeWidth={9} strokeLinecap="round" />
-              </svg>
-            )}
-          </div>
+          <div style={{ width: 52, height: 52, boxSizing: "border-box", borderRadius: 11, backgroundColor: COLOR[t.who], border: `3px solid ${BRAND.navy}` }} />
         </At>
       );
     })}
   </>
+);
+
+// The video he is watching. It plays until `stall`, then only the ring turns.
+export const Video: React.FC<{ f: number; stall: number }> = ({ f, stall }) => {
+  const stuck = f >= stall;
+  const played = 0.12 + 0.1 * Math.min(1, f / stall);
+  return (
+    <div style={{ position: "relative", width: 660, height: 372, boxSizing: "border-box", borderRadius: 30, backgroundColor: COLORS.surface, border: `6px solid ${BRAND.slateLight}`, overflow: "hidden" }}>
+      <svg width={648} height={360} viewBox="0 0 648 360" style={{ display: "block", opacity: stuck ? 0.35 : 1 }}>
+        <path d="M0 300 L150 150 L270 260 L400 110 L648 300 V360 H0 Z" fill={BRAND.slateLight} opacity={0.45} />
+        <circle cx={130 + Math.min(f, stall) * 1.6} cy={80} r={34} fill={BRAND.paper} />
+      </svg>
+      {stuck && (
+        <svg width={150} height={150} viewBox="0 0 150 150" style={{ position: "absolute", left: 249, top: 82, transform: `rotate(${(f - stall) * 9}deg)` }}>
+          <circle cx={75} cy={75} r={56} fill="none" stroke={BRAND.paper} strokeWidth={14} strokeLinecap="round" strokeDasharray="250 102" />
+        </svg>
+      )}
+      <div style={{ position: "absolute", left: 30, right: 30, bottom: 26, height: 12, borderRadius: 6, backgroundColor: COLORS.border }}>
+        <div style={{ width: `${played * 100}%`, height: 12, borderRadius: 6, backgroundColor: COLORS.accent }} />
+      </div>
+    </div>
+  );
+};
+
+// What he says, with a tail pointing down at him.
+export const Bubble: React.FC<{ text: string }> = ({ text: line }) => (
+  <div style={{ ...text, position: "relative", padding: "14px 26px", borderRadius: 22, backgroundColor: BRAND.paper, color: BRAND.navy, fontSize: 42 }}>
+    {line}
+    <div style={{ position: "absolute", left: "50%", bottom: -12, width: 28, height: 28, marginLeft: -14, backgroundColor: BRAND.paper, transform: "rotate(45deg)" }} />
+  </div>
 );
 
 // The air as a strip of time. Its width is proportional to how long each one talks.
@@ -90,8 +113,8 @@ export const Air: React.FC<{ f: number; from: number; talks: Talk[]; farName: st
               position: "absolute",
               left: 10 + (t.from - from) * px,
               width: (Math.min(f, t.to) - t.from) * px,
-              top: t.crash && t.who === "far" ? 48 : 0,
-              height: t.crash ? 48 : 96,
+              top: 0,
+              height: 96,
               borderRadius: 6,
               backgroundColor: COLOR[t.who],
             }}
@@ -101,10 +124,3 @@ export const Air: React.FC<{ f: number; from: number; talks: Talk[]; farName: st
     </div>
   );
 };
-
-// Everyone counts down before talking; the first to reach zero goes.
-export const Count: React.FC<{ x: number; n: number; f: number; at: number; until: number }> = ({ x, n, f, at, until }) => (
-  <At x={x} y={575} scale={pop(f, at)} opacity={1 - fade(f, until, until + 8)}>
-    <div style={{ width: 110, height: 110, boxSizing: "border-box", borderRadius: "50%", backgroundColor: n === 0 ? COLORS.accent : BRAND.paper, color: n === 0 ? COLORS.onAccent : BRAND.navy, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: FONTS.mono, fontWeight: 700, fontSize: 60 }}>{n}</div>
-  </At>
-);

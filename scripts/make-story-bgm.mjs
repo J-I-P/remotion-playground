@@ -50,7 +50,7 @@ const EPISODES = {
   // src/shorts/turn/TurnShort.tsx
   turn: { hook: 92, stage: 325, tamper: 545, pin: 765, stings: [1105, 1430], build: 1430, end: 1665, total: 1845, seed: 14 },
   // src/shorts/wifi/WifiShort.tsx
-  wifi: { hook: 92, stage: 310, tamper: 550, pin: 792, stings: [1160, 1425], build: 1425, end: 1660, total: 1840, seed: 13 },
+  wifi: { hook: 92, stage: 342, tamper: 457, pin: 587, stings: [857, 1137], build: 1137, end: 1407, total: 1587, seed: 13 },
   // src/shorts/share/ShareShort.tsx
   share: { hook: 92, stage: 310, tamper: 530, pin: 640, stings: [1105, 1330], build: 1330, end: 1565, total: 1745, seed: 15 },
   // src/long/upload/UploadCallLong.tsx: 12 minutes, so encode the wav to mp3 (see the README there)
