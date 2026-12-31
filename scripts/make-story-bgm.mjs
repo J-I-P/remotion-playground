@@ -40,10 +40,9 @@ const EPISODES = {
   // src/shorts/migrate/MigrateShort.tsx
   migrate: { hook: 92, stage: 325, tamper: 459, pin: 805, stings: [1195, 1425], build: 1425, end: 1785, total: 1965, seed: 9 },
   // src/shorts/queue/QueueShort.tsx
-  queue: { hook: 92, stage: 325, tamper: 457, pin: 865, stings: [1285, 1515], build: 1870, end: 2630, total: 2810, seed: 10 },
+  queue: { hook: 92, stage: 325, tamper: 457, pin: 865, stings: [1285, 1515], build: 1515, end: 1870, total: 2050, seed: 10 },
   // src/shorts/cache/CacheShort.tsx
   cache: { hook: 92, stage: 325, tamper: 726, pin: 965, stings: [1225, 1590], build: 1590, end: 1825, total: 2005, seed: 11 },
-  queue: { hook: 92, stage: 325, tamper: 457, pin: 865, stings: [1285, 1515], build: 1515, end: 1870, total: 2050, seed: 10 },
   // src/shorts/freeze/FreezeShort.tsx
   freeze: { hook: 92, stage: 325, tamper: 435, pin: 550, stings: [925, 1540], build: 1540, end: 1775, total: 1955, seed: 12 },
   // src/shorts/page/PageShort.tsx

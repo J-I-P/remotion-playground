@@ -31,6 +31,10 @@ import { REPLAY as HTTPSLOCK_REPLAY, Replay as HttpsLockReplay } from "./shorts/
 import { REPLAY as TCP_REPLAY, Replay as TcpReplay } from "./shorts/tcp/Replay";
 import { REPLAY as ACK_REPLAY, Replay as AckReplay } from "./shorts/ack/Replay";
 import { REPLAY as WINDOW_REPLAY, Replay as WindowReplay } from "./shorts/window/Replay";
+import { REPLAY as CACHE_REPLAY, Replay as CacheReplay } from "./shorts/cache/Replay";
+import { REPLAY as FREEZE_REPLAY, Replay as FreezeReplay } from "./shorts/freeze/Replay";
+import { REPLAY as PAGE_REPLAY, Replay as PageReplay } from "./shorts/page/Replay";
+import { REPLAY as TURN_REPLAY, Replay as TurnReplay } from "./shorts/turn/Replay";
 
 // Episode data holds React components (the phone screens), which can't go
 // through Composition props, so each episode gets a tiny wrapper.
@@ -174,21 +178,6 @@ export const RemotionRoot: React.FC = () => {
         width={1080}
         height={1920}
       />
-      {/* Measured runs, played back. Not part of any short: kept for the long films. */}
-      <Folder name="Replays">
-        <Composition id="UdpShort-Replay" component={UdpReplay} durationInFrames={UDP_REPLAY.len} fps={SHORT_FPS} width={1080} height={1920} />
-        <Composition id="OrderShort-Replay" component={OrderReplay} durationInFrames={ORDER_REPLAY.len} fps={SHORT_FPS} width={1080} height={1920} />
-        <Composition id="CongestionShort-Replay" component={CongestionReplay} durationInFrames={CONGESTION_REPLAY.len} fps={SHORT_FPS} width={1080} height={1920} />
-        <Composition id="FecShort-Replay" component={FecReplay} durationInFrames={FEC_REPLAY.len} fps={SHORT_FPS} width={1080} height={1920} />
-        <Composition id="MigrateShort-Replay" component={MigrateReplay} durationInFrames={MIGRATE_REPLAY.len} fps={SHORT_FPS} width={1080} height={1920} />
-        <Composition id="QueueShort-Replay" component={QueueReplay} durationInFrames={QUEUE_REPLAY.len} fps={SHORT_FPS} width={1080} height={1920} />
-        <Composition id="DnsShort-Replay" component={DnsReplay} durationInFrames={DNS_REPLAY.len} fps={SHORT_FPS} width={1080} height={1920} />
-        <Composition id="PortShort-Replay" component={PortReplay} durationInFrames={PORT_REPLAY.len} fps={SHORT_FPS} width={1080} height={1920} />
-        <Composition id="HttpsLockShort-Replay" component={HttpsLockReplay} durationInFrames={HTTPSLOCK_REPLAY.len} fps={SHORT_FPS} width={1080} height={1920} />
-        <Composition id="TcpShort-Replay" component={TcpReplay} durationInFrames={TCP_REPLAY.len} fps={SHORT_FPS} width={1080} height={1920} />
-        <Composition id="AckShort-Replay" component={AckReplay} durationInFrames={ACK_REPLAY.len} fps={SHORT_FPS} width={1080} height={1920} />
-        <Composition id="WindowShort-Replay" component={WindowReplay} durationInFrames={WINDOW_REPLAY.len} fps={SHORT_FPS} width={1080} height={1920} />
-      </Folder>
       {/* Story Short #14: only half a second late, why does the picture stop? (playback buffer) */}
       <Composition
         id="FreezeShort"
@@ -216,6 +205,25 @@ export const RemotionRoot: React.FC = () => {
         width={1080}
         height={1920}
       />
+      {/* Measured runs, played back. Not part of any short: kept for the long films. */}
+      <Folder name="Replays">
+        <Composition id="UdpShort-Replay" component={UdpReplay} durationInFrames={UDP_REPLAY.len} fps={SHORT_FPS} width={1080} height={1920} />
+        <Composition id="OrderShort-Replay" component={OrderReplay} durationInFrames={ORDER_REPLAY.len} fps={SHORT_FPS} width={1080} height={1920} />
+        <Composition id="CongestionShort-Replay" component={CongestionReplay} durationInFrames={CONGESTION_REPLAY.len} fps={SHORT_FPS} width={1080} height={1920} />
+        <Composition id="FecShort-Replay" component={FecReplay} durationInFrames={FEC_REPLAY.len} fps={SHORT_FPS} width={1080} height={1920} />
+        <Composition id="MigrateShort-Replay" component={MigrateReplay} durationInFrames={MIGRATE_REPLAY.len} fps={SHORT_FPS} width={1080} height={1920} />
+        <Composition id="QueueShort-Replay" component={QueueReplay} durationInFrames={QUEUE_REPLAY.len} fps={SHORT_FPS} width={1080} height={1920} />
+        <Composition id="DnsShort-Replay" component={DnsReplay} durationInFrames={DNS_REPLAY.len} fps={SHORT_FPS} width={1080} height={1920} />
+        <Composition id="PortShort-Replay" component={PortReplay} durationInFrames={PORT_REPLAY.len} fps={SHORT_FPS} width={1080} height={1920} />
+        <Composition id="HttpsLockShort-Replay" component={HttpsLockReplay} durationInFrames={HTTPSLOCK_REPLAY.len} fps={SHORT_FPS} width={1080} height={1920} />
+        <Composition id="TcpShort-Replay" component={TcpReplay} durationInFrames={TCP_REPLAY.len} fps={SHORT_FPS} width={1080} height={1920} />
+        <Composition id="AckShort-Replay" component={AckReplay} durationInFrames={ACK_REPLAY.len} fps={SHORT_FPS} width={1080} height={1920} />
+        <Composition id="WindowShort-Replay" component={WindowReplay} durationInFrames={WINDOW_REPLAY.len} fps={SHORT_FPS} width={1080} height={1920} />
+        <Composition id="CacheShort-Replay" component={CacheReplay} durationInFrames={CACHE_REPLAY.len} fps={SHORT_FPS} width={1080} height={1920} />
+        <Composition id="FreezeShort-Replay" component={FreezeReplay} durationInFrames={FREEZE_REPLAY.len} fps={SHORT_FPS} width={1080} height={1920} />
+        <Composition id="PageShort-Replay" component={PageReplay} durationInFrames={PAGE_REPLAY.len} fps={SHORT_FPS} width={1080} height={1920} />
+        <Composition id="TurnShort-Replay" component={TurnReplay} durationInFrames={TURN_REPLAY.len} fps={SHORT_FPS} width={1080} height={1920} />
+      </Folder>
     </>
   );
 };
