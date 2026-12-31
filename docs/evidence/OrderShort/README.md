@@ -1,6 +1,6 @@
 # OrderShort 實測證據
 
-狀態：已實測。片中 Build it 的兩張照片取自 tcp 第 1 輪，由 `make_measured.py` 轉成 `src/shorts/order/measured.ts`。
+狀態：已實測。片中只提一個結果：24 封晚到，一封都沒放錯。「聽到三次就補寄」依據 RFC 5681 第 3.2 節，不是這次的實測。兩張照片的重播畫面留在 `Replay.tsx`，取自 tcp 第 1 輪，由 `make_measured.py` 轉成 `src/shorts/order/measured.ts`。
 
 | 檔案 | 內容 |
 | --- | --- |

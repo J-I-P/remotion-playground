@@ -11,38 +11,39 @@
 import { writeFileSync } from "node:fs";
 
 // hook, stage, pin, build, twist, end: where the parts start. The groove starts
-// at `stage`. `tamper`: the first thing goes wrong, two falling notes and the
+// at `stage`. `build`: a light arpeggio joins in, in a short from the summary on. `tamper`: the first thing goes wrong, two falling notes and the
 // drums rest. `stings`: short stops with a low note. `twist` (optional): drums
 // out, a held chord.
 // `calm` (optional): stretches with keys, bass and pad only, so a long film breathes.
 // `cold` (optional): a scene before the opener, over a quiet pad. The opener starts here.
 const EPISODES = {
   // src/shorts/https-lock/HttpsLockShort.tsx
-  "https-lock": { hook: 92, stage: 380, tamper: 680, pin: 830, stings: [2055, 2205], build: 2510, twist: 2840, end: 3080, total: 3260, seed: 7 },
+  "https-lock": { hook: 92, stage: 380, tamper: 680, pin: 830, stings: [2055, 2205], build: 2205, twist: 2510, end: 2750, total: 2930, seed: 7 },
   // src/shorts/dns/DnsShort.tsx
-  dns: { hook: 92, stage: 320, tamper: 435, pin: 630, stings: [712, 3045], build: 3310, end: 3760, total: 3940, seed: 7 },
+  dns: { hook: 92, stage: 320, tamper: 435, pin: 630, stings: [712, 3045], build: 3130, end: 3310, total: 3490, seed: 7 },
   // src/shorts/port/PortShort.tsx
-  "port-short": { hook: 92, stage: 320, tamper: 475, pin: 610, stings: [1238, 2568], build: 3020, end: 3490, total: 3670, seed: 11 },
+  "port-short": { hook: 92, stage: 320, tamper: 475, pin: 610, stings: [1238, 2568], build: 2720, end: 3020, total: 3200, seed: 11 },
   // src/shorts/tcp/TcpShort.tsx
-  tcp: { hook: 92, stage: 290, tamper: 450, pin: 620, stings: [1625], build: 2090, end: 3060, total: 3240, seed: 11 },
+  tcp: { hook: 92, stage: 290, tamper: 690, pin: 1070, stings: [940, 1285], build: 1690, end: 1980, total: 2160, seed: 11 },
   // src/shorts/ack/AckShort.tsx
-  ack: { hook: 92, stage: 290, tamper: 702, pin: 515, stings: [950], build: 1590, end: 2190, total: 2370, seed: 11 },
+  ack: { hook: 92, stage: 290, tamper: 524, pin: 850, stings: [990, 1250], build: 1495, end: 1765, total: 1945, seed: 11 },
   // src/shorts/window/WindowShort.tsx
-  window: { hook: 92, stage: 310, tamper: 610, pin: 790, stings: [1000, 1350], build: 1820, end: 2475, total: 2655, seed: 6 },
+  window: { hook: 92, stage: 310, tamper: 435, pin: 565, stings: [830, 1190], build: 1355, end: 1585, total: 1765, seed: 6 },
   // src/shorts/congestion/CongestionShort.tsx
-  congestion: { hook: 92, stage: 325, tamper: 625, pin: 765, stings: [895, 1375], build: 1875, end: 2545, total: 2725, seed: 6 },
+  congestion: { hook: 92, stage: 325, tamper: 625, pin: 765, stings: [895, 1375], build: 1375, end: 1875, total: 2055, seed: 6 },
   // src/shorts/order/OrderShort.tsx
-  order: { hook: 92, stage: 325, tamper: 625, pin: 745, stings: [865, 1115], build: 1770, end: 2390, total: 2570, seed: 7 },
+  order: { hook: 92, stage: 325, tamper: 625, pin: 865, stings: [917, 1155], build: 1525, end: 1760, total: 1940, seed: 7 },
   // src/shorts/udp/UdpShort.tsx
-  udp: { hook: 92, stage: 325, tamper: 555, pin: 845, stings: [965, 1255], build: 1775, end: 2456, total: 2636, seed: 8 },
+  udp: { hook: 92, stage: 325, tamper: 555, pin: 845, stings: [965, 1255], build: 1255, end: 1775, total: 1955, seed: 8 },
   // src/shorts/fec/FecShort.tsx
-  fec: { hook: 92, stage: 325, tamper: 455, pin: 725, stings: [1255, 1505], build: 1860, end: 2583, total: 2763, seed: 8 },
+  fec: { hook: 92, stage: 325, tamper: 455, pin: 725, stings: [1255, 1505], build: 1505, end: 1860, total: 2040, seed: 8 },
   // src/shorts/migrate/MigrateShort.tsx
-  migrate: { hook: 92, stage: 325, tamper: 459, pin: 805, stings: [1195, 1425], build: 1785, end: 2440, total: 2620, seed: 9 },
+  migrate: { hook: 92, stage: 325, tamper: 459, pin: 805, stings: [1195, 1425], build: 1425, end: 1785, total: 1965, seed: 9 },
   // src/shorts/queue/QueueShort.tsx
   queue: { hook: 92, stage: 325, tamper: 457, pin: 865, stings: [1285, 1515], build: 1870, end: 2630, total: 2810, seed: 10 },
   // src/shorts/cache/CacheShort.tsx
   cache: { hook: 92, stage: 325, tamper: 726, pin: 965, stings: [1225, 1590], build: 1590, end: 1825, total: 2005, seed: 11 },
+  queue: { hook: 92, stage: 325, tamper: 457, pin: 865, stings: [1285, 1515], build: 1515, end: 1870, total: 2050, seed: 10 },
   // src/long/upload/UploadCallLong.tsx: 12 minutes, so encode the wav to mp3 (see the README there)
   "upload-call": { cold: 845, hook: 1055, stage: 1133, tamper: 3143, pin: 5602, stings: [5554, 11461, 16454], build: 11509, end: 20616, total: 20823, seed: 7, calm: [[7873, 9273], [16502, 18167], [19971, 20616]] },
 };
