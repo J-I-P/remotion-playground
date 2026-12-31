@@ -358,7 +358,7 @@ const SUMMARY = [
 // ---------------------------------------------------------------------------
 const stageAt = (t: number) => S0 + Math.round(KEY_POINT.on(t));
 const SFX: Sfx[] = [
-  ...heroSounds({ hook: AT.hook, point: S0 + KEY_POINT.at, build: AT.build, end: AT.end }),
+  ...heroSounds({ hook: AT.hook, point: S0 + KEY_POINT.at, blocks: AT.build, end: AT.end }),
   { file: "click.wav", at: H0 + SWITCH, volume: 0.5 },
   { file: "pop.wav", at: H0 + 112, volume: 0.45 },
   ...[34, 58, 82, T.move + 66, HELLO1, REDO, REDO + 42, REDO + 62, GIVE + 40, HELLO2, ASKS, REPLY, ...GO_ON].map((t) => ({ file: "click.wav", at: stageAt(t), volume: 0.28 })),
@@ -378,7 +378,7 @@ export const MigrateShort: React.FC = () => (
     music="migrate-bgm.wav" // scripts/make-story-bgm.mjs, synthesized, free to use
     sfx={SFX}
     hero3d
-    cuts={<HeroCuts hook={AT.hook} build={AT.build} />}
+    cuts={<HeroCuts hook={AT.hook} blocks={AT.build} />}
   >
     <Sequence durationInFrames={LEN.intro}>
       <HeroOpener episode={11} title={"走出家門換了網路\n連線為什麼「沒斷」？"} />

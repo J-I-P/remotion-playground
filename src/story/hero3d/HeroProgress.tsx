@@ -1,5 +1,5 @@
 // Top bar for new episodes: the logo, and the hero walking through
-// Ask → Pin → Build. It replaces the clock and the bar at the bottom, which
+// Ask → Pin (→ Build, if there is one). It replaces the clock and the bar at the bottom, which
 // sat under the title and buttons that Shorts and Reels draw there.
 import { useCurrentFrame } from "remotion";
 import { Logo } from "../../brand/Logo";

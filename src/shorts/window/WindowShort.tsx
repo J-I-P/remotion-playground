@@ -587,7 +587,7 @@ const Race: React.FC = () => {
 // Sound
 // ---------------------------------------------------------------------------
 const SFX: Sfx[] = [
-  ...heroSounds({ hook: AT.hook, point: S0 + KEY_POINT.at, build: AT.build, end: AT.end }),
+  ...heroSounds({ hook: AT.hook, point: S0 + KEY_POINT.at, blocks: AT.build, end: AT.end }),
   { file: "click.wav", at: H0 + 14, volume: 0.5 },
   { file: "pop.wav", at: H0 + 108, volume: 0.4 },
   { file: "pop.wav", at: S0 + 4, volume: 0.35 },
@@ -615,7 +615,7 @@ export const WindowShort: React.FC = () => (
     music="window-bgm.wav" // scripts/make-story-bgm.mjs, synthesized, free to use
     sfx={SFX}
     hero3d
-    cuts={<HeroCuts hook={AT.hook} build={AT.build} />}
+    cuts={<HeroCuts hook={AT.hook} blocks={AT.build} />}
   >
     <Sequence durationInFrames={LEN.intro}>
       <HeroOpener episode={6} title={"資料要來回確認\n為什麼不會「很慢」？"} />
