@@ -1,0 +1,24 @@
+# 暫時的：在 Linux 上跑 UploadCallLong 的補測，合併前會移除。
+name: UploadCallLong evidence
+on:
+  push:
+    branches: [claude/upload-call-20min]
+    paths: [docs/evidence/UploadCallLong/run_web.py, .github/workflows/upload-call-evidence.yml]
+permissions:
+  contents: read
+jobs:
+  measure:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: sudo modprobe -a sch_htb sch_fq_codel tcp_cubic veth tun || true
+      - run: sudo python3 docs/evidence/UploadCallLong/run_web.py --quick
+      - run: sudo python3 docs/evidence/UploadCallLong/run_web.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: upload-call-web
+          path: docs/evidence/UploadCallLong/web
