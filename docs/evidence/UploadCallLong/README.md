@@ -63,3 +63,7 @@
 sudo python3 docs/evidence/UploadCallLong/run_experiment.py --quick   # 約 1 分鐘，只確認能跑
 sudo python3 docs/evidence/UploadCallLong/run_experiment.py           # 約 8 分鐘，正式結果
 ```
+
+## 真的視訊（2026-12-31 補）
+
+上面的視訊是固定速率的模擬。改用真的 Chrome 視訊的實驗另外記錄：[call/README.md](call/README.md)（畫面會不會停住）、[LIMITS.md](LIMITS.md)（三招什麼時候會失效）。
