@@ -4,7 +4,6 @@
 // Ask why (one letter, wait for its receipt, next letter: mostly waiting)
 // → Pin it down (send a batch first; the amount allowed on the way is the
 //   window; every receipt slides it; its size is the smaller of two limits)
-// → Build it (two real transfers replayed at real speed)
 // → end card. All timing is in frames at 30fps.
 //
 // Simplifications (kept on purpose, see the PR):
@@ -27,7 +26,6 @@ import { HeroSitting } from "../../story/hero3d/kit";
 import type { Mood } from "../../story/hero3d/model";
 import { HERO_OPENER_FRAMES, HeroOpener } from "../../story/hero3d/opener";
 import { type Sfx, StoryShort } from "../../story/StoryShort";
-import { ONE_AT_A_TIME, WINDOWED } from "./measured";
 
 export const FPS = 30;
 
@@ -58,10 +56,9 @@ const LEN = {
   intro: HERO_OPENER_FRAMES,
   hook: 200 + LENS_IN,
   stage: T.summary + KEY_POINT.len + 230,
-  build: 655,
   end: 180,
 };
-const { at: AT, total } = timeline(["intro", "hook", "stage", "build", "end"] as const, LEN);
+const { at: AT, total } = timeline(["intro", "hook", "stage", "end"] as const, LEN);
 export const WINDOW_FRAMES = total;
 const XFADE = 10;
 
@@ -83,10 +80,8 @@ const BATCH_TRIPS = Array.from({ length: LETTERS }, (_, i) =>
 // ---------------------------------------------------------------------------
 const H0 = AT.hook + LENS_IN;
 const S0 = AT.stage;
-const B0 = AT.build;
 const ASK = "// Ask why";
 const PIN = "// Pin it down";
-const BUILD = "// Build it";
 const cap = (base: number) => (from: number, to: number, label: string, text: string): Caption => ({
   from: base + from,
   to: base + to,
@@ -95,9 +90,6 @@ const cap = (base: number) => (from: number, to: number, label: string, text: st
 });
 const hk = cap(H0);
 const st = (from: number, to: number, label: string, text: string) => cap(S0)(KEY_POINT.on(from), KEY_POINT.until(to), label, text);
-const bd = cap(B0);
-const RACE = 135; // the two transfers start (frames into build)
-const raceEnd = RACE + Math.round(ONE_AT_A_TIME[99] * FPS);
 const CAPTIONS: Caption[] = [
   hk(0, 95, ASK, "怕資料弄丟\n就請對方回報一聲「收到」"),
   hk(95, 200, ASK, "但每寄一份都停下來等\n不是很慢嗎？"),
@@ -110,10 +102,6 @@ const CAPTIONS: Caption[] = [
   st(T.flow, T.size, PIN, "路上一直有信在跑\n就不會白白空等"),
   st(T.size, T.smaller, PIN, "視窗能開多大？看兩件事\n對方收得下，路上也不塞"),
   st(T.smaller, T.summary, PIN, "兩個上限\n取「比較小」的那個"),
-  bd(0, RACE, BUILD, "真的測一次\n同樣 100 封，看誰先寄完"),
-  bd(RACE, RACE + 110, BUILD, "一次寄一批的\n不到半秒就全部確認了"),
-  bd(RACE + 110, raceEnd + 10, BUILD, "一次一封的\n還在等下一張回條"),
-  bd(raceEnd + 10, LEN.build, BUILD, "寄的東西一樣多\n差在有沒有「空等」"),
 ];
 
 // ---------------------------------------------------------------------------
@@ -455,7 +443,7 @@ const Stage: React.FC = () => {
 };
 
 const SUMMARY = [
-  { title: "不用等回條，先寄一批", detail: "把等待的時間拿來寄信" },
+  { title: "不用等回條，先寄一批", detail: "模擬實測 100 封：10 秒變 0.46 秒" },
   { title: "能先寄的範圍，叫「視窗」", detail: "回條回來，視窗就往前滑" },
   { title: "大小看對方，也看路況", detail: "兩個上限，取比較小的" },
   { title: "這裡簡化：用「封」來數", detail: "真正的 TCP 算位元組，大小會調整" },
@@ -514,80 +502,10 @@ const Summary: React.FC<{ frame: number }> = ({ frame }) => (
 );
 
 // ---------------------------------------------------------------------------
-// Build it: two real transfers, replayed at real speed from the captures in
-// docs/evidence/WindowShort/ (Linux 6.18, real kernel TCP on both ends, 100
-// packets of 1448 bytes, 50 ms each way, no loss). "One" caps the kernel at a
-// single packet in flight; "normal" is the kernel default.
-// ---------------------------------------------------------------------------
-const LANES = [
-  { title: "一次寄一批", acks: WINDOWED },
-  { title: "一次一封", acks: ONE_AT_A_TIME },
-];
-
-const Race: React.FC = () => {
-  const f = useCurrentFrame();
-  const t = Math.max(0, (f - RACE) / FPS);
-  const over = f >= raceEnd + 10;
-  return (
-    <Scene duration={LEN.build + XFADE}>
-      <div style={{ position: "absolute", top: 440, left: 80, right: 80, display: "flex", flexDirection: "column", gap: 34 }}>
-        {LANES.map((lane, k) => {
-          const end = lane.acks[99];
-          const done = lane.acks.filter((a) => a <= t).length;
-          const finished = t >= end;
-          const lit = finished && k === 0;
-          return (
-            <div
-              key={lane.title}
-              style={{
-                opacity: fade(f, 8 + k * 14, 20 + k * 14),
-                padding: "30px 36px 34px",
-                borderRadius: 26,
-                backgroundColor: COLORS.surface,
-                border: `4px solid ${lit ? COLORS.accent : COLORS.border}`,
-              }}
-            >
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
-                <span style={{ fontFamily: FONTS.body, fontWeight: 700, fontSize: 46, color: COLORS.fg }}>{lane.title}</span>
-                <span style={{ fontFamily: FONTS.mono, fontWeight: 700, fontSize: 60, color: finished ? COLORS.accent : COLORS.fg }}>
-                  {Math.min(t, end).toFixed(2)}
-                  <span style={{ fontFamily: FONTS.body, fontSize: 36 }}> 秒</span>
-                </span>
-              </div>
-              <div style={{ marginTop: 22, display: "grid", gridTemplateColumns: "repeat(20, 1fr)", gap: 9 }}>
-                {Array.from({ length: 100 }, (_, i) => (
-                  <div key={i} style={{ height: 30, borderRadius: 6, backgroundColor: i < done ? COLORS.accent : "rgba(255,255,255,0.10)" }} />
-                ))}
-              </div>
-              <div style={{ marginTop: 20, fontFamily: FONTS.body, fontSize: 34, color: COLORS.muted }}>
-                {`已確認 ${done} / 100 封`}
-              </div>
-            </div>
-          );
-        })}
-      </div>
-      <div style={{ position: "absolute", top: 1345, left: 80, right: 80, textAlign: "center", opacity: fade(f, 40, 54) }}>
-        <div style={{ fontFamily: FONTS.body, fontWeight: 700, fontSize: 38, color: COLORS.fg }}>實測紀錄，原速重播</div>
-        <div style={{ marginTop: 12, fontFamily: FONTS.body, fontSize: 32, lineHeight: 1.5, color: COLORS.muted }}>
-          電腦上模擬的網路：來回約 0.1 秒，不掉信
-          <br />
-          你的網路不同，差距也會不同
-        </div>
-      </div>
-      {over && (
-        <At x={540} y={1610} scale={pop(f, raceEnd + 14)}>
-          <Tag text={`${WINDOWED[99].toFixed(2)} 秒 vs ${ONE_AT_A_TIME[99].toFixed(2)} 秒`} accent size={58} />
-        </At>
-      )}
-    </Scene>
-  );
-};
-
-// ---------------------------------------------------------------------------
 // Sound
 // ---------------------------------------------------------------------------
 const SFX: Sfx[] = [
-  ...heroSounds({ hook: AT.hook, point: S0 + KEY_POINT.at, blocks: AT.build, end: AT.end }),
+  ...heroSounds({ hook: AT.hook, point: S0 + KEY_POINT.at, blocks: AT.end, end: AT.end }),
   { file: "click.wav", at: H0 + 14, volume: 0.5 },
   { file: "pop.wav", at: H0 + 108, volume: 0.4 },
   { file: "pop.wav", at: S0 + 4, volume: 0.35 },
@@ -603,19 +521,16 @@ const SFX: Sfx[] = [
   { file: "pop.wav", at: S0 + KEY_POINT.on(LIMITS[1].at), volume: 0.35 },
   { file: "confirm.wav", at: S0 + KEY_POINT.on(T.smaller + 12), volume: 0.4 },
   { file: "success.wav", at: S0 + KEY_POINT.on(T.summary + 10), volume: 0.4 },
-  { file: "click.wav", at: B0 + RACE, volume: 0.6 },
-  { file: "success.wav", at: B0 + RACE + Math.round(WINDOWED[99] * FPS), volume: 0.45 },
-  { file: "confirm.wav", at: B0 + raceEnd, volume: 0.45 },
 ];
 
 export const WindowShort: React.FC = () => (
   <StoryShort
-    marks={{ hook: AT.hook, pin: S0 + T.pin, build: AT.build, end: AT.end }}
+    marks={{ hook: AT.hook, pin: S0 + T.pin, end: AT.end }}
     captions={CAPTIONS}
     music="window-bgm.wav" // scripts/make-story-bgm.mjs, synthesized, free to use
     sfx={SFX}
     hero3d
-    cuts={<HeroCuts hook={AT.hook} blocks={AT.build} />}
+    cuts={<HeroCuts hook={AT.hook} blocks={AT.end} />}
   >
     <Sequence durationInFrames={LEN.intro}>
       <HeroOpener episode={6} title={"資料要來回確認\n為什麼不會「很慢」？"} />
@@ -627,9 +542,6 @@ export const WindowShort: React.FC = () => (
       <Scene duration={LEN.stage} fadeOut={false}>
         <Stage />
       </Scene>
-    </Sequence>
-    <Sequence from={AT.build} durationInFrames={LEN.build + XFADE}>
-      <Race />
     </Sequence>
     <Sequence from={AT.end}>
       <EndCard

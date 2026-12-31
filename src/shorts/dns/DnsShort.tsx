@@ -4,8 +4,7 @@
 // Ask why (a letter with only a name can't be delivered) → Pin it down (own
 // notebook → resolver → root → .example → the owner; the resolver writes it
 // down with an hourglass; a neighbour gets it instantly; the hourglass runs
-// out; a fake answer is caught because the lock has no certificate stamp) → Build it
-// (dig +trace) → end card. All timing is in frames at 30fps.
+// out; a fake answer is caught because the lock has no certificate stamp) → end card. All timing is in frames at 30fps.
 import { AbsoluteFill, interpolate, Sequence, useCurrentFrame } from "remotion";
 import { COLORS, FONTS } from "../../brand/tokens";
 import { MonoLabel, Scene } from "../parts";
@@ -20,7 +19,6 @@ import { HeroSitting } from "../../story/hero3d/kit";
 import type { Mood } from "../../story/hero3d/model";
 import { HERO_OPENER_FRAMES, HeroOpener } from "../../story/hero3d/opener";
 import { type Sfx, StoryShort } from "../../story/StoryShort";
-import { TerminalCallouts } from "../../story/TerminalCallouts";
 import { Card, Letter, Notebook } from "./props";
 
 export const FPS = 30;
@@ -91,10 +89,9 @@ const LEN = {
   intro: HERO_OPENER_FRAMES, // channel opener
   hook: 210 + LENS_IN, // address bar (after the opener has opened onto it): where is shop.example?
   stage: 2890 + KEY_POINT.len, // the story (ask + pin it down + summary)
-  build: 450, // nslookup + dig +trace
   end: 180,
 };
-const ORDER = ["intro", "hook", "stage", "build", "end"] as const;
+const ORDER = ["intro", "hook", "stage", "end"] as const;
 const { at: AT, total } = timeline(ORDER, LEN);
 export const DNS_FRAMES = total;
 
@@ -137,8 +134,6 @@ const CAPTIONS: Caption[] = [
   st(T.fakeIn, 2440, PIN, "要是路上有人「搶先回答」\n給你假門牌呢？"),
   st(2440, T.realSeal - 5, PIN, "照著假門牌\n信送到了「假商店」"),
   st(T.realSeal - 5, T.summary, PIN, "真商店有憑證「印章」\n這把鎖沒有，先別進去"),
-  { from: AT.build, to: AT.build + 140, label: "// Build it", text: "故事裡的 shop.example 是範例\n現實拿「example.com」試試" },
-  { from: AT.build + 140, to: AT.end, label: "// Build it", text: "Windows 輸入「nslookup」\nMac 輸入「dig +trace」" },
 ];
 
 // ---------------------------------------------------------------------------
@@ -672,37 +667,10 @@ const Summary: React.FC<{ frame: number }> = ({ frame }) => (
 );
 
 // ---------------------------------------------------------------------------
-// Build it: the same chain, for real, in dig +trace (trimmed)
-// ---------------------------------------------------------------------------
-// Build it: real output from a Windows nslookup (the home router's name and
-// address replaced with generic ones), then the same chain in dig +trace.
-const CMD = "$ nslookup example.com";
-const OUTPUT = [
-  "Server:   router.home",
-  "Address:  192.168.1.1",
-  " ",
-  "Non-authoritative answer:",
-  "Name:     example.com",
-  "Address:  104.20.23.154",
-  " ",
-  "$ dig +trace example.com      # Mac",
-  ".            IN  NS  a.root-servers.net.",
-  "com.         IN  NS  a.gtld-servers.net.",
-  "example.com. IN  A   104.20.23.154",
-];
-const CALLOUTS = [
-  { line: 0, at: 150, tag: "Server", text: "你的「查號台」（家裡路由器代問）" },
-  { line: 3, at: 200, tag: "Non-auth", text: "由查號台代答（剛查的或筆記本）" },
-  { line: 5, at: 250, tag: "Address", text: "這就是「門牌號碼」" },
-  { line: 8, at: 320, tag: "NS", text: "一層一層問：根 → com" },
-  { line: 10, at: 375, tag: "IN A", text: "DNS 主機給出「門牌號碼」" },
-];
-
-// ---------------------------------------------------------------------------
 // Sound
 // ---------------------------------------------------------------------------
 const SFX: Sfx[] = [
-  ...heroSounds({ hook: AT.hook, point: S0 + KEY_POINT.at, blocks: AT.build, end: AT.end }),
+  ...heroSounds({ hook: AT.hook, point: S0 + KEY_POINT.at, blocks: AT.end, end: AT.end }),
   { file: "click.wav", at: H0 + 52, volume: 0.6 }, // Enter
   { file: "pop.wav", at: H0 + 110, volume: 0.4 }, // where is it?
   { file: "pop.wav", at: S0 + on(T.letterIn), volume: 0.4 },
@@ -728,17 +696,16 @@ const SFX: Sfx[] = [
   { file: "alert.wav", at: S0 + on(T.fakeCard[0]), volume: 0.35 }, // fake answer
   { file: "alert.wav", at: S0 + on(T.cross), volume: 0.4 }, // no stamp
   { file: "success.wav", at: S0 + on(T.summary) + 10, volume: 0.4 },
-  { file: "confirm.wav", at: AT.build + 250, volume: 0.45 },
 ];
 
 export const DnsShort: React.FC = () => (
   <StoryShort
-    marks={{ hook: AT.hook, pin: S0 + T.askEnd, build: AT.build, end: AT.end }}
+    marks={{ hook: AT.hook, pin: S0 + T.askEnd, end: AT.end }}
     captions={CAPTIONS}
     music="dns-bgm.wav" // scripts/make-story-bgm.mjs, one groove without a break (synthesized, free to use)
     sfx={SFX}
     hero3d
-    cuts={<HeroCuts hook={AT.hook} blocks={AT.build} />}
+    cuts={<HeroCuts hook={AT.hook} blocks={AT.end} />}
   >
     <Sequence durationInFrames={LEN.intro}>
       <HeroOpener episode={2} title={"打網址，電腦怎麼知道\n要去「哪裡」？"} />
@@ -750,26 +717,6 @@ export const DnsShort: React.FC = () => (
       <Scene duration={LEN.stage} fadeOut={false}>
         <Stage />
       </Scene>
-    </Sequence>
-    <Sequence from={AT.build} durationInFrames={LEN.build + XFADE}>
-      <TerminalCallouts
-        duration={LEN.build + XFADE}
-        cmd={CMD}
-        output={OUTPUT}
-        callouts={CALLOUTS}
-        layout={{
-          inset: 40,
-          fontSize: 27,
-          lineHeight: 1.55,
-          pad: 26,
-          padY: [24, 30],
-          calloutTop: 1090,
-          calloutGap: 16,
-          calloutPadY: 20,
-          tagWidth: 150,
-          dimComments: false,
-        }}
-      />
     </Sequence>
     <Sequence from={AT.end}>
       <EndCard

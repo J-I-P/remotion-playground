@@ -4,7 +4,6 @@
 // Ask why (one letter lost on the way — how does the sender know?)
 // → Pin it down (the window stamps a receipt; no receipt before the timer
 //   runs out = send the same letter again)
-// → Build it (a Chinese card of a simplified real run: sent, sent again, receipt)
 // → end card. All timing is in frames at 30fps.
 //
 // Simplifications (kept on purpose, see the PR):
@@ -77,20 +76,9 @@ const LEN = {
   intro: HERO_OPENER_FRAMES,
   hook: 180 + LENS_IN,
   stage: T.summary + KEY_POINT.len + 270,
-  build: 600,
   end: 180,
 };
-// Build it, one screen per step: [name, length in frames].
-const BUILD = [
-  ["sent", 200], // first send, nobody received it
-  ["again", 190], // about 0.2 s later the same bytes go out again, received
-  ["receipt", 210], // the receipt: please send byte 101 next
-] as const;
-const BUILD_AT = BUILD.reduce<Record<string, number>>((acc, [name], i) => {
-  acc[name] = i === 0 ? 0 : acc[BUILD[i - 1][0]] + BUILD[i - 1][1];
-  return acc;
-}, {});
-const ORDER = ["intro", "hook", "stage", "build", "end"] as const;
+const ORDER = ["intro", "hook", "stage", "end"] as const;
 const { at: AT, total } = timeline(ORDER, LEN);
 export const ACK_FRAMES = total;
 
@@ -120,22 +108,7 @@ const CAPTIONS: Caption[] = [
   st(T.waitFrom, T.timeout, PIN, "電腦開始「計時」\n等不到回條"),
   st(T.timeout, T.resend[1], PIN, "時間到\n同一封信「再寄一次」"),
   st(T.resend[1], T.summary, PIN, "這次到了，回條也回來了\n所以檔案不會缺一塊"),
-  ...BUILD_CAPTIONS(),
 ];
-
-function BUILD_CAPTIONS(): Caption[] {
-  const b = (name: string, len: number, text: string): Caption => ({
-    from: AT.build + BUILD_AT[name],
-    to: AT.build + BUILD_AT[name] + len,
-    label: "// Build it",
-    text,
-  });
-  return [
-    b("sent", 200, "真的做一次\n寄出 100 個位元組，第一次掉了"),
-    b("again", 190, "等不到回條\n同一批資料再寄一次，收到了"),
-    b("receipt", 210, "回條回來了\n資料一個位元組都沒少"),
-  ];
-}
 
 // ---------------------------------------------------------------------------
 // Hook: the letter falls off halfway
@@ -361,7 +334,7 @@ const Stage: React.FC = () => {
 
 const SUMMARY = [
   { n: "1", title: "收到信，就回「回條」（ACK）", detail: "回條告訴寄信的人：這部分我收到了" },
-  { n: "2", title: "計時器到了還沒回條 → 重寄", detail: "同一封信再寄一次，不是寄新的" },
+  { n: "2", title: "計時器到了還沒回條 → 重寄", detail: "模擬實測：約 0.2 秒後，重寄同一封" },
   { n: "3", title: "所以檔案不會缺一塊", detail: "掉了的信會被補上" },
   { n: "4", title: "這集簡化：一次只寄一封", detail: "實際 TCP 可以一次寄很多封" },
 ];
@@ -421,76 +394,10 @@ const Summary: React.FC<{ frame: number }> = ({ frame }) => (
 );
 
 // ---------------------------------------------------------------------------
-// Build it. Three real runs (Linux 6.18, real kernel TCP on both ends) in
-// docs/evidence/AckShort/: the first packet with data is dropped on the way, the
-// kernel sends the same bytes 1-100 again after 0.205 s, and the receipt says
-// ack 101. Rerun the experiment before changing any number here.
-// ---------------------------------------------------------------------------
-// The screen is a Chinese card (no commands, no seq/ack, no English log).
-const RECORD = [
-  { tag: "①", text: "寄出第 1～100 個位元組", result: "沒收到", ok: false },
-  { tag: "②", text: "約 0.2 秒後重寄", result: "收到了", ok: true },
-  { tag: "③", text: "回條：下一個請寄第 101 個", result: "", ok: true },
-] as const;
-
-const ROWS_AT = BUILD.map(([name], i) => BUILD_AT[name] + (i ? 8 : 24));
-
-const RecordCard: React.FC = () => {
-  const f = useCurrentFrame();
-  const upTo = ROWS_AT.filter((at) => f >= at).length - 1;
-  return (
-    <Scene duration={LEN.build + XFADE}>
-      <div style={{ position: "absolute", top: 440, left: 60, right: 60 }}>
-        <div style={{ fontFamily: FONTS.body, fontWeight: 700, fontSize: 30, color: COLORS.accent, marginBottom: 22 }}>
-          簡化後的真實紀錄
-        </div>
-        <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
-          {RECORD.map((r, i) => {
-            if (i > upTo) return null;
-            const lit = i === upTo;
-            return (
-              <div
-                key={r.tag}
-                style={{
-                  opacity: fade(f, ROWS_AT[i], ROWS_AT[i] + 12) * (lit ? 1 : 0.6),
-                  display: "flex",
-                  alignItems: "center",
-                  gap: 24,
-                  padding: "34px 36px",
-                  borderRadius: 24,
-                  backgroundColor: COLORS.surface,
-                  border: `3px solid ${lit ? COLORS.accent : COLORS.border}`,
-                  fontFamily: FONTS.body,
-                  fontWeight: 700,
-                  color: COLORS.fg,
-                }}
-              >
-                <div style={{ fontSize: 46, color: COLORS.accent }}>{r.tag}</div>
-                <div style={{ fontSize: 40, flex: 1 }}>{r.text}</div>
-                {r.result ? (
-                  <div style={{ fontSize: 36, color: r.ok ? COLORS.accent : COLORS.muted }}>{r.result}</div>
-                ) : null}
-              </div>
-            );
-          })}
-        </div>
-      </div>
-      <Hero3D
-        x={540}
-        y={1330}
-        size={200}
-        opacity={fade(f, 50, 62)}
-        beats={[[0, "worried"], [ROWS_AT[1], "wonder"], [ROWS_AT[1] + 60, "sure"], [ROWS_AT[2] + 12, "happy"]]}
-      />
-    </Scene>
-  );
-};
-
-// ---------------------------------------------------------------------------
 // Sound
 // ---------------------------------------------------------------------------
 const SFX: Sfx[] = [
-  ...heroSounds({ hook: AT.hook, point: S0 + KEY_POINT.at, blocks: AT.build, end: AT.end }),
+  ...heroSounds({ hook: AT.hook, point: S0 + KEY_POINT.at, blocks: AT.end, end: AT.end }),
   { file: "click.wav", at: H0 + 24, volume: 0.6 }, // send
   { file: "alert.wav", at: H0 + 70, volume: 0.35 }, // lost
   { file: "pop.wav", at: S0 + 24, volume: 0.3 },
@@ -505,17 +412,16 @@ const SFX: Sfx[] = [
   { file: "pop.wav", at: S0 + KEY_POINT.on(T.stamp2), volume: 0.4 },
   { file: "success.wav", at: S0 + KEY_POINT.on(T.got2), volume: 0.45 },
   { file: "success.wav", at: S0 + KEY_POINT.on(T.summary + 10), volume: 0.4 },
-  { file: "confirm.wav", at: AT.build + BUILD_AT.receipt + 20, volume: 0.45 },
 ];
 
 export const AckShort: React.FC = () => (
   <StoryShort
-    marks={{ hook: AT.hook, pin: S0 + T.stamp1, build: AT.build, end: AT.end }}
+    marks={{ hook: AT.hook, pin: S0 + T.stamp1, end: AT.end }}
     captions={CAPTIONS}
     music="ack-bgm.wav" // scripts/make-story-bgm.mjs, synthesized, free to use
     sfx={SFX}
     hero3d
-    cuts={<HeroCuts hook={AT.hook} blocks={AT.build} />}
+    cuts={<HeroCuts hook={AT.hook} blocks={AT.end} />}
   >
     <Sequence durationInFrames={LEN.intro}>
       <HeroOpener episode={5} title={"網路抖了一下\n檔案為什麼沒缺一塊？"} />
@@ -527,9 +433,6 @@ export const AckShort: React.FC = () => (
       <Scene duration={LEN.stage} fadeOut={false}>
         <Stage />
       </Scene>
-    </Sequence>
-    <Sequence from={AT.build} durationInFrames={LEN.build + XFADE}>
-      <RecordCard />
     </Sequence>
     <Sequence from={AT.end}>
       <EndCard
