@@ -227,7 +227,7 @@ const TERMS: [string, string, string, string][] = [
   ["why-18", "why-21", "單程時間", "封包走一趟要多久"],
   ["tricks-02", "tricks-06", "單程時間", "封包走一趟要多久"],
   ["tricks-09", "tricks-19", "單程時間", "封包走一趟要多久"],
-  ["home-11", "home-14", "SQM", "路由器的智慧佇列管理"],
+  ["yield-16", "yield-16", "單程時間", "封包走一趟要多久"],
 ];
 export const TermTag: React.FC<{ f: number }> = ({ f }) => {
   const t = TERMS.map(([a, b, word, means]) => ({ from: lineAt(a).from, to: lineAt(b).to, word, means })).find((x) => f >= x.from && f < x.to);

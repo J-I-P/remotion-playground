@@ -231,21 +231,22 @@ const Versus: React.FC<{ f: number; since: number; name: string; rules: Rules; w
   </>
 );
 
-const Cart: React.FC<{ x: number; y: number; full?: boolean; face?: string }> = ({ x, y, full = false, face = "・ω・" }) => (
-  <g transform={`translate(${x} ${y})`}>
-    <circle cx={-86} cy={-20} r={46} fill={full ? BLUE : ORANGE} />
-    <text x={-86} y={-10} textAnchor="middle" fontSize={34} fontFamily="'Noto Sans JP'" fill={COLORS.bg}>{face}</text>
-    {full ? (
-      <>
-        {Array.from({ length: 9 }, (_, i) => <rect key={i} x={-30 + (i % 3) * 38} y={-26 - Math.floor(i / 3) * 36} width={34} height={32} rx={5} fill={i % 2 ? BLUE : FG} />)}
-        <path d="M-44 -30 L-34 20 H88 L98 -30" fill="none" stroke={FG} strokeWidth={8} strokeLinejoin="round" />
-        <circle cx={-14} cy={40} r={11} fill={FG} /><circle cx={68} cy={40} r={11} fill={FG} />
-      </>
-    ) : (
-      <path d="M-22 26 V-14 Q-22 -26 -12 -30 V-46 H8 V-30 Q18 -26 18 -14 V26 Z" fill={FG} />
-    )}
-  </g>
-);
+// Seen from above: a jammed lane, and the bus lane beside it.
+const Street: React.FC<{ f: number; open: number; go: number }> = ({ f, open, go }) => {
+  const crawl = (f * 0.5) % 190;
+  const bus = -300 + ((f - go) * 14) % 2500;
+  return (
+    <Svg>
+      <rect x={0} y={250} width={1920} height={170} fill="rgba(255,255,255,0.08)" />
+      <rect x={0} y={430} width={1920} height={170} fill={`rgba(255,106,0,${0.16 * open})`} />
+      <path d="M0 425 H1920" stroke={open > 0.5 ? ORANGE : SOFT} strokeWidth={8} strokeDasharray={open > 0.5 ? undefined : "50 40"} />
+      {Array.from({ length: 12 }, (_, i) => (
+        <g key={i} transform={`translate(${i * 190 - 190 + crawl} 290)`}><rect width={158} height={90} rx={24} fill={BLUE} /><rect x={92} y={12} width={30} height={66} rx={8} fill={COLORS.bg} /><rect x={24} y={14} width={20} height={62} rx={6} fill={COLORS.bg} opacity={0.6} /></g>
+      ))}
+      {f >= go && <g transform={`translate(${bus} 462)`}><rect width={280} height={106} rx={18} fill={ORANGE} /><rect x={226} y={14} width={32} height={78} rx={8} fill={COLORS.bg} />{[0, 1, 2].map((i) => <rect key={i} x={24 + i * 64} y={36} width={46} height={34} rx={6} fill={COLORS.bg} opacity={0.75} />)}</g>}
+    </Svg>
+  );
+};
 
 export const Tricks: React.FC = () => {
   const { f, on, part, len } = useChapter("tricks");
@@ -305,18 +306,11 @@ export const Tricks: React.FC = () => {
         <Source>實測：每種設定三輪的中間值。路的畫面是示意</Source>
       </Show>
       <Show f={f} a={on(11)} b={on(12)}>
-        <div style={{ position: "absolute", inset: 0, transformOrigin: "1060px 480px", transform: "scale(1.2)" }}>
-        <Svg>
-          <rect x={1330} y={300} width={300} height={110} rx={16} fill={COLORS.surface} stroke={BLUE} strokeWidth={5} />
-          <g opacity={open}><rect x={1330} y={600} width={300} height={110} rx={16} fill={COLORS.surface} stroke={ORANGE} strokeWidth={5} /></g>
-          <Cart x={1180} y={370} full face="-ω-" />
-          <Cart x={890} y={370} full />
-          <g transform={`translate(${kf(f, [[on(11, 0.4), 0], [on(11, 0.55), 560], [on(11, 0.9), 560], [on(11), 0]].sort((p, q) => p[0] - q[0]) as [number, number][])} ${300 * prog(f, [on(11, 0.4), on(11, 0.52)])})`}><Cart x={640} y={370} face={f > on(11, 0.55) ? "・∀・" : "・﹏・"} /><text x={620} y={480} textAnchor="middle" fontSize={40} fontWeight={700} fontFamily="'Noto Sans TC'" fill={ORANGE} opacity={fade(f, part(11, 1), part(11, 1) + 10)}>只買一瓶水</text></g>
-        </Svg>
-        <T x={1480} y={326} size={40} align="center">結帳</T>
-        <T x={1480} y={626} size={40} align="center" color={ORANGE} opacity={open}>結帳</T>
-        <T x={1130} y={190} size={40} align="center" color={BLUE}>堆滿的推車</T>
-        </div>
+        <Street f={f} open={open} go={on(11, 0.18)} />
+        <T x={960} y={170} size={44} align="center" color={BLUE}>塞滿的車道</T>
+        <T x={960} y={615} size={44} align="center" color={ORANGE} opacity={open}>公車專用道</T>
+        <T x={960} y={720} size={60} align="center" opacity={fade(f, part(11, 2), part(11, 2) + 10)}>打開網頁：2.1 秒，變回 0.17 秒</T>
+        {f >= part(11, 2) && <Source>實測三輪的中間值</Source>}
       </Show>
       <Show f={f} a={on(12)} b={on(13)}>
         <Road split shot={at(conn, f - on(12) + WARM)} gateLabel="輪流放行">

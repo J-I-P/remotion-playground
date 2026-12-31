@@ -1,17 +1,25 @@
 Issue #61
 有人上傳，視訊為什麼就卡？｜塞車時，慢在排隊
 
-視訊講到一半卡住，打開測速，數字卻很正常。那慢的到底是什麼？
+視訊講到一半，對方說你的畫面停住了。打開測速，數字卻很正常。那你的畫面卡在哪裡？
 
-這支影片在電腦裡模擬一條家用網路，一邊跑視訊、一邊上傳大檔案，一步一步找出原因，再實測三種做法，最後教你怎麼量自己家的網路。不需要任何網路背景，每個詞出現時都會說明。
+這支影片讓兩個真的 Chrome 瀏覽器通視訊，走過一條電腦模擬的塞車的路。結果有點意外：畫面停住，不只是因為排隊，是視訊看到塞車，就自己讓了路。
 
-0:00 視訊卡住了，測速卻正常
+接著實測三種做法，再把條件弄難，看看每一種會在什麼時候失效。最後教你怎麼量自己家的網路。不需要任何網路背景，每個詞出現時都會說明。
+
+0:00 對方說：你的畫面停住了
 0:36 抓出原因
-3:05 為什麼會塞
-6:22 實測三招
-9:08 你家怎麼修
+3:05 視訊自己讓路
+5:12 網頁也慢
+6:06 為什麼會塞
+9:28 實測三招
+12:19 什麼時候失效
+14:50 你家怎麼量
 
-實測條件：電腦模擬的網路，每秒 10 Mb、單程約 21 毫秒，每種設定跑三輪取中間值。視訊是固定速率的模擬，「最多排 500 個封包」是刻意排得很長的實驗設定，不代表你家的設備。分開排是簡化版，真實設備的做法更細。
+實測條件：電腦模擬的網路，每秒 10 Mb、單程約 20 毫秒。固定速率的視訊和網頁每種設定跑 3 輪，真的 Chrome 視訊每種跑 5 輪，取中間值。量的是送出去的畫面，只測了 Chrome，別的視訊軟體可能不同。「最多排 500 個封包」是刻意排得很長的設定，不代表你家的設備。分開排是簡化版，真實設備的做法更細。
+
+完整數據和程式
+https://github.com/J-I-P/remotion-playground/tree/main/docs/evidence/UploadCallLong
 
 參考資料：
 FCC 第 13 次固網寬頻實測報告（2022 年量測）
@@ -20,5 +28,19 @@ Comcast 自行發表的數據機比較（2020 年資料，未經同儕審查）
 https://arxiv.org/abs/2107.13968
 ITU-T G.114 單程延遲建議
 https://www.itu.int/rec/T-REC-G.114-200305-I
+視訊怎麼看路況、調整速率（WebRTC 的草案）
+https://datatracker.ietf.org/doc/html/draft-ietf-rmcat-gcc-02
+RFC 8290：FQ-CoDel，分開排的一種做法
+https://www.rfc-editor.org/rfc/rfc8290.html
+tc-cake 說明文件
+https://man7.org/linux/man-pages/man8/tc-cake.8.html
+
+延伸觀看（同一個主題，別人的講法）：
+Techquickie：Home Internet Connections Are Unfair! (Bufferbloat)
+https://www.youtube.com/watch?v=UICh3ScfNWI
+LinuxCloudHacks：Your Internet Is Fast. So Why Does It Lag?
+https://www.youtube.com/watch?v=Wa2wswPGljQ
+BTW Media：Why Video Calls Lag When You Upload Files
+https://www.youtube.com/watch?v=pgk8vILejyE
 
 #YPinLab #網路原理 #視訊會議 #延遲 #bufferbloat

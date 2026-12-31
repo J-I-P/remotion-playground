@@ -52,6 +52,12 @@
 - `limited` 事先知道頻寬是多少。真實網路的頻寬會變，不一定設得準。
 - 頻寬加倍而隊伍上限不變時，排滿所需的時間本來就減半，不能推論升級一定有用或沒用。
 
+## 後來加做的實驗
+
+- `web/`：上傳塞住時打開網頁要多久
+- `call/README.md`：實驗 A，兩個真的 Chrome 通視訊，畫面會不會停住
+- `LIMITS.md`：實驗 B、C、D，三招什麼時候會失效
+
 ## 檔案
 
 - `video_<設定>_<輪>.csv`：每個視訊封包的寄出時間和單程毫秒，空白是沒送到
@@ -63,3 +69,7 @@
 sudo python3 docs/evidence/UploadCallLong/run_experiment.py --quick   # 約 1 分鐘，只確認能跑
 sudo python3 docs/evidence/UploadCallLong/run_experiment.py           # 約 8 分鐘，正式結果
 ```
+
+## 真的視訊（2026-12-31 補）
+
+上面的視訊是固定速率的模擬。改用真的 Chrome 視訊的實驗另外記錄：[call/README.md](call/README.md)（畫面會不會停住）、[LIMITS.md](LIMITS.md)（三招什麼時候會失效）。

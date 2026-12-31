@@ -31,6 +31,17 @@ def main():
         queue = {round(float(r["t"]) * 10): int(r["queue_max"]) for r in rows(HERE / f"{folder}road_{run}_1.csv")}
         pts = [[k / 10, round(statistics.median(v)), queue.get(k, 0)] for k, v in sorted(bins.items())]
         out.append(f"export const {name}: [number, number, number][] = {json.dumps(pts, separators=(',', ':'))};")
+    # The real call, round 3 (the one with the longest stop). Upload from 15 s to 45 s.
+    frames = [[int(r["shown_ms"]), int(r["n"])] for r in rows(HERE / "call/frames_long500_3.csv")]
+    out.append("// The real call, round 3: [ms, number of the frame shown from then on]. The upload runs from 15,000 to 45,000.")
+    out.append(f"export const CALL_FRAMES: [number, number][] = {json.dumps([x for x in frames if x[0] > 9000], separators=(',', ':'))};")
+    wants = {}
+    for r in rows(HERE / "call/stats_long500_3.csv"):
+        if r["target_bps"]:
+            wants.setdefault(int(float(r["ms"]) // 500), []).append(float(r["target_bps"]) / 1e6)
+    pts = [[k / 2, round(statistics.median(v), 3)] for k, v in sorted(wants.items()) if k >= 18]
+    out.append("// Same round: [seconds, how much the browser wanted to send for the video, in Mb a second], every 0.5 s.")
+    out.append(f"export const CALL_WANTS: [number, number][] = {json.dumps(pts, separators=(',', ':'))};")
     OUT.write_text("\n".join(out) + "\n")
 
 
