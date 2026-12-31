@@ -1,5 +1,5 @@
 // What every 3D-hero episode does the same way: the two scene changes (the
-// lens after the opener, the blocks into Build it), the key point card that
+// lens after the opener, the blocks out of the story), the key point card that
 // pauses the story, and the sounds that go with them.
 import { AbsoluteFill, Sequence, useCurrentFrame } from "remotion";
 import { BrandBackground } from "../../brand/BrandBackground";
@@ -48,23 +48,25 @@ const KeyPointCard: React.FC<{ end: number; text: string; act?: PointAct }> = ({
   );
 };
 
-// For <StoryShort cuts>. `hook` and `build` are the frames where those parts start.
-export const HeroCuts: React.FC<{ hook: number; build: number }> = ({ hook, build }) => (
+// For <StoryShort cuts>. `hook` is where the story starts. `blocks` is where the
+// next scene after the summary starts, usually the end card.
+export const HeroCuts: React.FC<{ hook: number; blocks: number }> = ({ hook, blocks: next }) => (
   <>
     <Sequence from={hook - lens.cut} durationInFrames={lens.frames}>
       <LensGlass {...OPENER_HERO} />
     </Sequence>
-    <Sequence from={build - blocks.cut} durationInFrames={blocks.frames}>
+    <Sequence from={next - blocks.cut} durationInFrames={blocks.frames}>
       <blocks.Piece />
     </Sequence>
   </>
 );
 
 // `point` is the frame where the key point card starts.
-export const heroSounds = (at: { hook: number; point: number; build: number; end: number }): Sfx[] => [
+export const heroSounds = (at: { hook: number; point: number; blocks: number; end: number }): Sfx[] => [
   { ...OPENER_SOUND, length: 60 },
   { file: lens.sound, at: at.hook - lens.cut, volume: 0.6, length: 78 },
   { file: "point.wav", at: at.point + 6, volume: 0.6, length: 54 },
-  { file: blocks.sound, at: at.build - blocks.cut, volume: 0.6, length: 72 },
-  { file: "end.wav", at: at.end + 6, volume: 0.6, length: 120 },
+  { file: blocks.sound, at: at.blocks - blocks.cut, volume: 0.6, length: 72 },
+  // let the blocks finish first when they lead straight into the end card
+  { file: "end.wav", at: at.end + (at.blocks === at.end ? 30 : 6), volume: 0.6, length: 120 },
 ];

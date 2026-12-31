@@ -471,7 +471,7 @@ const Summary: React.FC<{ frame: number }> = ({ frame }) => (
 // ---------------------------------------------------------------------------
 const stageAt = (t: number) => S0 + Math.round(KEY_POINT.on(t));
 const SFX: Sfx[] = [
-  ...heroSounds({ hook: AT.hook, point: S0 + KEY_POINT.at, build: AT.build, end: AT.end }),
+  ...heroSounds({ hook: AT.hook, point: S0 + KEY_POINT.at, blocks: AT.build, end: AT.end }),
   { file: "click.wav", at: H0 + 36, volume: 0.45 },
   { file: "alert.wav", at: H0 + 150, volume: 0.35 },
   { file: "click.wav", at: stageAt(36), volume: 0.45 },
@@ -494,7 +494,7 @@ export const OrderShort: React.FC = () => (
     music="order-bgm.wav" // scripts/make-story-bgm.mjs, synthesized, free to use
     sfx={SFX}
     hero3d
-    cuts={<HeroCuts hook={AT.hook} build={AT.build} />}
+    cuts={<HeroCuts hook={AT.hook} blocks={AT.build} />}
   >
     <Sequence durationInFrames={LEN.intro}>
       <HeroOpener episode={8} title={"信的順序亂了\n照片為什麼「沒拼錯」？"} />

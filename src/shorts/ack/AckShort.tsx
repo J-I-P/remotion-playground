@@ -490,7 +490,7 @@ const RecordCard: React.FC = () => {
 // Sound
 // ---------------------------------------------------------------------------
 const SFX: Sfx[] = [
-  ...heroSounds({ hook: AT.hook, point: S0 + KEY_POINT.at, build: AT.build, end: AT.end }),
+  ...heroSounds({ hook: AT.hook, point: S0 + KEY_POINT.at, blocks: AT.build, end: AT.end }),
   { file: "click.wav", at: H0 + 24, volume: 0.6 }, // send
   { file: "alert.wav", at: H0 + 70, volume: 0.35 }, // lost
   { file: "pop.wav", at: S0 + 24, volume: 0.3 },
@@ -515,7 +515,7 @@ export const AckShort: React.FC = () => (
     music="ack-bgm.wav" // scripts/make-story-bgm.mjs, synthesized, free to use
     sfx={SFX}
     hero3d
-    cuts={<HeroCuts hook={AT.hook} build={AT.build} />}
+    cuts={<HeroCuts hook={AT.hook} blocks={AT.build} />}
   >
     <Sequence durationInFrames={LEN.intro}>
       <HeroOpener episode={5} title={"網路抖了一下\n檔案為什麼沒缺一塊？"} />
