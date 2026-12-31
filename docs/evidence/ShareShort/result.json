@@ -1,0 +1,59 @@
+{
+ "runs": [
+  {
+   "local_is_private": true,
+   "local_port": 59385,
+   "seen": [
+    {
+     "address_changed": true,
+     "seen_is_private": false,
+     "port": 59385,
+     "port_changed": false
+    },
+    {
+     "address_changed": true,
+     "seen_is_private": false,
+     "port": 59385,
+     "port_changed": false
+    }
+   ]
+  },
+  {
+   "local_is_private": true,
+   "local_port": 50230,
+   "seen": [
+    {
+     "address_changed": true,
+     "seen_is_private": false,
+     "port": 50230,
+     "port_changed": false
+    },
+    {
+     "address_changed": true,
+     "seen_is_private": false,
+     "port": 50230,
+     "port_changed": false
+    }
+   ]
+  },
+  {
+   "local_is_private": true,
+   "local_port": 50082,
+   "seen": [
+    {
+     "address_changed": true,
+     "seen_is_private": false,
+     "port": 50082,
+     "port_changed": false
+    },
+    {
+     "address_changed": true,
+     "seen_is_private": false,
+     "port": 50082,
+     "port_changed": false
+    }
+   ]
+  }
+ ],
+ "different_outside_addresses": 1
+}

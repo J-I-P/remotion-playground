@@ -1,12 +1,11 @@
-// The home of this episode: you and the TV behind one router, a website outside, the
-// letters between them, and the table the router keeps.
+// The cast of this episode: you and some strangers behind one address, a website outside,
+// and the letters between them.
 import { BRAND, COLORS, FONTS } from "../../brand/tokens";
 import { fade, inside, pop, prog } from "../../story/anim";
 import { At } from "../../story/cast";
 
-export const HOME = { you: "192.168.1.10", tv: "192.168.1.20", shared: "203.0.113.7" }; // the last one is reserved for examples
+export const HOME = { you: "192.168.1.10", shared: "203.0.113.7" }; // the last one is reserved for examples
 export const YOU = { x: 190, y: 810 };
-export const TV = { x: 190, y: 1060 };
 export const ROUTER = { x: 550, y: 920 };
 export const WEB = { x: 890, y: 920 };
 const LANE = 550; // letters travel above everyone
@@ -20,14 +19,6 @@ export const Name: React.FC<{ x: number; y: number; name: string; address?: stri
       {address && <div style={{ fontFamily: FONTS.mono, fontSize: 32, color: accent ? COLORS.accent : BRAND.slateLight, transform: `scale(${scale})` }}>{address}</div>}
     </div>
   </At>
-);
-
-export const Tv: React.FC<{ x: number; y: number }> = ({ x, y }) => (
-  <svg width={170} height={130} viewBox="0 0 170 130" style={{ position: "absolute", left: x - 85, top: y - 65 }}>
-    <rect x={6} y={6} width={158} height={98} rx={14} fill={COLORS.surface} stroke={BRAND.slateLight} strokeWidth={7} />
-    <path d="M72 36 L104 55 L72 74 Z" fill={BRAND.slateLight} />
-    <path d="M50 124 H120" stroke={BRAND.slateLight} strokeWidth={8} strokeLinecap="round" />
-  </svg>
 );
 
 export const Router: React.FC = () => (
@@ -47,7 +38,7 @@ export const Web: React.FC = () => (
   </svg>
 );
 
-// A letter: who it is from (or to), and its number. `moves` are [from, to, x].
+// A letter: who it is from. `moves` are [from, to, x].
 export type Mail = {
   id: string;
   from: number;
@@ -59,8 +50,6 @@ export type Mail = {
   drop?: number; // thrown away at this frame
   label: string;
   reads: [number, string][]; // the address, from a frame on
-  number: string;
-  numberAt: number;
 };
 
 export const Letter: React.FC<{ f: number; mail: Mail }> = ({ f, mail: m }) => {
@@ -80,15 +69,12 @@ export const Letter: React.FC<{ f: number; mail: Mail }> = ({ f, mail: m }) => {
   const flip = since < 8 ? 0.6 + since * 0.05 : 1;
   return (
     <At x={x} y={y + (lost ? (f - m.drop!) * 1.5 : 0)} scale={(0.35 + 0.65 * up) * (1 - 0.65 * p) * flip} opacity={lost ? 1 - fade(f, m.drop! + 22, m.drop! + 40) : 1 - fade(f, m.to - 8, m.to)}>
-      <div style={{ position: "relative", width: 306, height: 176, boxSizing: "border-box", borderRadius: 20, backgroundColor: BRAND.paper, border: `7px solid ${since < 40 || lost ? COLORS.accent : BRAND.slateLight}`, padding: "12px 18px", color: BRAND.navy, ...text }}>
+      <div style={{ position: "relative", width: 306, height: 124, boxSizing: "border-box", borderRadius: 20, backgroundColor: BRAND.paper, border: `7px solid ${since < 40 || lost ? COLORS.accent : BRAND.slateLight}`, padding: "12px 18px", color: BRAND.navy, ...text }}>
         <div style={{ fontSize: 30, color: BRAND.slate }}>{m.label}</div>
         <div style={{ fontFamily: FONTS.mono, fontSize: 34 }}>{change[1]}</div>
-        {f >= m.numberAt && (
-          <div style={{ marginTop: 6, display: "inline-block", padding: "0 14px", borderRadius: 10, backgroundColor: COLORS.accent, color: COLORS.onAccent, fontSize: 32, transform: `scale(${pop(f, m.numberAt)})`, transformOrigin: "0 50%" }}>號碼 {m.number}</div>
-        )}
         {lost && (
-          <svg width={292} height={162} viewBox="0 0 292 162" style={{ position: "absolute", inset: 0 }}>
-            <path d="M96 31 L196 131 M196 31 L96 131" stroke={COLORS.accent} strokeWidth={22} strokeLinecap="round" />
+          <svg width={292} height={110} viewBox="0 0 292 110" style={{ position: "absolute", inset: 0 }}>
+            <path d="M106 12 L186 98 M186 12 L106 98" stroke={COLORS.accent} strokeWidth={22} strokeLinecap="round" />
           </svg>
         )}
       </div>
@@ -96,26 +82,50 @@ export const Letter: React.FC<{ f: number; mail: Mail }> = ({ f, mail: m }) => {
   );
 };
 
-// What the router remembers.
-export const Table: React.FC<{ f: number; at: number; rows: { at: number; number: string; who: string; address: string }[]; hot?: string }> = ({ f, at, rows, hot }) => (
-  <div style={{ position: "absolute", left: 90, top: 1245, width: 900, boxSizing: "border-box", borderRadius: 24, border: `5px solid ${BRAND.slate}`, backgroundColor: COLORS.surface, padding: "14px 26px", opacity: fade(f, at, at + 10), color: COLORS.fg, ...text }}>
-    <div style={{ display: "flex", fontSize: 34, color: BRAND.slateLight }}>
-      <span style={{ width: 260 }}>號碼</span>
-      <span>路由器記得：轉給誰</span>
-    </div>
-    {[0, 1].map((i) => {
-      const r = rows[i];
-      const on = r && f >= r.at;
+// The strangers who share the address. One of them never stops; `blocked` greys them all.
+export const CROWD = [0, 1, 2, 3, 4, 5].map((i) => ({ x: 95 + (i % 3) * 95, y: 1100 + Math.floor(i / 3) * 105 }));
+export const BAD = CROWD[4];
+export const Crowd: React.FC<{ f: number; at: number; badAt: number; blocked: boolean }> = ({ f, at, badAt, blocked }) => (
+  <svg width={1080} height={1920} style={{ position: "absolute" }}>
+    {CROWD.map((c, i) => {
+      const bad = c === BAD && f >= badAt;
       return (
-        <div key={i} style={{ display: "flex", alignItems: "center", height: 72, marginTop: 8, padding: "0 16px", marginLeft: -16, marginRight: -16, borderRadius: 14, fontSize: 42, backgroundColor: on && hot === r.number ? COLORS.accent : "transparent", color: on && hot === r.number ? COLORS.onAccent : COLORS.fg }}>
-          {on && (
-            <>
-              <span style={{ width: 260, fontFamily: FONTS.mono, opacity: fade(f, r.at, r.at + 8) }}>{r.number}</span>
-              <span style={{ opacity: fade(f, r.at + 6, r.at + 14) }}>{r.who}　<span style={{ fontFamily: FONTS.mono, fontSize: 36 }}>{r.address}</span></span>
-            </>
-          )}
-        </div>
+        <g key={i} transform={`translate(${c.x + (bad ? 5 * Math.sin(f * 1.9) : 0)} ${c.y}) scale(${pop(f, at + i * 5)})`}>
+          <circle r={36} fill={bad ? "#FF6B6B" : BRAND.slateLight} opacity={blocked && !bad ? 0.45 : 1} />
+          <circle cx={-11} cy={-4} r={5} fill={BRAND.navy} />
+          <circle cx={13} cy={-4} r={5} fill={BRAND.navy} />
+          {bad && <path d="M-20 -17 L-5 -10 M22 -17 L7 -10" stroke={BRAND.navy} strokeWidth={5} strokeLinecap="round" />}
+        </g>
       );
     })}
+  </svg>
+);
+
+// A stream of small letters from the one who never stops.
+export const Flood: React.FC<{ f: number; from: number; to: number }> = ({ f, from, to }) => (
+  <svg width={1080} height={1920} style={{ position: "absolute" }}>
+    {Array.from({ length: Math.ceil((to - from) / 5) }, (_, i) => {
+      const t = f - from - i * 5;
+      if (t < 0 || t > 36) return null;
+      const a = prog(t, [0, 16]);
+      const b = prog(t, [16, 36]);
+      // under the others, up beside the router's name, then on to the website
+      const x = BAD.x + 60 + (ROUTER.x + 185 - BAD.x - 60) * a + (WEB.x - 100 - ROUTER.x - 160) * b;
+      const y = BAD.y + (ROUTER.y + 25 - BAD.y) * a ** 6;
+      return (
+        <g key={i} transform={`translate(${x} ${y})`} opacity={1 - fade(t, 30, 36)}>
+          <rect x={-29} y={-20} width={58} height={40} rx={7} fill={BRAND.paper} stroke="#FF6B6B" strokeWidth={5} />
+          <path d="M-26 -16 L0 5 L26 -16" fill="none" stroke="#FF6B6B" strokeWidth={5} />
+        </g>
+      );
+    })}
+  </svg>
+);
+
+// What the website says. The tail points down at it.
+export const Bubble: React.FC<{ text: string }> = ({ text: words }) => (
+  <div style={{ position: "relative", padding: "18px 30px", borderRadius: 24, backgroundColor: BRAND.paper, color: BRAND.navy, fontSize: 42, ...text }}>
+    {words}
+    <div style={{ position: "absolute", right: 80, bottom: -20, borderLeft: "18px solid transparent", borderRight: "18px solid transparent", borderTop: `22px solid ${BRAND.paper}` }} />
   </div>
 );
