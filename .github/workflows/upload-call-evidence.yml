@@ -1,0 +1,28 @@
+# 暫時的：在 Linux 上跑 UploadCallLong 實驗 B、C、D，跑完會移除。
+name: UploadCallLong evidence
+on:
+  push:
+    branches: [claude/upload-call-real]
+    paths: [docs/evidence/UploadCallLong/run_limits.py, .github/workflows/upload-call-evidence.yml]
+permissions:
+  contents: read
+jobs:
+  round:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        exp: [B, C, D]
+        n: [1]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: sudo modprobe -a tcp_cubic tun || true
+      - run: sudo python3 docs/evidence/UploadCallLong/run_limits.py --exp ${{ matrix.exp }} --round ${{ matrix.n }} --quick
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ${{ matrix.exp }}-${{ matrix.n }}
+          path: docs/evidence/UploadCallLong/limits_*
