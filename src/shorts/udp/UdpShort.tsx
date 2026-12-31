@@ -436,7 +436,7 @@ const Summary: React.FC<{ frame: number }> = ({ frame }) => (
 // ---------------------------------------------------------------------------
 const stageAt = (t: number) => S0 + Math.round(KEY_POINT.on(t));
 const SFX: Sfx[] = [
-  ...heroSounds({ hook: AT.hook, point: S0 + KEY_POINT.at, build: AT.build, end: AT.end }),
+  ...heroSounds({ hook: AT.hook, point: S0 + KEY_POINT.at, blocks: AT.build, end: AT.end }),
   { file: "alert.wav", at: H0 + FREEZE[0] + 4, volume: 0.35 },
   { file: "pop.wav", at: H0 + FREEZE[1] + 6, volume: 0.45 },
   ...[1, 2, 3, 4, 5].map((n) => ({ file: "click.wav", at: stageAt(sentAt(WAITS, n)), volume: 0.3 })),
@@ -459,7 +459,7 @@ export const UdpShort: React.FC = () => (
     music="udp-bgm.wav" // scripts/make-story-bgm.mjs, synthesized, free to use
     sfx={SFX}
     hero3d
-    cuts={<HeroCuts hook={AT.hook} build={AT.build} />}
+    cuts={<HeroCuts hook={AT.hook} blocks={AT.build} />}
   >
     <Sequence durationInFrames={LEN.intro}>
       <HeroOpener episode={9} title={"視訊卡了一下\n漏掉的為什麼「不補」？"} />

@@ -4,14 +4,21 @@ Shared pieces for the "Ask why" story Shorts (1080×1920, 30fps).
 Each episode lives in `src/shorts/<episode>/` and only writes its own
 stage (characters moving through the story), captions and timing.
 
+A short goes opener → Ask why → Pin it down → summary → end card. It has no
+Build it part: trying things out step by step belongs to the long films. Still
+measure to check the facts. At most one measured number goes into the story,
+marked as a simulation, and the data stays in `docs/evidence/<ID>/`. The replay
+scenes of earlier episodes are kept as `src/shorts/<episode>/Replay.tsx` and
+play as `<ID>-Replay` in the `Replays` folder of the studio, ready for a long film.
+
 | File | What it gives you |
 | --- | --- |
-| `StoryShort.tsx` | The frame: background, captions, top bar, Ask / Pin / Build progress, tagline, music, SFX. Pass `marks` (hook, pin, build, end frames) and the scenes as children. |
+| `StoryShort.tsx` | The frame: background, captions, top bar, Ask / Pin progress, tagline, music, SFX. Pass `marks` (hook, pin, end frames) and the scenes as children. |
 | `EpisodeOpener.tsx` | ~2s channel opener: dot + `ASK WHY #0X` + question + logo. `OPENER_FRAMES` is its length. |
 | `Captions.tsx` | `StoryCaptions` and `Highlighted`: words in 「」 turn orange. |
-| `TerminalCallouts.tsx` | Build it: typed command, output line by line, callout cards that light up their line. `layout` tweaks spacing. |
+| `TerminalCallouts.tsx` | For long films: typed command, output line by line, callout cards that light up their line. `layout` tweaks spacing. |
 | `EndCard.tsx` | Logo, one-line answer, chips, comment CTA. |
-| `cards.tsx` | `Tag` (a short label) and `SummaryList` (the numbered cards before Build it). |
+| `cards.tsx` | `Tag` (a short label) and `SummaryList` (the numbered cards before the end card). |
 | `cast.tsx` | Hero (orange dot), Bystander (slate dot), Shop, At (place by center). |
 | `hero3d/` | The 3D hero for new episodes (three.js). See below. |
 | `anim.ts` | `kf`, `pop`, `fade`, `prog`, `lerp`, `along`, `timeline`. |
@@ -44,9 +51,9 @@ things. The 2D `Hero` in `cast.tsx` is only for older branches.
 | `LensGlass` (`hero3d/transitions.tsx`) | The cut after the opener: its glass grows and opens onto the first scene. Uses the timing and sound of `TRANSITIONS.lens`. |
 | `episode.tsx` (`hero3d/`) | What each episode repeats: `HeroCuts` (both scene changes), `holdFor` + `KeyPoint` (pause the story for a key point card) and `heroSounds`. |
 | `HeroIris` (`hero3d/opener.tsx`) | The other way out of the opener (`exit="iris"`): he jumps at the camera. |
-| `<StoryShort hero3d />` | Top bar where he walks Ask → Pin → Build. Replaces the clock and the bottom bar. |
+| `<StoryShort hero3d />` | Top bar where he walks Ask → Pin. Replaces the clock and the bottom bar. |
 | `<EpisodeOpener hero3d />` | The earlier opener: rolls in and asks the question. |
-| `TRANSITIONS` (`hero3d/transitions.tsx`) | Scene changes: `blind`, `lens`, `blocks`. Use very few: the lens after the opener and the blocks into Build it are enough for an episode; let the rest fade or stay on the same stage. Start each one `cut` frames before the scenes switch, for `frames`, with its `sound`. |
+| `TRANSITIONS` (`hero3d/transitions.tsx`) | Scene changes: `blind`, `lens`, `blocks`. Use very few: the lens after the opener and the blocks into the end card are enough for an episode; let the rest fade or stay on the same stage. Start each one `cut` frames before the scenes switch, for `frames`, with its `sound`. |
 | `HeroWipe` | The earlier scene change; new episodes use `TRANSITIONS`. Start it `WIPE_CUT` frames before the cut, for `WIPE_FRAMES`. |
 | `HeroCarry` | Hops from A to B with anything on its head (a letter, a key…). |
 | `HeroWaiting` | Waiting or stuck: a loading ring while it melts. |
