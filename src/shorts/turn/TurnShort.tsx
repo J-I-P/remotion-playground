@@ -3,8 +3,7 @@
 // packet out at a time and cannot tell which one is urgent.
 // Ask why (one line, first come first served; nothing says who is urgent; only the
 // addresses show) → Pin it down (a line per conversation, take turns, the short line
-// is served at once, the line that waits too long loses one) → Build it (measured with
-// the Linux kernel's fq_codel) → end card. All timing is in frames at 30fps.
+// is served at once, the line that waits too long loses one) → end card. All timing is in frames at 30fps.
 //
 // Simplifications (kept on purpose, see the PR):
 // - one line per app here. The real one sorts by addresses, ports and protocol, so one
@@ -25,7 +24,6 @@ import type { Mood } from "../../story/hero3d/model";
 import { HERO_OPENER_FRAMES, HeroOpener } from "../../story/hero3d/opener";
 import { type Sfx, StoryShort } from "../../story/StoryShort";
 import { Scene } from "../parts";
-import { REPLAY, Replay } from "./Replay";
 import { Bit, KINDS, Router, simulate } from "./router";
 
 // Beats inside the stage (frames from the start of the stage scene).
@@ -51,10 +49,9 @@ const LEN = {
   intro: HERO_OPENER_FRAMES,
   hook: 215 + LENS_IN,
   stage: T.summary + KEY_POINT.len + 235,
-  build: REPLAY.len,
   end: 180,
 };
-const { at: AT, total } = timeline(["intro", "hook", "stage", "build", "end"] as const, LEN);
+const { at: AT, total } = timeline(["intro", "hook", "stage", "end"] as const, LEN);
 export const TURN_FRAMES = total;
 const XFADE = 10;
 
@@ -63,7 +60,6 @@ const XFADE = 10;
 // ---------------------------------------------------------------------------
 const H0 = AT.hook + LENS_IN;
 const S0 = AT.stage;
-const B0 = AT.build;
 const ASK = "// Ask why";
 const PIN = "// Pin it down";
 const cap = (base: number) => (from: number, to: number, label: string, text: string): Caption => ({ from: base + from, to: base + to, label, text });
@@ -81,7 +77,6 @@ const CAPTIONS: Caption[] = [
   st(T.short, T.fresh, PIN, "上傳那條長，要慢慢等\n視訊那條短，「很快輪到」"),
   st(T.fresh, T.drop, PIN, "剛來、前面又沒人的\n還可以「先走一步」"),
   st(T.drop, T.summary, PIN, "一直排太久的，就「丟掉一個」\n傳的人發現了，會自己慢下來"),
-  ...REPLAY.captions.map((c) => ({ ...c, from: B0 + c.from, to: B0 + c.to })),
 ];
 
 // ---------------------------------------------------------------------------
@@ -144,7 +139,7 @@ const Stage: React.FC = () => {
 const SUMMARY = [
   { title: "排同一條，上傳會「佔滿」", detail: "其他人只好等在後面" },
   { title: "不同的對話「分開排」", detail: "看從哪裡來、要去哪裡" },
-  { title: "每一條「輪流走」", detail: "隊伍短的，很快就輪到" },
+  { title: "每一條「輪流走」", detail: "模擬實測：視訊晚 0.51 秒，變 0.02 秒" },
   { title: "排太久就「丟掉一個」", detail: "讓傳的人自己慢下來" },
 ];
 
@@ -182,7 +177,7 @@ const Hook: React.FC = () => {
 // ---------------------------------------------------------------------------
 const stageAt = (t: number) => S0 + Math.round(KEY_POINT.on(t));
 const SFX: Sfx[] = [
-  ...heroSounds({ hook: AT.hook, point: S0 + KEY_POINT.at, build: AT.build, end: AT.end }),
+  ...heroSounds({ hook: AT.hook, point: S0 + KEY_POINT.at, blocks: AT.end, end: AT.end }),
   { file: "pop.wav", at: H0 + 112, volume: 0.4 },
   { file: "alert.wav", at: stageAt(T.one + 16), volume: 0.3 },
   { file: "pop.wav", at: stageAt(T.look + 8), volume: 0.4 },
@@ -193,17 +188,16 @@ const SFX: Sfx[] = [
   { file: "pop.wav", at: stageAt(T.fresh + 10), volume: 0.4 },
   { file: "alert.wav", at: stageAt(T.drop + 20), volume: 0.35 },
   { file: "success.wav", at: stageAt(T.summary + 10), volume: 0.4 },
-  ...REPLAY.sfx.map((s) => ({ ...s, at: B0 + s.at })),
 ];
 
 export const TurnShort: React.FC = () => (
   <StoryShort
-    marks={{ hook: AT.hook, pin: S0 + T.sort, build: AT.build, end: AT.end }}
+    marks={{ hook: AT.hook, pin: S0 + T.sort, end: AT.end }}
     captions={CAPTIONS}
     music="turn-bgm.wav" // scripts/make-story-bgm.mjs, synthesized, free to use
     sfx={SFX}
     hero3d
-    cuts={<HeroCuts hook={AT.hook} build={AT.build} />}
+    cuts={<HeroCuts hook={AT.hook} blocks={AT.end} />}
   >
     <Sequence durationInFrames={LEN.intro}>
       <HeroOpener episode={16} title={"大家搶著用網路\n路由器讓「誰先走」？"} />
@@ -214,11 +208,6 @@ export const TurnShort: React.FC = () => (
     <Sequence from={AT.stage} durationInFrames={LEN.stage}>
       <Scene duration={LEN.stage} fadeOut={false}>
         <Stage />
-      </Scene>
-    </Sequence>
-    <Sequence from={AT.build} durationInFrames={LEN.build + XFADE}>
-      <Scene duration={LEN.build + XFADE}>
-        <Replay />
       </Scene>
     </Sequence>
     <Sequence from={AT.end}>
