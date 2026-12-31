@@ -1,0 +1,148 @@
+{
+ "conditions": {
+  "payload_bytes": 1500,
+  "seconds": 20,
+  "near_rate_mbps": 54,
+  "far_rate_mbps": 6
+ },
+ "near_alone": {
+  "runs": [
+   {
+    "mbps": [
+     30.6
+    ],
+    "sent": [
+     51041
+    ],
+    "air_percent": [
+     76
+    ]
+   },
+   {
+    "mbps": [
+     30.6
+    ],
+    "sent": [
+     51016
+    ],
+    "air_percent": [
+     76
+    ]
+   },
+   {
+    "mbps": [
+     30.6
+    ],
+    "sent": [
+     51047
+    ],
+    "air_percent": [
+     76
+    ]
+   }
+  ],
+  "median_mbps": [
+   30.6
+  ]
+ },
+ "near_and_near": {
+  "runs": [
+   {
+    "mbps": [
+     15.5,
+     15.4
+    ],
+    "sent": [
+     25791,
+     25736
+    ],
+    "air_percent": [
+     43,
+     43
+    ]
+   },
+   {
+    "mbps": [
+     15.5,
+     15.5
+    ],
+    "sent": [
+     25876,
+     25774
+    ],
+    "air_percent": [
+     43,
+     43
+    ]
+   },
+   {
+    "mbps": [
+     15.4,
+     15.6
+    ],
+    "sent": [
+     25699,
+     25933
+    ],
+    "air_percent": [
+     43,
+     43
+    ]
+   }
+  ],
+  "median_mbps": [
+   15.5,
+   15.5
+  ]
+ },
+ "near_and_far": {
+  "runs": [
+   {
+    "mbps": [
+     4.3,
+     4.2
+    ],
+    "sent": [
+     7118,
+     7070
+    ],
+    "air_percent": [
+     20,
+     84
+    ]
+   },
+   {
+    "mbps": [
+     4.3,
+     4.3
+    ],
+    "sent": [
+     7101,
+     7114
+    ],
+    "air_percent": [
+     20,
+     84
+    ]
+   },
+   {
+    "mbps": [
+     4.3,
+     4.3
+    ],
+    "sent": [
+     7142,
+     7115
+    ],
+    "air_percent": [
+     20,
+     84
+    ]
+   }
+  ],
+  "median_mbps": [
+   4.3,
+   4.3
+  ]
+ }
+}
