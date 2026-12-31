@@ -51,7 +51,7 @@ const watch=(shown)=>{const f=(now)=>{shown.push([performance.now(),read()]);v.r
 const local=(pc)=>new Promise(ok=>{pc.onicecandidate=({candidate:c})=>{if(c&&c.protocol==="udp"&&/^[0-9.]+$/.test(c.address))ok(c)}});
 const moved=(c,port)=>{const p=c.candidate.split(" ");p[5]=String(port);return{candidate:p.join(" "),sdpMid:c.sdpMid,sdpMLineIndex:c.sdpMLineIndex}};
 const bare=(d)=>({type:d.type,sdp:d.sdp.split("\\r\\n").filter(l=>!l.startsWith("a=candidate")).join("\\r\\n")});
-async function call(change,end,fps,jitter,extra,keep){
+async function call(change,end,fps,jitter,extra,keep,plan){
   const c=canvas(),x=c.getContext("2d"),drawn=[],shown=[],stats=[];let n=0;
   const tick=()=>{n++;draw(x,n);drawn.push([performance.now(),n])};tick();setInterval(tick,1000/fps);
   const a=new RTCPeerConnection(),b=new RTCPeerConnection();
@@ -67,7 +67,8 @@ async function call(change,end,fps,jitter,extra,keep){
   if(!shown.length)throw new Error("沒有畫面 "+a.iceConnectionState);
   const t0=performance.now();let set=false;
   while(performance.now()-t0<end*1000){
-    if(!set&&performance.now()-t0>=change*1000){set=performance.now();await relay("extra="+extra)}
+    if(!set&&performance.now()-t0>=change*1000){set=performance.now();await relay(plan?plan.shift()[1]:"extra="+extra)}
+    if(plan&&set&&plan.length&&performance.now()-t0>=plan[0][0]*1000)await relay(plan.shift()[1]);
     for(const s of (await b.getStats()).values())if(s.type==="inbound-rtp")stats.push([performance.now()-t0,s.jitterBufferDelay,s.jitterBufferEmittedCount,s.freezeCount,s.totalFreezesDuration,s.framesDecoded,s.framesDropped,s.packetsLost]);
     await sleep(100);
   }
@@ -93,8 +94,9 @@ const site = (movie, seconds) => {
     if (u.pathname === "/relay") {
       let out = {};
       if (q.extra) state.extra = Number(q.extra);
-      if (q.hold) state.hold = Date.now() + Number(q.hold);
+      if (q.hold) { state.hold = Date.now() + Number(q.hold); state.wall = performance.now() + Number(q.hold); }
       if (q.jitter) state.jitter = Number(q.jitter);
+      if (q.rough) state.rough = Number(q.rough);
       if (q.a) out = await relay(state, q.host, Number(q.a), Number(q.b));
       res.writeHead(200, { "Content-Type": "application/json" });
       return res.end(JSON.stringify(out));
@@ -117,13 +119,20 @@ const site = (movie, seconds) => {
 
 // a 送給 toB 的，晚一點再由 toA 交給 b；b 回給 toA 的，馬上由 toB 交給 a。
 // host 是瀏覽器給的本機位址，封包不會離開這台電腦。
+// 忽快忽慢（rough）：每 100 毫秒重抽一次，這段時間的封包都多晚一樣久。
+const bump = (state) => {
+  if (!state.rough) return 0;
+  const now = performance.now();
+  if (now >= (state.again ?? 0)) { state.again = now + 100; state.bump = Math.random() * state.rough; }
+  return state.bump;
+};
 const relay = async (state, host, a, b) => {
   const open = () => new Promise((ok) => { const s = dgram.createSocket("udp4"); s.bind(0, host, () => ok(s)); });
   const [toB, toA] = [await open(), await open()];
   state.socks = [toB, toA];
   const line = [];
   let last = 0;
-  toB.on("message", (m, from) => { if (from.port === a) line.push([(last = Math.max(last, performance.now() + BASE + state.extra + Math.random() * state.jitter)), m]); });
+  toB.on("message", (m, from) => { if (from.port === a) line.push([(last = Math.max(last, performance.now() + BASE + state.extra + Math.random() * state.jitter + bump(state), state.wall ?? 0)), m]); });
   toA.on("message", (m, from) => { if (from.port === b) toB.send(m, a, host); });
   state.timer = setInterval(() => { while (line.length && line[0][0] <= performance.now()) toA.send(line.shift()[1], b, host); }, 1);
   return { toB: toB.address().port, toA: toA.address().port };
@@ -221,6 +230,39 @@ const makeMovie = () => {
   fs.rmSync(dir, { recursive: true });
   return movie;
 };
+// 第二組（--adapt，另存 adapt.json）：備用量會不會自己變？都用瀏覽器的預設值。
+//   rough：第 8 到 20 秒路變得忽快忽慢（每個封包多晚 0 到 200 毫秒），其他時候很順。
+//   stall：第 8 秒起整條路停 500 毫秒，之後一次放行，其他時候很順。
+// 事先決定看：每秒的平均備用量、畫面晚多少、同一張最久停多久、沒播出來的張數。
+const series = (r) => {
+  const at = r.shown.map(([t, n]) => [t - r.t0, n]).filter(([, n], i, a) => !i || a[i - 1][1] !== n);
+  const born = new Map(r.drawn.map(([t, n]) => [n % 4096, t - r.t0]));
+  const late = at.map(([t, n]) => [t, t - born.get(n), n]);
+  const seconds = [];
+  for (let k = 0; k + 1 <= Math.floor(r.stats.at(-1)[0] / 1000); k++) {
+    const of = (t) => r.stats.findLast((s) => s[0] <= t) ?? r.stats[0];
+    const [p, q] = [of(k * 1000), of((k + 1) * 1000)];
+    const mine = late.filter(([t]) => t >= k * 1000 && t < (k + 1) * 1000);
+    seconds.push({ s: k, kept: q[2] > p[2] ? Math.round(((q[1] - p[1]) / (q[2] - p[2])) * 1000) : null, late: Math.round(median(mine.map((l) => l[1]))), hold: Math.round(Math.max(0, ...mine.slice(1).map((l, i) => l[0] - mine[i][0]))), shown: mine.length, skipped: q[6] - p[6] });
+  }
+  const frames = late.filter(([t]) => t > r.changed - 1000 && t < r.changed + 3000).map(([t, l, n]) => [Math.round(t - r.changed), Math.round(l), n]);
+  return { changed_ms: Math.round(r.changed), lost: r.stats.at(-1)[7], seconds, frames };
+};
+if (process.argv.includes("--adapt")) {
+  const ROUGH = Number(process.env.ROUGH ?? 150);
+  const CASES = { rough: `call(8,50,${FPS},0,0,0,[[8,"rough=${ROUGH}"],[20,"rough=0"]])`, stall: `call(8,20,${FPS},0,0,0,[[8,"hold=500"]])` };
+  const runs = [];
+  let browser;
+  for (let i = 1; i <= ROUNDS; i++) for (const [name, expression] of Object.entries(CASES)) {
+    const r = await run(Buffer.alloc(1), 1, expression);
+    browser = r.product;
+    const d = series(r);
+    runs.push({ name: `${name}_${i}`, ...d });
+    console.log(name, i, "留", d.seconds.map((x) => x.kept).join(" "), "\n  晚", d.seconds.map((x) => x.late).join(" "), "\n  停", d.seconds.map((x) => x.hold).join(" "), "\n  張", d.seconds.map((x) => x.shown).join(" "), "跳", d.seconds.map((x) => x.skipped).join(" "));
+  }
+  if (!QUICK) fs.writeFileSync(path.join(here, "adapt.json"), JSON.stringify({ browser, node: process.version, os: `${os.type()} ${os.release()}`, fps: FPS, base_delay_ms: BASE, runs }).replaceAll('{"name"', '\n{"name"') + "\n");
+  process.exit(0);
+}
 const movie = makeMovie();
 const call = (jitter, extra, keep = 0) => `call(${CHANGE},${END},${FPS},${jitter},${extra},${keep})`;
 const CASES = { call_smooth: call(0, 0), call_0: call(JITTER, 0), call_500: call(JITTER, 500), call_500_keep: call(JITTER, 500, 1000), file: `file(${CHANGE},${END})` };
