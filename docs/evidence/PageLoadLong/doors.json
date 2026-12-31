@@ -1,0 +1,16 @@
+{
+  "443": {
+    "answers": [
+      "connected"
+    ],
+    "runs": 15,
+    "median_ms": 40.8
+  },
+  "3000": {
+    "answers": [
+      "refused"
+    ],
+    "runs": 15,
+    "median_ms": 41.0
+  }
+}

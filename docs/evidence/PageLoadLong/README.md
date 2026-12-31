@@ -6,6 +6,7 @@
 | --- | --- |
 | `run_experiment.py` | 建立模擬網路、查詢伺服器和網站，每次只改一件事 |
 | `browse.cjs` | 用真的 Chromium 打開網頁，從 Navigation Timing 讀出每一步 |
+| `run_doors.py`、`doors.json` | 同一個地址，敲開著的門和沒開的門，各 15 次 |
 | `result.json` | 條件、版本、10 種情況各 15 次的中位數與總時間 |
 
 ## 條件
