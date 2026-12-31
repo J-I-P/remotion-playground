@@ -13,6 +13,7 @@ import { CONGESTION_FRAMES, CongestionShort } from "./shorts/congestion/Congesti
 import { ORDER_FRAMES, OrderShort } from "./shorts/order/OrderShort";
 import { UDP_FRAMES, UdpShort } from "./shorts/udp/UdpShort";
 import { FEC_FRAMES, FecShort } from "./shorts/fec/FecShort";
+import { CACHE_FRAMES, CacheShort } from "./shorts/cache/CacheShort";
 import { MIGRATE_FRAMES, MigrateShort } from "./shorts/migrate/MigrateShort";
 import { QUEUE_FRAMES, QueueShort } from "./shorts/queue/QueueShort";
 import { REPLAY as UDP_REPLAY, Replay as UdpReplay } from "./shorts/udp/Replay";
@@ -157,6 +158,15 @@ export const RemotionRoot: React.FC = () => {
         id="QueueShort"
         component={QueueShort}
         durationInFrames={QUEUE_FRAMES}
+        fps={SHORT_FPS}
+        width={1080}
+        height={1920}
+      />
+      {/* Story Short #13: the site has a new photo, why do you still see the old one? (browser cache) */}
+      <Composition
+        id="CacheShort"
+        component={CacheShort}
+        durationInFrames={CACHE_FRAMES}
         fps={SHORT_FPS}
         width={1080}
         height={1920}
