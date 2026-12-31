@@ -76,7 +76,7 @@ export const Letter: React.FC<{ x: number; y: number; scale?: number; opacity?: 
 
 // The browser's own notes: where you have been. Wiped when the window closes.
 export const History: React.FC<{ f: number; at: number; wipe: number }> = ({ f, at, wipe }) => (
-  <At x={600} y={800} scale={pop(f, at)}>
+  <At x={540} y={800} scale={pop(f, at)}>
     <div style={{ width: 640, height: 430, boxSizing: "border-box", borderRadius: 28, backgroundColor: COLORS.surface, border: `6px solid ${BRAND.slateLight}`, padding: "26px 36px", color: COLORS.fg, ...text }}>
       <div style={{ fontSize: 42, color: BRAND.slateLight }}>這台電腦的瀏覽紀錄</div>
       {[SITE, "card.example", "cake.example"].map((n, i) => {
@@ -86,6 +86,14 @@ export const History: React.FC<{ f: number; at: number; wipe: number }> = ({ f, 
       <div style={{ position: "absolute", left: 0, right: 0, top: 210, textAlign: "center", fontSize: 54, color: COLORS.accent, opacity: fade(f, wipe + 38, wipe + 48) }}>空的</div>
     </div>
   </At>
+);
+
+// Somebody says something. The tail points down.
+export const Bubble: React.FC<{ text: string }> = ({ text: words }) => (
+  <div style={{ position: "relative", padding: "20px 34px", borderRadius: 26, backgroundColor: BRAND.paper, color: BRAND.navy, fontSize: 46, ...text }}>
+    {words}
+    <div style={{ position: "absolute", left: 92, bottom: -22, borderLeft: "20px solid transparent", borderRight: "20px solid transparent", borderTop: `24px solid ${BRAND.paper}` }} />
+  </div>
 );
 
 // Who sees what. A row comes in when its answer is known.

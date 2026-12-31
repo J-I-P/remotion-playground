@@ -23,7 +23,7 @@
 | Ask why 16・分開排隊 | 大家搶著用網路，路由器讓誰先走？ | TurnShort | [Issue #78](https://github.com/J-I-P/remotion-playground/issues/78) | 待確認 |
 | Ask why 17・Wi-Fi 輪流 | Wi-Fi 訊號滿格，為什麼還是慢？ | WifiShort | [Issue #81](https://github.com/J-I-P/remotion-playground/issues/81) | 待確認 |
 | Ask why 18・共用地址 | 全家共用一個地址，網站回信怎麼找到你？ | ShareShort | [Issue #83](https://github.com/J-I-P/remotion-playground/issues/83) | 待確認 |
-| Ask why 19・無痕模式 | 開了無痕模式，誰還看得到你去過哪裡？ | PrivateShort | [Issue #85](https://github.com/J-I-P/remotion-playground/issues/85) | 待確認 |
+| Ask why 19・無痕模式 | 開了無痕，網站名字照樣露出來 | PrivateShort | [Issue #85](https://github.com/J-I-P/remotion-playground/issues/85) | 待確認 |
 | 橫式長片・塞車與排隊 | 有人上傳，視訊為什麼就卡？ | UploadCallLong | [Issue #61](https://github.com/J-I-P/remotion-playground/issues/61) | 待確認 |
 | 橫式寓言 01・燈塔上的抄寫員 | 長期金鑰外洩後，過去的通訊還安全嗎？ | ForwardSecrecyEp01A / B | [分支 commit](https://github.com/J-I-P/remotion-playground/commit/ec3e821) | 待確認 |
 

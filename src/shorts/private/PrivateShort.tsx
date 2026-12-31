@@ -1,8 +1,9 @@
-// "開了無痕模式，誰還看得到？" — Ask why #19, a story Short about what private browsing
+// "開了無痕，網站名字照樣露出來" — Ask why #19, a story Short about what private browsing
 // does not hide. The hero is you, looking for a birthday present.
-// Ask why (incognito wipes this computer's notes; the letter still has to travel) →
-// Pin it down (the text is locked, the site's name on the first message is not, so the
-// Wi-Fi owner and the phone company see where; the site sees everything) → end card.
+// Opener (the result first: the name is on the outside) → Ask why (incognito wipes this
+// computer, so he feels safe; then the Wi-Fi owner names the site) → Pin it down (the
+// letter passes others; its text is locked, the name is not; the site sees everything)
+// → end card.
 // All timing is in frames at 30fps.
 //
 // Simplifications (kept on purpose, see the PR):
@@ -14,75 +15,96 @@
 import React from "react";
 import { AbsoluteFill, Sequence, useCurrentFrame } from "remotion";
 import { BRAND, COLORS, FONTS } from "../../brand/tokens";
-import { fade, inside, pop, prog, timeline } from "../../story/anim";
+import { fade, inside, kf, pop, prog, timeline } from "../../story/anim";
 import { type Caption } from "../../story/Captions";
 import { SummaryList, Tag } from "../../story/cards";
 import { At } from "../../story/cast";
 import { EndCard } from "../../story/EndCard";
+import { acting, walk } from "../../story/hero3d/acting";
 import { BLOCKS_CUT, HeroCuts, heroSounds, holdFor, KeyPoint, LENS_IN } from "../../story/hero3d/episode";
-import { Hero3D } from "../../story/hero3d/Hero3D";
+import { HeroPose } from "../../story/hero3d/Hero3D";
+import { moodAt } from "../../story/hero3d/MarkHero";
 import type { Mood } from "../../story/hero3d/model";
 import { HERO_OPENER_FRAMES, HeroOpener } from "../../story/hero3d/opener";
 import { type Sfx, StoryShort } from "../../story/StoryShort";
 import { Scene } from "../parts";
-import { History, Letter, Road, type Seen, SeenTable, YOU } from "./road";
+import { Bubble, History, Letter, Road, type Seen, SeenTable, SITE, YOU } from "./road";
 
 // Beats inside the stage (frames from the start of the stage scene).
 const T = {
-  wipe: 0, // incognito wipes this computer's notes
-  next: 105, // the next person finds nothing
-  road: 210, // but the letter still travels past everyone
-  lock: 330, // its text is locked
-  name: 440, // the name on the outside is not
-  owner: 555, // so they know which site
-  site: 675, // the site sees it all
-  summary: 795,
+  safe: LENS_IN, // incognito wipes this computer's notes, so he feels safe
+  found: 135, // the Wi-Fi owner names the site
+  road: 255, // the letter travels past others
+  lock: 365, // its text is locked
+  name: 480, // the name on the outside is not
+  site: 610, // the site sees it all
+  summary: 735,
 };
 const KEY_POINT = holdFor(T.site);
-const LEN = {
-  intro: HERO_OPENER_FRAMES,
-  hook: 200 + LENS_IN,
-  stage: T.summary + KEY_POINT.len + 235,
-  end: 180,
-};
-const { at: AT, total } = timeline(["intro", "hook", "stage", "end"] as const, LEN);
+const LEN = { intro: HERO_OPENER_FRAMES, stage: T.summary + KEY_POINT.len + 270, end: 180 };
+const { at: AT, total } = timeline(["intro", "stage", "end"] as const, LEN);
 export const PRIVATE_FRAMES = total;
-const XFADE = 10;
 
 // ---------------------------------------------------------------------------
 // Captions
 // ---------------------------------------------------------------------------
-const H0 = AT.hook + LENS_IN;
 const S0 = AT.stage;
 const ASK = "// Ask why";
 const PIN = "// Pin it down";
-const cap = (base: number) => (from: number, to: number, label: string, text: string): Caption => ({ from: base + from, to: base + to, label, text });
-const hk = cap(H0);
-const st = (from: number, to: number, label: string, text: string) => cap(S0)(KEY_POINT.on(from), KEY_POINT.until(to), label, text);
+const st = (from: number, to: number, label: string, text: string): Caption => ({ from: S0 + KEY_POINT.on(from), to: S0 + KEY_POINT.until(to), label, text });
 const CAPTIONS: Caption[] = [
-  hk(0, 95, ASK, "想偷偷挑生日禮物\n於是開了「無痕模式」"),
-  hk(95, 200, ASK, "這樣就真的\n「沒有人知道」了嗎？"),
-  st(T.wipe, T.next, ASK, "無痕會清掉的\n是「這台電腦」上的紀錄"),
-  st(T.next, T.road, ASK, "所以下一個用電腦的人\n「看不到」你去過哪裡"),
-  st(T.road, T.lock, ASK, "可是要看網站，信還是得寄出去\n「一路經過」好幾個人"),
-  st(T.lock, T.name, PIN, "信的內容有「上鎖」\n路上的人看不到你在看什麼"),
-  st(T.name, T.owner, PIN, "但第一封信的外面\n多半寫著「網站的名字」"),
-  st(T.owner, T.site, PIN, "Wi-Fi 的主人和電信公司\n看得到你「去了哪裡」"),
-  st(T.site, T.summary, PIN, "網站本來就看得到你來過\n「登入」了，還知道你是誰"),
+  st(T.safe, T.found, ASK, "偷偷挑生日禮物，開了「無痕」\n電腦裡的紀錄會清掉"),
+  st(T.found, T.road, ASK, "一回頭，Wi-Fi 的主人\n「看得到」你去了哪個網站"),
+  st(T.road, T.lock, PIN, "因為要看網站，信就得寄出去\n「一路經過」別人的手"),
+  st(T.lock, T.name, PIN, "信的內容「有上鎖」\n路上的人看不到你在看什麼"),
+  st(T.name, T.site, PIN, "但第一封信的外面\n多半寫著「網站的名字」"),
+  st(T.site, T.summary, PIN, "網站當然也知道你來過\n「登入」了，還知道你是誰"),
 ];
 
 // ---------------------------------------------------------------------------
 // The stage
 // ---------------------------------------------------------------------------
+const SEEN_AT = T.found + 34; // he looks around and freezes
 const MOODS: [number, Mood][] = [
-  [0, "calm"], [T.wipe + 60, "happy"], [T.road, "wonder"], [T.lock + 14, "sure"], [T.name + 14, "alarmed"], [T.owner, "worried"], [T.site, "calm"],
-].map(([at, mood]) => [KEY_POINT.on(at as number), mood as Mood]);
+  [0, "sure"], [T.safe + 66, "happy"], [T.found, "calm"], [SEEN_AT, "alarmed"], [T.found + 80, "worried"],
+  [T.road, "wonder"], [T.lock + 14, "sure"], [T.name + 14, "alarmed"], [T.name + 60, "worried"], [T.site, "calm"],
+];
 
 const SEEN: Seen[] = [
   { at: T.lock + 24, who: "下一個用電腦的人", name: false, nameAt: T.lock + 32, page: false, pageAt: T.lock + 40 },
-  { at: T.lock + 52, who: "Wi-Fi 主人、電信公司", name: true, nameAt: T.owner + 14, page: false, pageAt: T.lock + 62 },
+  { at: T.lock + 52, who: "Wi-Fi 主人、電信公司", name: true, nameAt: T.name + 40, page: false, pageAt: T.lock + 62 },
   { at: T.site + 8, who: "網站自己", name: true, nameAt: T.site + 18, page: true, pageAt: T.site + 28 },
 ];
+
+// He walks from the computer to the start of the road, and gets smaller on the way.
+const WALK = [T.found + 2, T.found + 30] as const;
+const You: React.FC<{ f: number; opacity: number }> = ({ f, opacity }) => {
+  const now = moodAt(f, MOODS);
+  const act = acting(now.mood, f - now.since);
+  const p = prog(f, WALK);
+  const step = inside(f, ...WALK) ? walk(f - WALK[0], 5) : undefined;
+  const energy = step ? 0 : 0.5;
+  return (
+    <HeroPose
+      x={540 + (YOU.x - 540) * p}
+      y={1250 + (YOU.y - 1250) * p}
+      size={Math.round(190 + (125 - 190) * p)}
+      opacity={opacity}
+      mood={now.mood}
+      from={now.from}
+      turn={now.turn}
+      hop={step ? step.hop : act.hop * energy}
+      lean={step ? step.lean : act.lean * energy}
+      squash={act.squash * energy}
+      pitch={act.pitch * energy}
+      roll={act.roll * energy}
+      // walks off whistling, then turns around
+      yaw={kf(f, [[WALK[0], 0.25], [WALK[0] + 6, -0.9], [SEEN_AT - 4, -0.9], [SEEN_AT + 3, 0.7], [T.road, 0.4]]) + act.yaw * energy}
+      sway={Math.sin(f / 6) * 0.05}
+      {...(step ? { legs: step.legs, arms: step.arms } : {})}
+    />
+  );
+};
 
 // Where the letter is: out of you, past the first two, then on to the website.
 const LANE = 610;
@@ -97,27 +119,37 @@ const letterAt = (f: number) => {
 const Stage: React.FC = () => {
   const frame = useCurrentFrame();
   const f = KEY_POINT.beatAt(frame);
-  const hot = (i: number) => (i < 2 ? inside(f, T.owner, T.site) || inside(f, T.road + (i ? 88 : 54), T.road + (i ? 116 : 80)) : f >= T.site + 24);
+  const hot = (i: number) =>
+    i < 2 ? (i === 0 && inside(f, SEEN_AT - 8, T.road)) || inside(f, T.name + 30, T.site) || inside(f, T.road + (i ? 88 : 54), T.road + (i ? 116 : 80)) : f >= T.site + 24;
   return (
     <AbsoluteFill>
       {f < T.summary + 14 && (
         <AbsoluteFill style={{ opacity: 1 - fade(f, T.summary, T.summary + 14) }}>
-          {f < T.road + 10 && (
-            <AbsoluteFill style={{ opacity: 1 - fade(f, T.road, T.road + 10) }}>
-              <History f={f} at={8} wipe={T.wipe + 50} />
-              {f >= T.next + 12 && <At x={600} y={1130} scale={pop(f, T.next + 12)}><Tag text="沒有紀錄，也猜不到禮物" accent size={48} /></At>}
+          {f < T.found + 12 && (
+            <AbsoluteFill style={{ opacity: 1 - fade(f, T.found, T.found + 12) }}>
+              <History f={f} at={4} wipe={T.safe + 40} />
+              <At x={540} y={1475} scale={pop(f, T.safe + 70)}><Tag text="這樣就沒人知道了！" size={50} /></At>
             </AbsoluteFill>
           )}
-          {f >= T.road && <Road hot={hot} shown={fade(f, T.road, T.road + 12)} />}
+          {f >= T.found + 10 && <Road hot={hot} shown={fade(f, T.found + 10, T.found + 24)} />}
+          {inside(f, SEEN_AT - 8, T.road) && <At x={590} y={690} scale={pop(f, SEEN_AT - 8)}><Bubble text={`你剛剛去了 ${SITE}？`} /></At>}
+          {inside(f, SEEN_AT + 26, T.road) && <At x={540} y={1260} scale={pop(f, SEEN_AT + 26)}><Tag text="不是清掉了嗎？" size={50} /></At>}
           {inside(f, T.road + 24, T.lock) && <At x={540} y={1260} scale={pop(f, T.road + 24)}><Tag text="無痕管不到這段路" accent size={48} /></At>}
           {f >= T.lock && <SeenTable f={f} at={T.lock + 14} rows={SEEN} />}
-          {inside(f, T.name + 20, T.owner) && <At x={540} y={1560} scale={pop(f, T.name + 20)}><Tag text="要先說找誰，對方才知道怎麼回" size={44} /></At>}
-          <Hero3D x={YOU.x} y={YOU.y} size={125} beats={MOODS} opacity={KEY_POINT.heroOpacity(frame)} />
-          {f >= T.road && <At x={YOU.x} y={1028}><div style={{ fontFamily: FONTS.body, fontWeight: 700, fontSize: 38, color: COLORS.fg, opacity: fade(f, T.road, T.road + 12) }}>你</div></At>}
+          {inside(f, T.name + 20, T.site) && <At x={540} y={1560} scale={pop(f, T.name + 20)}><Tag text="要先說找誰，對方才知道怎麼回" size={44} /></At>}
+          <You f={f} opacity={KEY_POINT.heroOpacity(frame)} />
+          {f >= WALK[1] && <At x={YOU.x} y={1028}><div style={{ fontFamily: FONTS.body, fontWeight: 700, fontSize: 38, color: COLORS.fg, opacity: fade(f, WALK[1], WALK[1] + 10) }}>你</div></At>}
           {f >= T.road + 14 && <Letter {...letterAt(f)} f={f} lockAt={T.lock + 8} nameAt={T.name + 14} />}
         </AbsoluteFill>
       )}
-      {f >= T.summary && <SummaryList frame={f - T.summary} title="無痕模式藏了什麼？" rows={SUMMARY} until={LEN.stage - BLOCKS_CUT - KEY_POINT.on(T.summary)} />}
+      {f >= T.summary && (
+        <>
+          <SummaryList frame={f - T.summary} title="無痕模式藏了什麼？" rows={SUMMARY} until={LEN.stage - BLOCKS_CUT - KEY_POINT.on(T.summary)} />
+          <div style={{ position: "absolute", top: 1360, left: 90, right: 90, fontFamily: FONTS.body, fontSize: 34, lineHeight: 1.5, color: BRAND.slateLight, opacity: fade(f, T.summary + 86, T.summary + 98) }}>
+            實測條件：Chrome 連到同一台電腦上的測試網站。<br />有些網站已經能把名字也鎖起來。
+          </div>
+        </>
+      )}
       <KeyPoint hold={KEY_POINT} text={"無痕藏的是「電腦裡」\n不是「路上」"} act="look" />
     </AbsoluteFill>
   );
@@ -131,25 +163,20 @@ const SUMMARY = [
 ];
 
 // ---------------------------------------------------------------------------
-// Hook: a dark window, and a secret
+// The opener's result: what is on the outside of the first letter
 // ---------------------------------------------------------------------------
-const Hook: React.FC = () => {
-  const f = Math.max(0, useCurrentFrame() - LENS_IN);
-  const dark = prog(f, [30, 48]);
+const Proof: React.FC = () => {
+  const f = useCurrentFrame();
   return (
-    <Scene duration={LEN.hook + XFADE}>
-      <At x={540} y={740}>
-        <div style={{ position: "relative", width: 860, height: 500, borderRadius: 30, overflow: "hidden", border: `7px solid ${BRAND.slateLight}`, backgroundColor: BRAND.paper, fontFamily: FONTS.body }}>
-          <div style={{ position: "absolute", inset: 0, backgroundColor: "#060C14", clipPath: `circle(${dark * 110}% at 50% 0%)` }} />
-          <div style={{ position: "absolute", left: 0, right: 0, top: 0, height: 74, borderBottom: `6px solid ${BRAND.slateLight}`, display: "flex", alignItems: "center", gap: 16, paddingLeft: 28 }}>
-            {[0, 1, 2].map((i) => <div key={i} style={{ width: 20, height: 20, borderRadius: 10, backgroundColor: COLORS.accent }} />)}
-          </div>
-          <div style={{ position: "absolute", left: 0, right: 0, top: 210, textAlign: "center", fontWeight: 700, fontSize: 76, color: dark > 0.5 ? BRAND.paper : BRAND.navy }}>{dark > 0.5 ? "無痕模式" : "生日禮物"}</div>
+    <At x={540} y={1276} scale={pop(f, 14)}>
+      <div style={{ display: "flex", alignItems: "center", gap: 28, whiteSpace: "nowrap", fontFamily: FONTS.body }}>
+        <div style={{ padding: "16px 34px", borderRadius: 18, fontFamily: FONTS.mono, fontWeight: 700, fontSize: 60, backgroundColor: f >= 30 ? COLORS.accent : BRAND.slateLight, color: f >= 30 ? COLORS.onAccent : BRAND.navy, transform: `scale(${1 + 0.12 * (pop(f, 30) - fade(f, 40, 48))})` }}>{SITE}</div>
+        <div style={{ fontWeight: 700, fontSize: 38, lineHeight: 1.35, color: COLORS.fg }}>
+          第一封信
+          <div style={{ fontWeight: 400, color: COLORS.muted }}>Chrome 實測</div>
         </div>
-      </At>
-      <Hero3D x={540} y={1245} size={170} beats={[[0, "calm"], [LENS_IN + 44, "sure"], [LENS_IN + 100, "wonder"]]} />
-      <At x={540} y={1465} scale={pop(f, 104)}><Tag text="真的沒有人？" accent size={50} /></At>
-    </Scene>
+      </div>
+    </At>
   );
 };
 
@@ -158,18 +185,17 @@ const Hook: React.FC = () => {
 // ---------------------------------------------------------------------------
 const stageAt = (t: number) => S0 + Math.round(KEY_POINT.on(t));
 const SFX: Sfx[] = [
-  ...heroSounds({ hook: AT.hook, point: S0 + KEY_POINT.at, blocks: AT.end, end: AT.end }),
-  { file: "click.wav", at: H0 + 30, volume: 0.45 },
-  { file: "pop.wav", at: H0 + 104, volume: 0.4 },
-  { file: "pop.wav", at: stageAt(8), volume: 0.4 },
-  { file: "confirm.wav", at: stageAt(T.wipe + 88), volume: 0.35 },
-  { file: "pop.wav", at: stageAt(T.next + 12), volume: 0.4 },
+  ...heroSounds({ hook: AT.stage, point: S0 + KEY_POINT.at, blocks: AT.end, end: AT.end }),
+  { file: "click.wav", at: 30, volume: 0.45 },
+  { file: "confirm.wav", at: stageAt(T.safe + 78), volume: 0.35 },
+  { file: "alert.wav", at: stageAt(SEEN_AT - 8), volume: 0.35 },
+  { file: "pop.wav", at: stageAt(SEEN_AT + 26), volume: 0.4 },
   { file: "pop.wav", at: stageAt(T.road + 24), volume: 0.4 },
   { file: "click.wav", at: stageAt(T.road + 54), volume: 0.4 },
   { file: "click.wav", at: stageAt(T.road + 88), volume: 0.4 },
   { file: "click.wav", at: stageAt(T.lock + 12), volume: 0.5 },
   { file: "alert.wav", at: stageAt(T.name + 14), volume: 0.35 },
-  { file: "pop.wav", at: stageAt(T.owner + 14), volume: 0.4 },
+  { file: "pop.wav", at: stageAt(T.name + 40), volume: 0.4 },
   { file: "pop.wav", at: stageAt(T.site + 18), volume: 0.4 },
   { file: "pop.wav", at: stageAt(T.site + 28), volume: 0.4 },
   { file: "success.wav", at: stageAt(T.summary + 10), volume: 0.4 },
@@ -177,18 +203,16 @@ const SFX: Sfx[] = [
 
 export const PrivateShort: React.FC = () => (
   <StoryShort
-    marks={{ hook: AT.hook, pin: S0 + T.lock, end: AT.end }}
+    marks={{ hook: AT.stage, pin: S0 + T.road, end: AT.end }}
     captions={CAPTIONS}
     music="private-bgm.wav" // scripts/make-story-bgm.mjs, synthesized, free to use
     sfx={SFX}
     hero3d
-    cuts={<HeroCuts hook={AT.hook} blocks={AT.end} />}
+    cuts={<HeroCuts hook={AT.stage} blocks={AT.end} />}
   >
     <Sequence durationInFrames={LEN.intro}>
-      <HeroOpener episode={19} title={"開了無痕模式\n「誰還看得到」你？"} />
-    </Sequence>
-    <Sequence from={AT.hook} durationInFrames={LEN.hook + XFADE}>
-      <Hook />
+      <HeroOpener episode={19} title={"開了無痕\n「網站名字」照樣露出來"} />
+      <Proof />
     </Sequence>
     <Sequence from={AT.stage} durationInFrames={LEN.stage}>
       <Scene duration={LEN.stage} fadeOut={false}>
