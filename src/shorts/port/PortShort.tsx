@@ -609,7 +609,7 @@ const CALLOUTS = [
 // Sound
 // ---------------------------------------------------------------------------
 const SFX: Sfx[] = [
-  ...heroSounds({ hook: AT.hook, point: S0 + KEY_POINT.at, build: AT.build, end: AT.end }),
+  ...heroSounds({ hook: AT.hook, point: S0 + KEY_POINT.at, blocks: AT.build, end: AT.end }),
   { file: "click.wav", at: H0 + 30, volume: 0.6 }, // Enter
   { file: "pop.wav", at: H0 + 110, volume: 0.4 }, // what's :3000?
   { file: "pop.wav", at: S0 + KEY_POINT.on(T.letterIn), volume: 0.4 },
@@ -646,7 +646,7 @@ export const PortShort: React.FC = () => (
     music="port-short-bgm.wav" // scripts/make-story-bgm.mjs, synthesized, free to use
     sfx={SFX}
     hero3d
-    cuts={<HeroCuts hook={AT.hook} build={AT.build} />}
+    cuts={<HeroCuts hook={AT.hook} blocks={AT.build} />}
   >
     <Sequence durationInFrames={LEN.intro}>
       <HeroOpener episode={3} title={"網址後面的「:3000」\n是什麼？"} />

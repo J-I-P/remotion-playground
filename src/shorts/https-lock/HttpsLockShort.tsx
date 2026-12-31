@@ -897,7 +897,7 @@ const LineLoupe: React.FC = () => {
 // Sound: SFX in public/sfx, each pinned to its story beat.
 // ---------------------------------------------------------------------------
 const SFX: Sfx[] = [
-  ...heroSounds({ hook: AT.hook, point: S + KEY_POINT.at, build: AT.build, end: AT.end }),
+  ...heroSounds({ hook: AT.hook, point: S + KEY_POINT.at, blocks: AT.build, end: AT.end }),
   { file: "pop.wav", at: H0 + 70, volume: 0.4 }, // hero wonders
   { file: "pop.wav", at: H0 + HOOK.tagS, volume: 0.4 }, // S = Secure
   { file: "click.wav", at: H0 + HOOK.dropS, volume: 0.6 }, // s deleted
@@ -925,7 +925,7 @@ export const HttpsLockShort: React.FC = () => (
     music="https-lock-bgm.wav" // scripts/make-story-bgm.mjs, synthesized, free to use
     sfx={SFX}
     hero3d
-    cuts={<HeroCuts hook={AT.hook} build={AT.build} />}
+    cuts={<HeroCuts hook={AT.hook} blocks={AT.build} />}
   >
     <Sequence durationInFrames={LEN.intro}>
       <HeroOpener episode={1} title={"網址前面的「鎖頭」\n到底在鎖什麼？"} />

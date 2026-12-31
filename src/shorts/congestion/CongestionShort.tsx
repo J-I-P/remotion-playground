@@ -545,7 +545,7 @@ const Summary: React.FC<{ frame: number }> = ({ frame }) => (
 // ---------------------------------------------------------------------------
 const stageAt = (t: number) => S0 + Math.round(KEY_POINT.on(t));
 const SFX: Sfx[] = [
-  ...heroSounds({ hook: AT.hook, point: S0 + KEY_POINT.at, build: AT.build, end: AT.end }),
+  ...heroSounds({ hook: AT.hook, point: S0 + KEY_POINT.at, blocks: AT.build, end: AT.end }),
   { file: "alert.wav", at: H0 + 62, volume: 0.35 },
   ...ROUNDS.flatMap((r) => [
     { file: "click.wav", at: stageAt(r.at), volume: 0.45 },
@@ -565,7 +565,7 @@ export const CongestionShort: React.FC = () => (
     music="congestion-bgm.wav" // scripts/make-story-bgm.mjs, synthesized, free to use
     sfx={SFX}
     hero3d
-    cuts={<HeroCuts hook={AT.hook} build={AT.build} />}
+    cuts={<HeroCuts hook={AT.hook} blocks={AT.build} />}
   >
     <Sequence durationInFrames={LEN.intro}>
       <HeroOpener episode={7} title={"網路塞車了，電腦\n怎麼知道要「慢下來」？"} />

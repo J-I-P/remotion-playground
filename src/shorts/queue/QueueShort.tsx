@@ -324,7 +324,7 @@ const SUMMARY = [
 // ---------------------------------------------------------------------------
 const stageAt = (t: number) => S0 + Math.round(KEY_POINT.on(t));
 const SFX: Sfx[] = [
-  ...heroSounds({ hook: AT.hook, point: S0 + KEY_POINT.at, build: AT.build, end: AT.end }),
+  ...heroSounds({ hook: AT.hook, point: S0 + KEY_POINT.at, blocks: AT.build, end: AT.end }),
   { file: "alert.wav", at: H0 + 40, volume: 0.3 },
   { file: "pop.wav", at: H0 + 112, volume: 0.45 },
   ...OUT1.map((out) => ({ file: "click.wav", at: stageAt(out), volume: 0.25 })),
@@ -349,7 +349,7 @@ export const QueueShort: React.FC = () => (
     music="queue-bgm.wav" // scripts/make-story-bgm.mjs, synthesized, free to use
     sfx={SFX}
     hero3d
-    cuts={<HeroCuts hook={AT.hook} build={AT.build} />}
+    cuts={<HeroCuts hook={AT.hook} blocks={AT.build} />}
   >
     <Sequence durationInFrames={LEN.intro}>
       <HeroOpener episode={12} title={"一張圖卡住\n其他圖為什麼「也要等」？"} />
