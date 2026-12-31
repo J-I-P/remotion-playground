@@ -1,7 +1,7 @@
 // "網路一不穩，視訊為什麼慢半拍？" — Ask why #14, a story Short about the buffer.
 // A call is pictures shown one after another. The hero (the viewer's own computer)
 // holds a few back on purpose, so a picture that comes late is not noticed.
-// Ask why (pictures, the road is uneven) → Pin it down (he holds some back; he looks
+// Opener (the result first: part of the delay is on purpose) → Ask why (pictures, the road is uneven) → Pin it down (he holds some back; he looks
 // at how late they come to decide how many; a rough road means a longer wait; when
 // the whole road stops, he does not play what was missed but jumps to now, and
 // then lets go of the extra ones slowly) → end card.
@@ -25,6 +25,7 @@ import { BLOCKS_CUT, HeroCuts, heroSounds, holdFor, KeyPoint, LENS_IN } from "..
 import { Hero3D } from "../../story/hero3d/Hero3D";
 import type { Mood } from "../../story/hero3d/model";
 import { HERO_OPENER_FRAMES, HeroOpener } from "../../story/hero3d/opener";
+import { NUMBER_DROP, OpenerNumber } from "../../story/hero3d/OpenerNumber";
 import { type Sfx, StoryShort } from "../../story/StoryShort";
 import { Scene } from "../parts";
 import { Shot } from "./shot";
@@ -70,7 +71,7 @@ const CAPTIONS: Caption[] = [
   st(T.hold, T.how, PIN, "所以圖到了，電腦不急著放\n「故意」先扣著幾張"),
   st(T.how, T.grow, PIN, "要扣幾張？\n看最近的圖「晚到多少」"),
   st(T.grow, T.late, PIN, "路越亂，晚到越多\n它就「扣越多」"),
-  st(T.late, T.stall, PIN, "扣越多，你看到的就越晚\n對話就「慢半拍」了"),
+  st(T.late, T.stall, PIN, "扣越多，你看到的就越晚\n「慢半拍」有一部分是這樣來的"),
   st(T.stall, T.skip, PIN, "萬一整條路都停住\n扣著的用完，畫面就「不動」"),
   st(T.skip, T.ease, PIN, "路通了，漏掉的一次到齊\n它不補播，直接「跳到現在」"),
   st(T.ease, T.summary, PIN, "怕路又停，它先「多扣一點」\n順了，再慢慢放掉"),
@@ -363,6 +364,9 @@ const Stage: React.FC = () => {
           <Hero3D x={540} y={1560} size={130} opacity={KEY_POINT.heroOpacity(frame)} beats={[[T.how, "wonder"], [T.how + 66, "sure"], [T.grow + 30, "worried"], [on(T.late), "plain"], [on(T.late + 54), "alarmed"]]} />
         ))}
       {f >= T.summary && <SummaryList frame={f - T.summary} title="為什麼慢半拍？" rows={SUMMARY} until={LEN.stage - BLOCKS_CUT - on(T.summary)} />}
+      {f >= T.summary && (
+        <div style={{ position: "absolute", top: 1345, left: 90, right: 90, fontFamily: FONTS.body, fontSize: 34, lineHeight: 1.5, color: BRAND.slateLight, opacity: fade(f, T.summary + 86, T.summary + 98) }}>0.3 秒是在同一台電腦上模擬的結果。慢半拍的另一部分，是資料在路上花的時間。</div>
+      )}
       <KeyPoint hold={KEY_POINT} text={"路越亂，它越「故意」\n讓你晚一點看到"} act="look" />
     </AbsoluteFill>
   );
@@ -401,6 +405,7 @@ const Hook: React.FC = () => {
 const stageAt = (t: number) => S0 + Math.round(KEY_POINT.on(t));
 const SFX: Sfx[] = [
   ...heroSounds({ hook: AT.hook, point: S0 + KEY_POINT.at, blocks: AT.end, end: AT.end }),
+  { file: "alert.wav", at: NUMBER_DROP + 4, volume: 0.35 },
   { file: "pop.wav", at: H0 + 14, volume: 0.35 },
   { file: "pop.wav", at: H0 + 58, volume: 0.35 },
   { file: "alert.wav", at: H0 + 64, volume: 0.3 },
@@ -431,7 +436,8 @@ export const FreezeShort: React.FC = () => (
     cuts={<HeroCuts hook={AT.hook} blocks={AT.end} />}
   >
     <Sequence durationInFrames={LEN.intro}>
-      <HeroOpener episode={14} title={"網路一不穩\n視訊為什麼「慢半拍」？"} />
+      <HeroOpener episode={14} title={"視訊老是慢半拍\n有一部分是「電腦故意的」"} />
+      <OpenerNumber from={0} to={0.3} digits={1} unit="秒" what="路一亂，大約多扣" note="模擬結果" />
     </Sequence>
     <Sequence from={AT.hook} durationInFrames={LEN.hook + XFADE}>
       <Hook />
@@ -444,8 +450,8 @@ export const FreezeShort: React.FC = () => (
     <Sequence from={AT.end}>
       <EndCard
         duration={LEN.end}
-        title="慢半拍，是電腦故意的"
-        titleSize={76}
+        title="慢半拍，有一部分是故意的"
+        titleSize={70}
         subtitle="家人一上傳檔案，開網頁為什麼也變慢？"
         chips={["看晚到多少", "先扣幾張", "跳回現在"]}
         hero3d
