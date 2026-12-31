@@ -1,6 +1,6 @@
 """Does the key ever cross the wire? 100 TLS 1.3 connections through a proxy that keeps
 every byte. Both ends write down their own secrets; we then look for them in those bytes.
-Half of the runs use X25519 (what the paint in the video stands for), half use the default
+Half of the runs use X25519 (what the ring in the video stands for), half use the default
 of this OpenSSL, which may be a hybrid with ML-KEM.
 Needs Python 3.8+ with OpenSSL 1.1.1+ and the openssl command. About 5 seconds."""
 import hashlib, hmac, json, os, platform, socket, ssl, struct, subprocess, sys, tempfile, threading

@@ -233,34 +233,6 @@ export const Key: React.FC<{ size?: number; glow?: number; color?: string }> = (
   </svg>
 );
 
-// ---------------------------------------------------------------------------
-// Paint, the stand-in for the math of the key exchange. The mixed colors are
-// picked by hand so that each mix is easy to tell apart.
-// ---------------------------------------------------------------------------
-export const PAINT = {
-  base: "#FFD447", // agreed in the open
-  mine: "#F0508C", // the computer's secret
-  theirs: "#3F8CF0", // the shop's secret
-  mineMixed: "#F58D55", // base + mine: crosses the way
-  theirsMixed: "#62B26B", // base + theirs: crosses the way
-  same: "#A982E8", // base + mine + theirs: only the two ends can make it
-  wrong: "#8C7A2E", // base twice + mine + theirs: all that the way can make
-};
-
-// A jar of paint. `level` 0..1 is how full it is, `secret` hangs a lock on it.
-export const Jar: React.FC<{ color: string; size?: number; level?: number; secret?: boolean; label?: string }> = ({ color, size = 110, level = 0.72, secret = false, label }) => (
-  <div style={{ position: "relative", width: size, height: size * 1.1 }}>
-    <svg width={size} height={size * 1.1} viewBox="0 0 100 110" style={{ filter: "drop-shadow(0 8px 14px rgba(0,0,0,0.35))" }}>
-      <path d="M10 14 H90 V92 a14 14 0 0 1 -14 14 H24 a14 14 0 0 1 -14 -14 Z" fill={COLORS.surface} />
-      <clipPath id="jar"><path d="M10 14 H90 V92 a14 14 0 0 1 -14 14 H24 a14 14 0 0 1 -14 -14 Z" /></clipPath>
-      <rect x={10} y={106 - 92 * level} width={80} height={92 * level} fill={color} clipPath="url(#jar)" />
-      <path d="M10 14 V92 a14 14 0 0 0 14 14 H76 a14 14 0 0 0 14 -14 V14 M4 14 H96" fill="none" stroke={COLORS.fg} strokeWidth={6} strokeLinecap="round" />
-    </svg>
-    {secret && <div style={{ position: "absolute", left: "50%", top: "44%", transform: "translateX(-50%)" }}><Padlock size={size * 0.38} /></div>}
-    {label && <div style={{ position: "absolute", top: size * 1.12, left: -100, right: -100, textAlign: "center", fontFamily: FONTS.body, fontWeight: 700, fontSize: 32, color: COLORS.fg }}>{label}</div>}
-  </div>
-);
-
 export const Cross: React.FC<{ size?: number; color?: string }> = ({
   size = 60,
   color = COLORS.fg,
