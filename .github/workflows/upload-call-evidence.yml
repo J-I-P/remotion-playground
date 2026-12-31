@@ -14,13 +14,13 @@ jobs:
       fail-fast: false
       matrix:
         exp: [B, C, D]
-        n: [1]
+        n: [1, 2, 3, 4, 5]
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
       - run: sudo modprobe -a tcp_cubic tun || true
-      - run: sudo python3 docs/evidence/UploadCallLong/run_limits.py --exp ${{ matrix.exp }} --round ${{ matrix.n }} --quick
+      - run: sudo python3 docs/evidence/UploadCallLong/run_limits.py --exp ${{ matrix.exp }} --round ${{ matrix.n }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
