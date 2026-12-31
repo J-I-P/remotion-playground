@@ -3,8 +3,7 @@
 // each other's way? The hero (the viewer's own computer) has to ask for the page, and
 // every ask goes out through the same crossing, behind the upload.
 // Ask why (you have to ask, the ask goes out, it joins the back of the queue) → Pin it
-// down (a page takes several trips, each one queues again) → Build it (measured on a
-// simulated road) → end card. All timing is in frames at 30fps.
+// down (a page takes several trips, each one queues again) → end card. All timing is in frames at 30fps.
 //
 // Simplifications (kept on purpose, see the PR):
 // - four trips is what the measured page takes: one 60 KB file, no encryption. A real
@@ -26,7 +25,6 @@ import { HERO_OPENER_FRAMES, HeroOpener } from "../../story/hero3d/opener";
 import { type Sfx, StoryShort } from "../../story/StoryShort";
 import { Scene } from "../parts";
 import { MEASURED } from "./measured";
-import { REPLAY, Replay } from "./Replay";
 import { Browser } from "./site";
 
 // Beats inside the stage (frames from the start of the stage scene).
@@ -46,10 +44,9 @@ const LEN = {
   intro: HERO_OPENER_FRAMES,
   hook: 215 + LENS_IN,
   stage: T.summary + KEY_POINT.len + 235,
-  build: REPLAY.len,
   end: 180,
 };
-const { at: AT, total } = timeline(["intro", "hook", "stage", "build", "end"] as const, LEN);
+const { at: AT, total } = timeline(["intro", "hook", "stage", "end"] as const, LEN);
 export const PAGE_FRAMES = total;
 const XFADE = 10;
 
@@ -58,7 +55,6 @@ const XFADE = 10;
 // ---------------------------------------------------------------------------
 const H0 = AT.hook + LENS_IN;
 const S0 = AT.stage;
-const B0 = AT.build;
 const ASK = "// Ask why";
 const PIN = "// Pin it down";
 const cap = (base: number) => (from: number, to: number, label: string, text: string): Caption => ({ from: base + from, to: base + to, label, text });
@@ -74,9 +70,8 @@ const CAPTIONS: Caption[] = [
   st(T.back, T.trips, PIN, "好不容易輪到它\n回來的路很空，「一下就到」"),
   st(T.trips, T.each, PIN, "可是開一個網頁\n要這樣來回「好幾趟」"),
   st(T.each, T.sum, PIN, "先打招呼，再要網頁\n收到了，還要「回報」才有下一批"),
-  st(T.sum, T.big, PIN, "每一趟都多等半秒\n四趟就多了「兩秒」"),
+  st(T.sum, T.big, "// Pin it down · 模擬實測", "每一趟都多等半秒\n四趟就多了「兩秒」"),
   st(T.big, T.summary, PIN, "網頁沒有變大\n是你的話「卡在門口」"),
-  ...REPLAY.captions.map((c) => ({ ...c, from: B0 + c.from, to: B0 + c.to })),
 ];
 
 // ---------------------------------------------------------------------------
@@ -251,7 +246,7 @@ const SUMMARY = [
   { title: "開網頁要先「開口要」", detail: "這句話，走的是往外的路" },
   { title: "上傳把路口「排滿了」", detail: "再小的一句話，也要排在後面" },
   { title: "一個網頁要來回「好幾趟」", detail: "打招呼、要網頁、回報收到了" },
-  { title: "每趟都「重新排隊」", detail: "一趟多等一點，加起來就很久" },
+  { title: "每趟都「重新排隊」", detail: "模擬實測：0.16 秒，變成 2.1 秒" },
 ];
 
 // ---------------------------------------------------------------------------
@@ -281,7 +276,7 @@ const Hook: React.FC = () => {
 // ---------------------------------------------------------------------------
 const stageAt = (t: number) => S0 + Math.round(KEY_POINT.on(t));
 const SFX: Sfx[] = [
-  ...heroSounds({ hook: AT.hook, point: S0 + KEY_POINT.at, build: AT.build, end: AT.end }),
+  ...heroSounds({ hook: AT.hook, point: S0 + KEY_POINT.at, blocks: AT.end, end: AT.end }),
   { file: "pop.wav", at: H0 + 112, volume: 0.4 },
   { file: "pop.wav", at: stageAt(30), volume: 0.4 },
   { file: "click.wav", at: stageAt(TRIPS[0].out), volume: 0.4 },
@@ -292,17 +287,16 @@ const SFX: Sfx[] = [
   { file: "alert.wav", at: stageAt(T.sum + 90), volume: 0.35 },
   { file: "pop.wav", at: stageAt(T.big + 20), volume: 0.4 },
   { file: "success.wav", at: stageAt(T.summary + 10), volume: 0.4 },
-  ...REPLAY.sfx.map((s) => ({ ...s, at: B0 + s.at })),
 ];
 
 export const PageShort: React.FC = () => (
   <StoryShort
-    marks={{ hook: AT.hook, pin: S0 + T.back, build: AT.build, end: AT.end }}
+    marks={{ hook: AT.hook, pin: S0 + T.back, end: AT.end }}
     captions={CAPTIONS}
     music="page-bgm.wav" // scripts/make-story-bgm.mjs, synthesized, free to use
     sfx={SFX}
     hero3d
-    cuts={<HeroCuts hook={AT.hook} build={AT.build} />}
+    cuts={<HeroCuts hook={AT.hook} blocks={AT.end} />}
   >
     <Sequence durationInFrames={LEN.intro}>
       <HeroOpener episode={15} title={"家人在上傳\n你開網頁為什麼「變慢」？"} />
@@ -313,11 +307,6 @@ export const PageShort: React.FC = () => (
     <Sequence from={AT.stage} durationInFrames={LEN.stage}>
       <Scene duration={LEN.stage} fadeOut={false}>
         <Stage />
-      </Scene>
-    </Sequence>
-    <Sequence from={AT.build} durationInFrames={LEN.build + XFADE}>
-      <Scene duration={LEN.build + XFADE}>
-        <Replay />
       </Scene>
     </Sequence>
     <Sequence from={AT.end}>
