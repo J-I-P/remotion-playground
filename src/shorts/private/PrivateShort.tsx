@@ -2,7 +2,7 @@
 // does not hide. The hero is you, looking for a birthday present.
 // Opener (the result first: the name is on the outside) → Ask why (incognito wipes this
 // computer, so he feels safe; then the Wi-Fi owner names the site; the text is locked, the
-// name is not) → Pin it down (why not: one address holds many sites, and without a name the
+// name is not, and it gives the secret away) → Pin it down (why not: one address holds many sites, and without a name the
 // door stays shut; ECH locks the name with the building's own lock) → end card.
 // All timing is in frames at 30fps.
 //
@@ -34,10 +34,11 @@ const T = {
   safe: LENS_IN, // incognito wipes this computer's notes, so he feels safe
   found: 125, // the Wi-Fi owner names the site
   open: 240, // the text is locked, the name is not
-  why: 355, // one address, many sites
-  shut: 480, // no name: refused
-  ech: 605, // the building's lock hides the name
-  summary: 755,
+  guess: 355, // the name alone is enough to guess the secret
+  why: 465, // one address, many sites
+  shut: 590, // no name: refused
+  ech: 715, // the building's lock hides the name
+  summary: 865,
 };
 const KEY_POINT = holdFor(T.ech);
 const LEN = { intro: HERO_OPENER_FRAMES, stage: T.summary + KEY_POINT.len + 270, end: 180 };
@@ -54,7 +55,8 @@ const st = (from: number, to: number, label: string, text: string): Caption => (
 const CAPTIONS: Caption[] = [
   st(T.safe, T.found, ASK, "偷偷挑生日禮物，開了「無痕」\n電腦裡的紀錄會清掉"),
   st(T.found, T.open, ASK, "一回頭，Wi-Fi 的主人\n「看得到」你去了哪個網站"),
-  st(T.open, T.why, ASK, "信會經過他的手，內容有上鎖\n「網站的名字」卻沒鎖"),
+  st(T.open, T.guess, ASK, "信會經過他的手，內容有上鎖\n「網站的名字」卻沒鎖"),
+  st(T.guess, T.why, ASK, "看不到內容，但光看名字\n就猜得到「你在挑禮物」"),
   st(T.why, T.shut, PIN, "為什麼不一起鎖？一個地址\n像一棟大樓，住了「很多網站」"),
   st(T.shut, T.ech, PIN, "不寫名字，寄寄看\n真的網站「直接拒絕」"),
   st(T.ech, T.summary, PIN, "新做法：先用「大樓的鎖」\n把網站的名字也鎖進去"),
@@ -67,7 +69,7 @@ const SEEN_AT = T.found + 34; // he looks around and freezes
 const HIT = T.shut + 50; // the letter with no name bounces off the door
 const MOODS: [number, Mood][] = [
   [0, "sure"], [T.safe + 66, "happy"], [T.found, "calm"], [SEEN_AT, "alarmed"], [T.found + 80, "worried"],
-  [T.open, "sure"], [T.open + 62, "alarmed"], [T.why, "wonder"], [T.shut, "sure"], [HIT, "alarmed"], [HIT + 40, "worried"], [T.ech, "calm"], [T.ech + 60, "happy"],
+  [T.open, "sure"], [T.open + 62, "alarmed"], [T.guess + 34, "worried"], [T.why, "wonder"], [T.shut, "sure"], [HIT, "alarmed"], [HIT + 40, "worried"], [T.ech, "calm"], [T.ech + 60, "happy"],
 ];
 
 // He walks from the computer to the start of the road, and gets smaller on the way.
@@ -106,7 +108,8 @@ const letterAt = (f: number) => {
   const out = prog(f, [T.open + 6, T.open + 28]);
   const rush = kf(f, [[HIT - 14, 0], [HIT, 1], [HIT + 14, 0]]);
   const shake = inside(f, HIT, HIT + 20) ? 8 * Math.sin(f * 2.4) : 0;
-  return { x: YOU.x + (400 - YOU.x) * out + 95 * rush + shake, y: YOU.y + (LANE - YOU.y) * out, scale: 0.3 + 0.7 * out };
+  const aside = prog(f, [T.guess, T.guess + 16]) - prog(f, [T.why - 12, T.why + 2]); // room for what the owner says
+  return { x: YOU.x + (400 - YOU.x) * out + 95 * rush + shake + 450 * aside, y: YOU.y + (LANE - YOU.y) * out, scale: 0.3 + 0.7 * out };
 };
 
 const Stage: React.FC = () => {
@@ -129,7 +132,9 @@ const Stage: React.FC = () => {
           {f >= T.found + 10 && <Road hot={hot} shown={fade(f, T.found + 10, T.found + 24)} rest={rest} />}
           {inside(f, SEEN_AT - 8, T.open) && <At x={590} y={690} scale={pop(f, SEEN_AT - 8)}><Bubble text={`你剛剛去了 ${SITE}？`} /></At>}
           {inside(f, SEEN_AT + 26, T.open) && <At x={540} y={1260} scale={pop(f, SEEN_AT + 26)}><Tag text="不是清掉了嗎？" size={50} /></At>}
-          {inside(f, T.open + 66, T.why) && <At x={540} y={1260} scale={pop(f, T.open + 66)}><Tag text="去了哪裡，寫在外面" accent size={50} /></At>}
+          {inside(f, T.open + 66, T.guess) && <At x={540} y={1260} scale={pop(f, T.open + 66)}><Tag text="去了哪裡，寫在外面" accent size={50} /></At>}
+          {inside(f, T.guess + 18, T.why - 8) && <At x={465} y={690} scale={pop(f, T.guess + 18)}><Bubble text="要送我的嗎？" /></At>}
+          {inside(f, T.guess + 48, T.why) && <At x={540} y={1260} scale={pop(f, T.guess + 48)}><Tag text="驚喜沒了……" size={50} /></At>}
           {f >= T.why && <Building f={f} at={T.why + 6} lit={inside(f, T.shut, T.ech) ? "none" : "all"} />}
           {inside(f, T.why + 60, T.shut) && <At x={540} y={1440} scale={pop(f, T.why + 60)}><Tag text="要先說找誰，才知道該誰回信" size={48} /></At>}
           {inside(f, HIT, T.ech) && <At x={790} y={610} scale={pop(f, HIT)}><Bubble text="你要找誰？" /></At>}
@@ -164,7 +169,7 @@ const Stage: React.FC = () => {
 
 const SUMMARY = [
   { title: "電腦裡的紀錄「會清掉」", detail: "無痕視窗全部關掉之後" },
-  { title: "內容有鎖，「名字沒鎖」", detail: "Wi-Fi 的主人和電信公司，多半看得到" },
+  { title: "內容有鎖，「名字沒鎖」", detail: "光看名字，常常就猜得到你在做什麼" },
   { title: "要先說「找誰」", detail: "一個地址，常常住了很多網站" },
   { title: "名字「也能鎖」了", detail: "叫 ECH，瀏覽器和網站都要支援" },
 ];
@@ -199,6 +204,7 @@ const SFX: Sfx[] = [
   { file: "pop.wav", at: stageAt(SEEN_AT + 26), volume: 0.4 },
   { file: "click.wav", at: stageAt(T.open + 40), volume: 0.5 },
   { file: "alert.wav", at: stageAt(T.open + 62), volume: 0.35 },
+  { file: "pop.wav", at: stageAt(T.guess + 18), volume: 0.45 },
   { file: "pop.wav", at: stageAt(T.why + 6), volume: 0.4 },
   { file: "pop.wav", at: stageAt(T.why + 60), volume: 0.4 },
   { file: "alert.wav", at: stageAt(HIT), volume: 0.4 },
@@ -229,10 +235,10 @@ export const PrivateShort: React.FC = () => (
     <Sequence from={AT.end}>
       <EndCard
         duration={LEN.end}
-        title="無痕，不是隱形"
+        title="只藏內容，不算隱私"
         titleSize={84}
-        subtitle="那查網址的時候，會不會也說溜嘴？"
-        chips={["內容上鎖", "名字沒鎖", "先說找誰"]}
+        subtitle="看不到內容，但看得到你去哪。你覺得算嗎？"
+        chips={["內容上鎖", "名字沒鎖", "一猜就中"]}
         hero3d
       />
     </Sequence>
