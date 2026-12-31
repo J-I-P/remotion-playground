@@ -20,6 +20,7 @@
 | Ask why 13・瀏覽器快取 | 網站換了新圖，你為什麼還看到舊的？ | CacheShort | [Issue #72](https://github.com/J-I-P/remotion-playground/issues/72) | 待確認 |
 | Ask why 14・播放緩衝 | 網路一不穩，視訊為什麼慢半拍？ | FreezeShort | [Issue #74](https://github.com/J-I-P/remotion-playground/issues/74) | 待確認 |
 | Ask why 15・來回與排隊 | 家人在上傳，你開網頁為什麼變慢？ | PageShort | [Issue #76](https://github.com/J-I-P/remotion-playground/issues/76) | 待確認 |
+| Ask why 16・分開排隊 | 大家搶著用網路，路由器讓誰先走？ | TurnShort | [Issue #78](https://github.com/J-I-P/remotion-playground/issues/78) | 待確認 |
 | 橫式長片・塞車與排隊 | 有人上傳，視訊為什麼就卡？ | UploadCallLong | [Issue #61](https://github.com/J-I-P/remotion-playground/issues/61) | 待確認 |
 | 橫式寓言 01・燈塔上的抄寫員 | 長期金鑰外洩後，過去的通訊還安全嗎？ | ForwardSecrecyEp01A / B | [分支 commit](https://github.com/J-I-P/remotion-playground/commit/ec3e821) | 待確認 |
 
