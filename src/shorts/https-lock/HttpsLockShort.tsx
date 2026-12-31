@@ -206,6 +206,7 @@ const Rings: React.FC = () => {
       <Sequence from={-T.pin} layout="none">
         {SIDES.map((s) => <Ring key={s.name} side={s} />)}
       </Sequence>
+      <Hero3D {...HERO} size={150} beats={MOODS.map(([t, m]) => [t - T.pin, m] as const)} />
       {/* each side sends the place it stopped at, right past the hero, who has both already */}
       {inside(f, SWAP[0], SWAP[1] + 10) && SIDES.map((s, i) => (
         <At key={s.name} {...along([{ x: s.x, y: RING_Y + R }, { x: 540, y: i ? 1290 : 1370 }, { x: SIDES[1 - i].x, y: RING_Y + R }], prog(f, SWAP))} scale={pop(f, SWAP[0])} opacity={1 - fade(f, SWAP[1], SWAP[1] + 10)}><Chip value={s.sends} /></At>
@@ -220,7 +221,6 @@ const Rings: React.FC = () => {
         </At>
       )}
       <At x={HERO.x} y={HERO.y + 125}><Tag text="守在路上的你" size={34} /></At>
-      <Hero3D {...HERO} size={150} beats={MOODS.map(([t, m]) => [t - T.pin, m] as const)} />
       <Note y={1740}>數字縮小了，方便看懂。真的大得多。</Note>
     </AbsoluteFill>
   );
@@ -231,7 +231,7 @@ const Rings: React.FC = () => {
 // ---------------------------------------------------------------------------
 const Big: React.FC = () => {
   const f = useCurrentFrame();
-  const n = Math.round(interpolate(f, [16, 70], [19, 1200], { ...clamp, easing: (t) => t * t * t }));
+  const n = Math.round(interpolate(f, [44, 80], [19, 1200], { ...clamp, easing: (t) => t * t * t }));
   const layers = Math.ceil(n / 150);
   return (
     <AbsoluteFill style={{ opacity: Math.min(fade(f, 0, 10), 1 - fade(f, T.fake - T.big - 10, T.fake - T.big)) }}>
@@ -245,11 +245,11 @@ const Big: React.FC = () => {
       </svg>
       <At x={540} y={930}>
         <div style={{ textAlign: "center", fontFamily: FONTS.body, fontWeight: 700, color: COLORS.fg, whiteSpace: "nowrap" }}>
-          <div style={{ fontSize: 40 }}>{f < 70 ? "這裡" : "真的圈"}</div>
-          <div style={{ marginTop: 6, fontSize: 80, lineHeight: 1.2, color: COLORS.accent }}>{f < 70 ? "19 格" : <>76 位數<div style={{ fontSize: 48 }}>那麼多格</div></>}</div>
+          <div style={{ fontSize: 40 }}>{f < 46 ? "這裡" : "真的圈"}</div>
+          <div style={{ marginTop: 6, fontSize: 80, lineHeight: 1.2, color: COLORS.accent }}>{f < 46 ? "19 格" : <>76 位數<div style={{ fontSize: 48 }}>那麼多格</div></>}</div>
         </div>
       </At>
-      <Hero3D x={540} y={1530} size={170} beats={[[0, "wonder"], [70, "alarmed"]]} />
+      <Hero3D x={540} y={1530} size={170} beats={[[0, "wonder"], [46, "alarmed"]]} />
     </AbsoluteFill>
   );
 };
