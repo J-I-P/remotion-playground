@@ -2,8 +2,7 @@
 // browser cache. A shop's site shows one photo. The hero (the viewer's own
 // computer) keeps a copy in a cabinet, with a use-by note from the site.
 // Ask why (within the time limit he never asks, so he can't know) → Pin it down
-// (past it, he asks; unchanged means "keep using it") → Build it (real Chrome,
-// five ways to open the page) → end card. All timing is in frames at 30fps.
+// (past it, he asks; unchanged means "keep using it") → end card. All timing is in frames at 30fps.
 //
 // Simplifications (kept on purpose, see the PR):
 // - the site gives a clear time limit (Cache-Control: max-age). Without one, a
@@ -27,7 +26,6 @@ import { HERO_OPENER_FRAMES, HeroOpener } from "../../story/hero3d/opener";
 import { type Sfx, StoryShort } from "../../story/StoryShort";
 import { Scene } from "../parts";
 import { Pic, type Which } from "./pics";
-import { REPLAY, Replay } from "./Replay";
 
 // Beats inside the stage (frames from the start of the stage scene).
 const T = {
@@ -46,10 +44,9 @@ const LEN = {
   intro: HERO_OPENER_FRAMES,
   hook: 215 + LENS_IN,
   stage: T.summary + KEY_POINT.len + 235,
-  build: REPLAY.len,
   end: 180,
 };
-const { at: AT, total } = timeline(["intro", "hook", "stage", "build", "end"] as const, LEN);
+const { at: AT, total } = timeline(["intro", "hook", "stage", "end"] as const, LEN);
 export const CACHE_FRAMES = total;
 const XFADE = 10;
 
@@ -58,7 +55,6 @@ const XFADE = 10;
 // ---------------------------------------------------------------------------
 const H0 = AT.hook + LENS_IN;
 const S0 = AT.stage;
-const B0 = AT.build;
 const ASK = "// Ask why";
 const PIN = "// Pin it down";
 const cap = (base: number) => (from: number, to: number, label: string, text: string): Caption => ({ from: base + from, to: base + to, label, text });
@@ -71,12 +67,11 @@ const CAPTIONS: Caption[] = [
   st(T.keep, T.again, ASK, "電腦會順手「留一份」\n網站說，這張可以放 1 天"),
   st(T.again, T.swap, ASK, "下次打開，直接拿這份\n不用再送，「比較快」"),
   st(T.swap, T.stale, ASK, "後來網站換了新圖\n但「沒人通知」你的電腦"),
-  st(T.stale, T.expire, ASK, "期限還沒到，它就照用\n所以你看到「舊圖」"),
+  st(T.stale, T.expire, "// Ask why · Chrome 實測", "期限還沒到，按重新整理\n它也「沒去問」，照用舊圖"),
   st(T.expire, T.fresh, PIN, "期限過了再打開\n電腦才會「問一聲」"),
   st(T.fresh, T.ways, PIN, "圖已經換過\n網站就把「新圖」送來"),
   st(T.ways, T.rename, PIN, "要是沒換過\n網站只回一句「照用」"),
   st(T.rename, T.summary, PIN, "網站急著換圖\n就幫新圖「換個檔名」"),
-  ...REPLAY.captions.map((c) => ({ ...c, from: B0 + c.from, to: B0 + c.to })),
 ];
 
 // ---------------------------------------------------------------------------
@@ -143,7 +138,7 @@ const Page: React.FC<{ f: number }> = ({ f }) => {
       )}
       {LOADS.map((t, i) => inside(f, t + 4, t + 60) && (
         <At key={t} x={PAGE.x} y={PAGE.y + 26} scale={pop(f, t + 4)}>
-          <Tag text={i ? "再打開一次" : "第一次打開"} size={40} />
+          <Tag text={["第一次打開", "再打開一次", "按重新整理"][i] ?? "再打開一次"} size={40} />
         </At>
       ))}
       {f >= T.stale + 72 && shown && (
@@ -264,7 +259,7 @@ const Stage: React.FC = () => {
 
 const SUMMARY = [
   { title: "看過的圖「留一份」", detail: "下次不用再送，開得比較快" },
-  { title: "期限內「不問網站」", detail: "網站換了圖，電腦也不知道" },
+  { title: "期限內「不問網站」", detail: "Chrome 實測：重新整理，它也沒去問" },
   { title: "過期才「問一聲」", detail: "沒換過就照用，換過才重送" },
   { title: "等不及？強制重新整理", detail: "Chrome：Ctrl（Mac 按 Cmd）+ Shift + R" },
 ];
@@ -302,7 +297,7 @@ const Hook: React.FC = () => {
 // ---------------------------------------------------------------------------
 const stageAt = (t: number) => S0 + Math.round(KEY_POINT.on(t));
 const SFX: Sfx[] = [
-  ...heroSounds({ hook: AT.hook, point: S0 + KEY_POINT.at, build: AT.build, end: AT.end }),
+  ...heroSounds({ hook: AT.hook, point: S0 + KEY_POINT.at, blocks: AT.end, end: AT.end }),
   { file: "pop.wav", at: H0 + 34, volume: 0.4 },
   { file: "alert.wav", at: H0 + 128, volume: 0.35 },
   { file: "click.wav", at: stageAt(20), volume: 0.4 },
@@ -321,17 +316,16 @@ const SFX: Sfx[] = [
   { file: "pop.wav", at: stageAt(ANSWERS[1].at), volume: 0.35 },
   { file: "click.wav", at: stageAt(T.rename + 22), volume: 0.4 },
   { file: "success.wav", at: stageAt(T.summary + 10), volume: 0.4 },
-  ...REPLAY.sfx.map((s) => ({ ...s, at: B0 + s.at })),
 ];
 
 export const CacheShort: React.FC = () => (
   <StoryShort
-    marks={{ hook: AT.hook, pin: S0 + T.expire, build: AT.build, end: AT.end }}
+    marks={{ hook: AT.hook, pin: S0 + T.expire, end: AT.end }}
     captions={CAPTIONS}
     music="cache-bgm.wav" // scripts/make-story-bgm.mjs, synthesized, free to use
     sfx={SFX}
     hero3d
-    cuts={<HeroCuts hook={AT.hook} build={AT.build} />}
+    cuts={<HeroCuts hook={AT.hook} blocks={AT.end} />}
   >
     <Sequence durationInFrames={LEN.intro}>
       <HeroOpener episode={13} title={"網站換了新圖\n為什麼還看到「舊的」？"} />
@@ -342,11 +336,6 @@ export const CacheShort: React.FC = () => (
     <Sequence from={AT.stage} durationInFrames={LEN.stage}>
       <Scene duration={LEN.stage} fadeOut={false}>
         <Stage />
-      </Scene>
-    </Sequence>
-    <Sequence from={AT.build} durationInFrames={LEN.build + XFADE}>
-      <Scene duration={LEN.build + XFADE}>
-        <Replay />
       </Scene>
     </Sequence>
     <Sequence from={AT.end}>

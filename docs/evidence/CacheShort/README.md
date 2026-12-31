@@ -1,6 +1,6 @@
 # CacheShort 實測證據
 
-狀態：已實測。片中 Build it 的五張卡片由 `make_measured.mjs` 轉成 `src/shorts/cache/measured.ts`。
+狀態：已實測。片中只提一個結果：期限內按重新整理，Chrome 沒去問那張圖。五張卡片的重播畫面留在 `src/shorts/cache/Replay.tsx`，之後給長片用，數字由 `make_measured.mjs` 轉成 `src/shorts/cache/measured.ts`。
 
 | 檔案 | 內容 |
 | --- | --- |
