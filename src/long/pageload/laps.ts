@@ -25,9 +25,8 @@ export const walked = (l: Lap, f: number) => {
   return t < 0.5 ? t * 2 : 2 - t * 2;
 };
 
-// The replay in the last chapter: the first four steps again, one lap each.
-const [r0, r1] = [lineAt("end-01").from + 20, lineAt("end-02").to];
-export const REPLAY: Lap[] = [[0, 42], [42, 83], [83, 131], [131, 172]].map(([from, to], i) =>
-  lap(Math.round(r0 + ((r1 - r0) * i) / 4), Math.round(r0 + ((r1 - r0) * (i + 1)) / 4), from, to),
-);
+// The replay in the last chapter: the first four steps again, one lap each,
+// ending as the line names the next one.
+const turns = [cueAt("end-01", 1), when("end-02", 0.17), when("end-02", 0.5), when("end-02", 0.78), lineAt("end-02").to];
+export const REPLAY: Lap[] = [[0, 42], [42, 83], [83, 131], [131, 172]].map(([from, to], i) => lap(turns[i], turns[i + 1], from, to));
 export const ALL: Lap[] = [...Object.values(LAPS), ...REPLAY].sort((p, q) => p.a - q.a);
