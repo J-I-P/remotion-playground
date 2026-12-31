@@ -10,6 +10,8 @@ description: 為 YouTube、Instagram Reels、Threads 準備影片發布資料，
 4. 每個平台列出 release_tag、platform、title、caption、帳號和待確認事項。請作者在 main 手動執行 Publish video，先 preview，核對後再 publish。指引見 docs/video-publish.md。不要要求在對話或 GitHub 留言貼金鑰。
 5. 只有平台回傳的影片或貼文 ID 才能作為已接受證據。查核已發布項目，避免重送。若失敗或未知，先查平台後台。所有指定平台都確認完成後才能提醒作者自行標記 published。
 
+依 [內容策略](../../../docs/video-strategy.md)，YouTube Shorts 另列對應長片 Composition／Issue、已驗證長片 URL 或 ID、延伸價值及 Related video（待設定／已核對／無目標）。作者在 YouTube Studio 手動指定，沒有可用長片則標待辦，不捏造連結或把留言/說明中的 URL 當可點擊導流，不聲稱 workflow 已自動設定。僅準備清單，不代作者設定或發布。
+
 沿用原影片 Issue，庫存或 approved 不代表發布授權，不另開發布 Issue。
 
 YouTube 優先讀取指定 Release 的文案草稿，核對同版 docs/copy/<Composition ID>.txt。若作者只要求沿用，標題和描述可一起留空，由 Publish video 自動讀取。若要求改寫，回覆完整標題與描述供預覽，不修改既有 Release。

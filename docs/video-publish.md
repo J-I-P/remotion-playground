@@ -42,6 +42,10 @@ python3 -m venv ~/.venvs/ypinlab-yt
 
 同一平台與 tag 序列執行，會查詢留存的成功紀錄並拒絕重複發布。不涵蓋手動上傳、已刪除紀錄或平台已接受但工作中斷。失敗時先檢查平台後台，不要直接重試。若 YouTube 已上傳為 private，直接到 Studio 調整可見性。Actions 不會自動刪除已發布貼文。
 
+## Shorts 導向長片（手動設定）
+
+依 [內容策略](video-strategy.md)，發布 Shorts 前在原 Issue 核對目標長片 Composition/Issue/已確認 URL 或 ID，優先讓長片先可觀看；若尚無，先記錄待設定，不承諾連結。發布後由作者在 YouTube Studio → 內容 → 選該 Short → 相關影片（Related video）選擇對應長片，儲存並於 Shorts 播放器核對頻道名稱下方的可點擊連結；需要頻道進階功能。[YouTube 官方操作](https://support.google.com/youtube/answer/14075157)。短片說明／留言 URL 不可點擊，不拿來取代相關影片功能。此設定不由既有 Publish video workflow 自動執行；未確認不標完成。將目標長片與實際設定狀態記回原 Issue。
+
 ## 建立 Release 時一併保存 YouTube 文案
 
 每集用一個純文字檔 `docs/copy/<Composition ID>.txt`，與影片一起審閱及提交。範例見 [DNS](copy/DnsShort.txt)。第一行指定影片 Issue，第二行是標題，空一行後開始寫完整描述，包含換行與 Hashtags。
