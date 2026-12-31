@@ -5,7 +5,7 @@
 | 系列與主題 | 觀眾的問題 | Composition | 來源連結 | 發布連結 |
 | --- | --- | --- | --- | --- |
 | 實作・自動記帳 | 如何用捷徑把消費資料記到 Pennyworth？ | AutoBookkeepingShort | [程式](../src/shorts/episodes/auto-bookkeeping.tsx) | 待確認 |
-| Ask why 01・HTTPS | 網址列的鎖頭保障什麼？能防釣魚嗎？ | HttpsLockShort | [PR #8](https://github.com/J-I-P/remotion-playground/pull/8) | 待確認 |
+| Ask why 01・HTTPS | 網址有鎖頭，就能放心輸入密碼嗎？ | HttpsLockShort | [PR #8](https://github.com/J-I-P/remotion-playground/pull/8) | 待確認 |
 | Ask why 02・DNS | 輸入網址後，電腦怎麼找到網站的 IP？ | DnsShort | [程式](../src/shorts/dns/DnsShort.tsx) | 待確認 |
 | Ask why 03・Port | 同一個 IP 上，連線怎麼找到對應的服務？ | PortShort | [程式](../src/shorts/port/PortShort.tsx) | 待確認 |
 | Ask why 04・TCP 三次握手 | 連線要握手三次，「兩次」為什麼不夠？ | TcpShort | [Issue #16](https://github.com/J-I-P/remotion-playground/issues/16) · [PR #21](https://github.com/J-I-P/remotion-playground/pull/21) | 待確認 |

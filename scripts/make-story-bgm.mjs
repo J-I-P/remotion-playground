@@ -18,7 +18,7 @@ import { writeFileSync } from "node:fs";
 // `cold` (optional): a scene before the opener, over a quiet pad. The opener starts here.
 const EPISODES = {
   // src/shorts/https-lock/HttpsLockShort.tsx
-  "https-lock": { hook: 92, stage: 380, tamper: 680, pin: 830, stings: [2055, 2205], build: 2205, twist: 2510, end: 2750, total: 2930, seed: 7 },
+  "https-lock": { hook: 92, stage: 420, tamper: 625, pin: 720, stings: [1290, 1720], build: 1720, end: 1970, total: 2150, seed: 7 },
   // src/shorts/dns/DnsShort.tsx
   dns: { hook: 92, stage: 320, tamper: 435, pin: 630, stings: [712, 3045], build: 3130, end: 3310, total: 3490, seed: 7 },
   // src/shorts/port/PortShort.tsx

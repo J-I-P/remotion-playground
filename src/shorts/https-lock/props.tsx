@@ -233,40 +233,33 @@ export const Key: React.FC<{ size?: number; glow?: number; color?: string }> = (
   </svg>
 );
 
-// The random secret the hero makes and sends in the box (in TLS 1.2 terms,
-// the pre-master secret). It is not the session key: each side turns it
-// into the session key on its own.
-export const Secret: React.FC = () => (
-  <div
-    style={{
-      padding: "10px 22px",
-      borderRadius: 12,
-      backgroundColor: BRAND.paper,
-      border: `3px dashed ${BRAND.orangeInk}`,
-      boxShadow: "0 8px 20px rgba(0,0,0,0.3)",
-      fontFamily: FONTS.body,
-      fontWeight: 700,
-      fontSize: 32,
-      color: BRAND.orangeInk,
-      whiteSpace: "nowrap",
-    }}
-  >
-    秘密
+// Half of the ingredients (a TLS 1.3 key share). Anyone may see it: one half
+// from the way plus nothing secret does not make the key.
+export const HalfShare: React.FC<{ right?: boolean }> = ({ right = false }) => (
+  <div style={{ padding: "12px 24px", borderRadius: right ? "8px 40px 40px 8px" : "40px 8px 8px 40px", backgroundColor: BRAND.paper, border: `4px dashed ${BRAND.slate}`, boxShadow: "0 8px 20px rgba(0,0,0,0.3)", fontFamily: FONTS.body, fontWeight: 700, fontSize: 36, color: BRAND.navy, whiteSpace: "nowrap" }}>
+    半份材料
   </div>
 );
 
-// A plain box the secret travels in.
-export const Box: React.FC = () => (
-  <div
-    style={{
-      width: 170,
-      height: 130,
-      borderRadius: 14,
-      backgroundColor: COLORS.surface,
-      border: "4px solid rgba(255,255,255,0.75)",
-      boxSizing: "border-box",
-    }}
-  />
+// A certificate: it vouches for one domain, nothing more. `ok` 0..1 stamps it.
+export const Certificate: React.FC<{ name: string; ok?: number }> = ({ name, ok = 0 }) => (
+  <div style={{ position: "relative", padding: "14px 30px 18px", borderRadius: 14, backgroundColor: BRAND.paper, color: BRAND.navy, boxShadow: "0 10px 30px rgba(0,0,0,0.35)", whiteSpace: "nowrap" }}>
+    <div style={{ fontFamily: FONTS.body, fontWeight: 700, fontSize: 28, color: BRAND.slate }}>證件（憑證）</div>
+    <div style={{ marginTop: 4, fontFamily: FONTS.mono, fontWeight: 700, fontSize: 40 }}>{name}</div>
+    <svg width={70} height={70} viewBox="0 0 70 70" style={{ position: "absolute", right: -30, top: -30, transform: `scale(${ok})` }}>
+      <circle cx={35} cy={35} r={32} fill={COLORS.accent} />
+      <path d="M20 36 l11 11 l20 -24" fill="none" stroke={COLORS.onAccent} strokeWidth={8} strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  </div>
+);
+
+// The settings icon Chrome shows where the lock used to be.
+export const TuneIcon: React.FC<{ size?: number }> = ({ size = 56 }) => (
+  <svg width={size} height={size} viewBox="0 0 56 56" fill="none" stroke={COLORS.fg} strokeWidth={6} strokeLinecap="round">
+    <path d="M6 17 H28 M48 17 H50 M6 39 H8 M28 39 H50" />
+    <circle cx={38} cy={17} r={8} />
+    <circle cx={18} cy={39} r={8} />
+  </svg>
 );
 
 export const Cross: React.FC<{ size?: number; color?: string }> = ({
