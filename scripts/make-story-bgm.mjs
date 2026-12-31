@@ -28,7 +28,7 @@ const EPISODES = {
   // src/shorts/ack/AckShort.tsx
   ack: { hook: 92, stage: 290, tamper: 524, pin: 850, stings: [990, 1250], build: 1495, end: 1765, total: 1945, seed: 11 },
   // src/shorts/window/WindowShort.tsx
-  window: { hook: 92, stage: 310, tamper: 610, pin: 790, stings: [1000, 1350], build: 1590, end: 1820, total: 2000, seed: 6 },
+  window: { hook: 92, stage: 310, tamper: 435, pin: 565, stings: [830, 1190], build: 1355, end: 1585, total: 1765, seed: 6 },
   // src/shorts/congestion/CongestionShort.tsx
   congestion: { hook: 92, stage: 325, tamper: 625, pin: 765, stings: [895, 1375], build: 1375, end: 1875, total: 2055, seed: 6 },
   // src/shorts/order/OrderShort.tsx
