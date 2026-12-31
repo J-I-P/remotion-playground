@@ -266,7 +266,7 @@ const SUMMARY = [
   { title: "看過的圖「留一份」", detail: "下次不用再送，開得比較快" },
   { title: "期限內「不問網站」", detail: "網站換了圖，電腦也不知道" },
   { title: "過期才「問一聲」", detail: "沒換過就照用，換過才重送" },
-  { title: "等不及？強制重新整理", detail: "Chrome：Ctrl（Mac 按 ⌘）+ Shift + R" },
+  { title: "等不及？強制重新整理", detail: "Chrome：Ctrl（Mac 按 Cmd）+ Shift + R" },
 ];
 
 // ---------------------------------------------------------------------------
