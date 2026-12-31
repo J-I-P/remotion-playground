@@ -48,7 +48,6 @@ things. The 2D `Hero` in `cast.tsx` is only for older branches.
 | Piece | Use it for |
 | --- | --- |
 | `HeroOpener` (`hero3d/opener.tsx`) | Opener: drops in, a big "?" springs up, the question lands, then the "?" becomes a magnifier. `HERO_OPENER_FRAMES` long; play `OPENER_SOUND` with it. |
-| `OpenerNumber` (`hero3d/`) | The result in the opener: one number under a two-line title jumps to its real value. Say where it comes from in `note`. |
 | `LensGlass` (`hero3d/transitions.tsx`) | The cut after the opener: its glass grows and opens onto the first scene. Uses the timing and sound of `TRANSITIONS.lens`. |
 | `episode.tsx` (`hero3d/`) | What each episode repeats: `HeroCuts` (both scene changes), `holdFor` + `KeyPoint` (pause the story for a key point card) and `heroSounds`. |
 | `HeroIris` (`hero3d/opener.tsx`) | The other way out of the opener (`exit="iris"`): he jumps at the camera. |

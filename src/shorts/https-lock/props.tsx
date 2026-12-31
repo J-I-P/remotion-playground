@@ -233,33 +233,32 @@ export const Key: React.FC<{ size?: number; glow?: number; color?: string }> = (
   </svg>
 );
 
-// Half of the ingredients (a TLS 1.3 key share). Anyone may see it: one half
-// from the way plus nothing secret does not make the key.
-export const HalfShare: React.FC<{ right?: boolean }> = ({ right = false }) => (
-  <div style={{ padding: "12px 24px", borderRadius: right ? "8px 40px 40px 8px" : "40px 8px 8px 40px", backgroundColor: BRAND.paper, border: `4px dashed ${BRAND.slate}`, boxShadow: "0 8px 20px rgba(0,0,0,0.3)", fontFamily: FONTS.body, fontWeight: 700, fontSize: 36, color: BRAND.navy, whiteSpace: "nowrap" }}>
-    半份材料
-  </div>
-);
+// ---------------------------------------------------------------------------
+// Paint, the stand-in for the math of the key exchange. The mixed colors are
+// picked by hand so that each mix is easy to tell apart.
+// ---------------------------------------------------------------------------
+export const PAINT = {
+  base: "#FFD447", // agreed in the open
+  mine: "#F0508C", // the computer's secret
+  theirs: "#3F8CF0", // the shop's secret
+  mineMixed: "#F58D55", // base + mine: crosses the way
+  theirsMixed: "#62B26B", // base + theirs: crosses the way
+  same: "#A982E8", // base + mine + theirs: only the two ends can make it
+  wrong: "#8C7A2E", // base twice + mine + theirs: all that the way can make
+};
 
-// A certificate: it vouches for one domain, nothing more. `ok` 0..1 stamps it.
-export const Certificate: React.FC<{ name: string; ok?: number }> = ({ name, ok = 0 }) => (
-  <div style={{ position: "relative", padding: "14px 30px 18px", borderRadius: 14, backgroundColor: BRAND.paper, color: BRAND.navy, boxShadow: "0 10px 30px rgba(0,0,0,0.35)", whiteSpace: "nowrap" }}>
-    <div style={{ fontFamily: FONTS.body, fontWeight: 700, fontSize: 28, color: BRAND.slate }}>證件（憑證）</div>
-    <div style={{ marginTop: 4, fontFamily: FONTS.mono, fontWeight: 700, fontSize: 40 }}>{name}</div>
-    <svg width={70} height={70} viewBox="0 0 70 70" style={{ position: "absolute", right: -30, top: -30, transform: `scale(${ok})` }}>
-      <circle cx={35} cy={35} r={32} fill={COLORS.accent} />
-      <path d="M20 36 l11 11 l20 -24" fill="none" stroke={COLORS.onAccent} strokeWidth={8} strokeLinecap="round" strokeLinejoin="round" />
+// A jar of paint. `level` 0..1 is how full it is, `secret` hangs a lock on it.
+export const Jar: React.FC<{ color: string; size?: number; level?: number; secret?: boolean; label?: string }> = ({ color, size = 110, level = 0.72, secret = false, label }) => (
+  <div style={{ position: "relative", width: size, height: size * 1.1 }}>
+    <svg width={size} height={size * 1.1} viewBox="0 0 100 110" style={{ filter: "drop-shadow(0 8px 14px rgba(0,0,0,0.35))" }}>
+      <path d="M10 14 H90 V92 a14 14 0 0 1 -14 14 H24 a14 14 0 0 1 -14 -14 Z" fill={COLORS.surface} />
+      <clipPath id="jar"><path d="M10 14 H90 V92 a14 14 0 0 1 -14 14 H24 a14 14 0 0 1 -14 -14 Z" /></clipPath>
+      <rect x={10} y={106 - 92 * level} width={80} height={92 * level} fill={color} clipPath="url(#jar)" />
+      <path d="M10 14 V92 a14 14 0 0 0 14 14 H76 a14 14 0 0 0 14 -14 V14 M4 14 H96" fill="none" stroke={COLORS.fg} strokeWidth={6} strokeLinecap="round" />
     </svg>
+    {secret && <div style={{ position: "absolute", left: "50%", top: "44%", transform: "translateX(-50%)" }}><Padlock size={size * 0.38} /></div>}
+    {label && <div style={{ position: "absolute", top: size * 1.12, left: -100, right: -100, textAlign: "center", fontFamily: FONTS.body, fontWeight: 700, fontSize: 32, color: COLORS.fg }}>{label}</div>}
   </div>
-);
-
-// The settings icon Chrome shows where the lock used to be.
-export const TuneIcon: React.FC<{ size?: number }> = ({ size = 56 }) => (
-  <svg width={size} height={size} viewBox="0 0 56 56" fill="none" stroke={COLORS.fg} strokeWidth={6} strokeLinecap="round">
-    <path d="M6 17 H28 M48 17 H50 M6 39 H8 M28 39 H50" />
-    <circle cx={38} cy={17} r={8} />
-    <circle cx={18} cy={39} r={8} />
-  </svg>
 );
 
 export const Cross: React.FC<{ size?: number; color?: string }> = ({
