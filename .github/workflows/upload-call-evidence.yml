@@ -1,0 +1,23 @@
+# 暫時的：在 Linux 上跑 UploadCallLong 實驗 A，跑完會移除。
+name: UploadCallLong evidence
+on:
+  push:
+    branches: [claude/upload-call-real]
+    paths: [docs/evidence/UploadCallLong/run_call.py, .github/workflows/upload-call-evidence.yml]
+permissions:
+  contents: read
+jobs:
+  quick:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: sudo modprobe -a tcp_cubic tun || true
+      - run: sudo python3 docs/evidence/UploadCallLong/run_call.py --quick
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: call-quick
+          path: docs/evidence/UploadCallLong/call
