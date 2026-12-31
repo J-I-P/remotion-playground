@@ -8,7 +8,7 @@
 | Ask why 01・HTTPS | 網址列的鎖頭保障什麼？能防釣魚嗎？ | HttpsLockShort | [PR #8](https://github.com/J-I-P/remotion-playground/pull/8) | 待確認 |
 | Ask why 02・DNS | 輸入網址後，電腦怎麼找到網站的 IP？ | DnsShort | [程式](../src/shorts/dns/DnsShort.tsx) | 待確認 |
 | Ask why 03・Port | 同一個 IP 上，連線怎麼找到對應的服務？ | PortShort | [程式](../src/shorts/port/PortShort.tsx) | 待確認 |
-| Ask why 04・TCP 三次握手 | 傳資料前，為什麼要先「握手」？ | TcpShort | [Issue #16](https://github.com/J-I-P/remotion-playground/issues/16) · [PR #21](https://github.com/J-I-P/remotion-playground/pull/21) | 待確認 |
+| Ask why 04・TCP 三次握手 | 連線要握手三次，「兩次」為什麼不夠？ | TcpShort | [Issue #16](https://github.com/J-I-P/remotion-playground/issues/16) · [PR #21](https://github.com/J-I-P/remotion-playground/pull/21) | 待確認 |
 | Ask why 05・TCP 回條與重寄 | 網路抖了一下，檔案為什麼沒缺一塊？ | AckShort | [Issue #35](https://github.com/J-I-P/remotion-playground/issues/35) | 待確認 |
 | Ask why 06・TCP 視窗 | 每封信都要等回條，不是很慢嗎？ | WindowShort | [Issue #33](https://github.com/J-I-P/remotion-playground/issues/33) | 待確認 |
 | Ask why 07・TCP 壅塞控制 | 網路塞車了，電腦怎麼知道要慢下來？ | CongestionShort | [Issue #52](https://github.com/J-I-P/remotion-playground/issues/52) | 待確認 |

@@ -1,19 +1,20 @@
-// "傳資料前，為什麼要先「握手」？" — Ask why #04, a story Short about the TCP
+// "連線要握手三次，「兩次」為什麼不夠？" — Ask why #04, a story Short about the TCP
 // three-way handshake. Same world as #03: the hero (the viewer's own computer,
-// never named on screen), a computer as a
-// building, a port as a numbered window, a program listening on it as a clerk.
-// Ask why (window found — but is anyone ready behind it?) → Pin it down
-// (three messages: SYN, SYN-ACK, ACK; then data; nobody listening = refused)
-// → end card. All timing is in frames at 30fps.
+// never named on screen), a computer as a building, a port as a numbered window,
+// a program listening on it as a clerk.
+// Ask why (one question, one answer: why not stop there? A SYN from long ago turns
+// up late, and the window would wait for a guest who does not exist)
+// → Pin it down (the third message tells real from old: a RST for the old one, an
+// ACK for the real one, then data) → end card. All timing is in frames at 30fps.
 //
-// Simplifications (kept on purpose, see the PR): the sequence numbers the
-// three messages also exchange are only mentioned in the terminal; the
-// third message may carry data in real TCP; a refusal is really a reset (RST).
+// Simplifications (kept on purpose, see the PR): stopping old duplicate SYNs is the
+// main reason RFC 9293 section 3.5 gives; the three messages also agree on both
+// starting sequence numbers, which is how an answer to an old SYN is recognised.
+// The third message may carry data in real TCP.
 import React from "react";
 import { AbsoluteFill, Sequence, useCurrentFrame } from "remotion";
 import { BRAND, COLORS, FONTS } from "../../brand/tokens";
 import { MonoLabel, Scene } from "../parts";
-import { Cross } from "../https-lock/props";
 import { Building, type BuildingSpec, Clerk, PortLetter, windowXY } from "../port/props";
 import { fade, inside, lerp, pop, prog, timeline, type XY } from "../../story/anim";
 import { type Caption, Highlighted } from "../../story/Captions";
@@ -50,34 +51,38 @@ const Tag: React.FC<{ text: string; accent?: boolean; size?: number }> = ({ text
 
 // Beats inside the stage (frames from the start of the stage scene).
 const T = {
-  recapGlow: [40, 70], // recap: house number → window 443
-  letterIn: 150, // a letter is brought to the window
-  asleep: 160, // ...but is anyone ready behind it?
-  askEnd: 330, // Ask why → Pin it down
-  ladderIn: 340, // the two lifelines appear
-  m1: [400, 460], // ① SYN        hero → window
-  note1: 470,
-  m2: [540, 600], // ② SYN-ACK    window → hero
-  note2: 610,
-  m3: [680, 740], // ③ ACK        hero → window
-  note3: 750,
-  done: 800, // connection established
-  data: [880, 950], // now the letter goes through
-  dataGot: 955,
-  why: 1010, // why the third message?
-  refuseIn: 1130, // second try, nobody at the window
-  refuseSend: [1170, 1230],
-  refuse: 1235,
-  summary: 1390,
+  ladderIn: 6, // the two lifelines appear
+  m1: [40, 100], // ① SYN        hero → window
+  note1: 108,
+  answer: 140,
+  m2: [150, 210], // ② SYN-ACK    window → hero
+  note2: 218,
+  two: 265, // is that not enough?
+  old: 385, // a SYN from long ago wanders in
+  oldRide: [400, 505],
+  fooled: 520, // the window cannot tell, answers and waits
+  stuck: 650, // two messages: waits for nobody
+  askEnd: 780, // Ask why → Pin it down
+  reply: [790, 850], // the answer to the old SYN reaches the hero
+  cancel: 895, // "I never asked": RST
+  rst: [905, 965],
+  closed: 970,
+  real: 1020, // the real one: ①② are there, now ③
+  m3: [1050, 1110],
+  note3: 1118,
+  done: 1150, // connection established
+  data: [1190, 1250], // now the letter goes through
+  dataGot: 1255,
+  summary: 1300,
 };
 
 // The story holds still here while the key point card plays over it.
-const KEY_POINT = holdFor(T.refuseIn);
+const KEY_POINT = holdFor(T.askEnd);
 
 const LEN = {
   intro: HERO_OPENER_FRAMES, // channel opener
   hook: 180 + LENS_IN, // the letter flies off before the other side is ready
-  stage: 1700 + KEY_POINT.len, // the story (ask + pin it down + summary)
+  stage: T.summary + 290 + KEY_POINT.len, // the story (ask + pin it down + summary)
   end: 180,
 };
 const ORDER = ["intro", "hook", "stage", "end"] as const;
@@ -100,19 +105,18 @@ const st = (from: number, to: number, label: string, text: string): Caption => (
 const ASK = "// Ask why";
 const PIN = "// Pin it down";
 const CAPTIONS: Caption[] = [
-  { from: H0, to: H0 + 90, label: ASK, text: "你按下「送出」\n資料立刻飛出去" },
-  { from: H0 + 90, to: S0, label: ASK, text: "對方還沒準備好\n會怎麼樣？" },
-  st(0, T.letterIn, ASK, "「IP」找到這台電腦\n「Port」找到哪個程式"),
-  st(T.letterIn, T.askEnd, ASK, "信送到窗口了\n但對方準備好了嗎？"),
-  st(T.askEnd, T.m1[0], PIN, "TCP 用三個訊息建立連線\n這叫做「三次握手」"),
-  st(T.m1[0], T.m2[0], PIN, "①「你的電腦」先說：SYN\n意思是「我想連線，你在嗎？」"),
-  st(T.m2[0], T.m3[0], PIN, "②「窗口」回：SYN-ACK\n意思是「聽到了，我也準備好了」"),
-  st(T.m3[0], T.done, PIN, "③「你的電腦」再回：ACK\n意思是「收到，那我開始了」"),
-  st(T.done, T.data[0], PIN, "三個訊息交換完\n「連線建立」"),
-  st(T.data[0], T.why, PIN, "這時候，信才真的遞進窗口"),
-  st(T.why, T.refuseIn, PIN, "第③個訊息很重要\n窗口要確認你的電腦也聽得到"),
-  st(T.refuseIn, T.refuse, PIN, "再試一次：這次\n服務已經停止了"),
-  st(T.refuse, T.summary, PIN, "沒有程式接這個 SYN\n握不成手 →「拒絕連線」"),
+  { from: H0, to: H0 + 90, label: ASK, text: "資料直接飛出去\n對方可能「還沒準備好」" },
+  { from: H0 + 90, to: S0, label: ASK, text: "所以要先打招呼\n但為什麼要「三次」？" },
+  st(0, T.answer, ASK, "①「你的電腦」說：SYN\n意思是「想連線，你在嗎？」"),
+  st(T.answer, T.two, ASK, "②「窗口」回：SYN-ACK\n意思是「聽到了，準備好了」"),
+  st(T.two, T.old, ASK, "一問一答，都有回應\n「兩次」不就夠了嗎？"),
+  st(T.old, T.fooled, ASK, "可是有一封「很久以前」的 SYN\n在路上迷路，現在才到"),
+  st(T.fooled, T.stuck, ASK, "窗口「分不出新舊」\n照樣回話，開著窗等"),
+  st(T.stuck, T.askEnd, ASK, "如果兩次就算連上\n它會「白等」一個不存在的客人"),
+  st(T.askEnd, T.cancel, PIN, "所以窗口要等「第三句」\n它回的話，送到你的電腦"),
+  st(T.cancel, T.real, PIN, "你的電腦沒有要連線\n就回一句「取消」，窗口收工"),
+  st(T.real, T.done, PIN, "真的要連線，才會回 ③ ACK\n意思是「收到，那我開始了」"),
+  st(T.done, T.summary, PIN, "三句都對上，「連線建立」\n信這時才遞進窗口"),
 ];
 
 // ---------------------------------------------------------------------------
@@ -161,7 +165,7 @@ const HERO = { x: 240, y: 800 };
 const HERO_SIZE = 130;
 // What he feels, by story beat.
 const MOODS: [number, Mood][] = [
-  [0, "calm"], [T.letterIn, "wonder"], [T.askEnd, "calm"], [T.m2[1], "happy"], [T.why, "sure"], [T.refuseIn, "calm"], [T.refuse, "worried"],
+  [0, "calm"], [T.note2, "happy"], [T.two, "wonder"], [T.old, "calm"], [T.reply[1], "wonder"], [T.cancel, "sure"], [T.real, "calm"], [T.done, "happy"],
 ];
 const SHOP: BuildingSpec = { x: 740, y: 800, width: 440, ports: ["443"] };
 const SHOP_IP = "203.0.113.10";
@@ -194,7 +198,7 @@ const arrowEnds = (i: number, dir: 1 | -1): { a: XY; b: XY } => {
 const NOTES = [
   { at: T.note1, side: "s" as const, row: 0, text: "收到 SYN\n我聽得到你" },
   { at: T.note2, side: "c" as const, row: 1, text: "收到 SYN-ACK\n雙向都通了" },
-  { at: T.note3, side: "s" as const, row: 2, text: "收到 ACK\n你也聽得到我" },
+  { at: T.note3, side: "s" as const, row: 2, text: "收到 ACK\n是真的要連" },
 ];
 
 const Stage: React.FC = () => {
@@ -204,24 +208,27 @@ const Stage: React.FC = () => {
   const dim = 1 - fade(f, T.summary, T.summary + 15);
   const win = windowXY(SHOP, 0);
   const wave = (a: number) => Math.sin(fade(f, a - 8, a + 22) * Math.PI);
-  const ladderO = fade(f, T.ladderIn, T.ladderIn + 20) * (1 - fade(f, T.refuseIn - 20, T.refuseIn));
-  const established = f >= T.done && f < T.refuseIn - 10;
+  // the ladder makes room for the old SYN, then comes back with ①② still on it
+  const ladderO = f < T.old ? fade(f, T.ladderIn, T.ladderIn + 14) * (1 - fade(f, T.old - 14, T.old)) : fade(f, T.real, T.real + 14);
+  const open = [(f >= T.m1[1] && f < T.old) || (f >= T.fooled - 6 && f < T.closed) || f >= T.real];
 
-  // Window: shuttered (nobody ready) until the SYN is heard; the second try has nobody at all.
-  const secondTry = f >= T.refuseIn;
-  const clerkHere = !secondTry || f < T.refuseIn + 20;
-  const open = [f >= T.m1[1] && !secondTry];
-
-  // The data letter, after the handshake.
+  // Letters go in at the window and answers come back to the hero.
   const from: XY = { x: HERO.x + 40, y: HERO.y + 150 };
   const to: XY = { x: win.x - 20, y: win.y + 330 };
   const dataXY = lerp(from, to, prog(f, T.data), 50);
+  const rideP = prog(f, T.oldRide);
+  const oldXY = lerp({ x: 150, y: 1640 }, to, rideP, 0);
+  const lost = Math.sin(rideP * Math.PI * 3) * 110 * (1 - rideP); // it has been wandering about
+  const replyXY = lerp(to, from, prog(f, T.reply), 50);
+  const rstXY = lerp(from, to, prog(f, T.rst), 50);
 
-  // Second try: a SYN goes to the empty window and bounces.
-  const refXY = lerp(from, to, prog(f, T.refuseSend), 40);
-  const refBack = fade(f, T.refuse + 70, T.refuse + 100);
-
-  const clerkFace = !open[0] ? "(－_－)zzz" : f < T.m2[1] ? "(・ω・)?" : f < T.dataGot ? "(・ω・)b" : "(・ω・)";
+  const clerkFace = !open[0]
+    ? "(－_－)zzz"
+    : inside(f, T.stuck, T.closed)
+      ? "(・_・;)"
+      : f < T.m2[1] || inside(f, T.fooled, T.stuck) || inside(f, T.real, T.m3[1])
+        ? "(・ω・)?"
+        : "(・ω・)b";
 
   return (
     <AbsoluteFill>
@@ -233,39 +240,10 @@ const Stage: React.FC = () => {
             name="shop.example"
             plate={SHOP_IP}
             open={open}
-            glow={[Math.max(wave(T.recapGlow[1]), wave(T.m1[1]), wave(T.done + 5), wave(T.dataGot))]}
-            plateGlow={Math.sin(fade(f, T.recapGlow[0], T.recapGlow[1]) * Math.PI)}
+            glow={[Math.max(wave(T.m1[1]), wave(T.fooled), wave(T.done + 5), wave(T.dataGot))]}
           />
-          {clerkHere && (
-            <Clerk x={win.x} y={win.y} face={clerkFace} tag="443" opacity={secondTry ? 1 - fade(f, T.refuseIn, T.refuseIn + 20) : 1} />
-          )}
+          <Clerk x={win.x} y={win.y} face={clerkFace} tag="443" />
         </div>
-
-        {/* recap: the house number brought us here, the window is next */}
-        {r(T.recapGlow[0], T.letterIn) && (
-          <At x={SHOP.x + 10} y={SHOP.y + 290} scale={pop(f, T.recapGlow[0] + 10)} opacity={1 - fade(f, T.letterIn - 12, T.letterIn)}>
-            <Tag text="IP 找到電腦 → Port 找到程式" />
-          </At>
-        )}
-
-        {/* ask: is anyone ready behind the window? */}
-        {r(T.letterIn, T.askEnd) && (
-          <>
-            <At
-              x={win.x - 20 + Math.sin(f / 6) * 4}
-              y={win.y + 250}
-              scale={pop(f, T.letterIn) * 0.8}
-              opacity={1 - fade(f, T.askEnd - 12, T.askEnd)}
-            >
-              <PortLetter to="shop.example" ip={SHOP_IP} port="443" />
-            </At>
-            {f >= T.asleep && (
-              <At x={SHOP.x} y={SHOP.y + 400} scale={pop(f, T.asleep)} opacity={1 - fade(f, T.askEnd - 12, T.askEnd)}>
-                <Tag text="他準備好了嗎？" accent />
-              </At>
-            )}
-          </>
-        )}
 
         {/* the ladder: two lifelines and three arrows */}
         <svg width={1080} height={1920} style={{ position: "absolute", left: 0, top: 0, opacity: ladderO }}>
@@ -352,9 +330,55 @@ const Stage: React.FC = () => {
           })}
         </AbsoluteFill>
 
+        {/* two messages: enough? */}
+        {r(T.two, T.old) && (
+          <At x={(LANE.c + LANE.s) / 2} y={ROW0 + 2 * ROW_STEP + 40} scale={pop(f, T.two)} opacity={1 - fade(f, T.old - 14, T.old)}>
+            <Tag text="兩次就夠了？" accent size={44} />
+          </At>
+        )}
+
+        {/* a SYN from long ago arrives */}
+        {r(T.oldRide[0], T.fooled + 6) && (
+          <At x={oldXY.x + lost} y={oldXY.y} scale={pop(f, T.oldRide[0])} opacity={1 - fade(f, T.fooled - 4, T.fooled + 6)} rotate={lost / 8}>
+            <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 10 }}>
+              <div style={{ filter: "grayscale(1)" }}>
+                <Tag text="SYN" accent size={44} />
+              </div>
+              <Tag text="很久以前寄的" size={32} />
+            </div>
+          </At>
+        )}
+        {/* ...and the window waits for its sender */}
+        {r(T.fooled, T.closed) && (
+          <At x={SHOP.x} y={SHOP.y + 420} scale={pop(f, f < T.stuck ? T.fooled : T.stuck)}>
+            <Tag text={f < T.stuck ? `準備好了，等你${"．".repeat(1 + (Math.floor(f / 14) % 3))}` : "客人呢？"} accent={f >= T.stuck} size={40} />
+          </At>
+        )}
+        {r(T.stuck, T.askEnd) && (
+          <At x={HERO.x + 30} y={SHOP.y + 420} scale={pop(f, T.stuck + 40)}>
+            <Tag text="沒有人要連線" size={36} />
+          </At>
+        )}
+        {/* the third message is a no */}
+        {r(T.reply[0], T.cancel) && (
+          <At x={replyXY.x} y={replyXY.y} scale={pop(f, T.reply[0])} opacity={1 - fade(f, T.cancel - 10, T.cancel)}>
+            <Tag text="SYN-ACK" accent size={40} />
+          </At>
+        )}
+        {r(T.reply[1], T.real) && (
+          <At x={HERO.x + 30} y={SHOP.y + 420} scale={pop(f, T.reply[1])} opacity={1 - fade(f, T.real - 12, T.real)}>
+            <Tag text={f < T.cancel ? "這是回誰的？" : "不是要連線喔"} size={36} />
+          </At>
+        )}
+        {r(T.rst[0], T.closed + 10) && (
+          <At x={rstXY.x} y={rstXY.y} scale={pop(f, T.rst[0])} opacity={1 - fade(f, T.closed, T.closed + 10)}>
+            <Tag text="取消 RST" accent size={40} />
+          </At>
+        )}
+
         {/* connection established */}
-        {established && (
-          <At x={(LANE.c + LANE.s) / 2} y={LIFE.bottom - 10} scale={pop(f, T.done)} opacity={1 - fade(f, T.refuseIn - 30, T.refuseIn - 10)}>
+        {r(T.done, T.summary) && (
+          <At x={(LANE.c + LANE.s) / 2} y={LIFE.bottom - 10} scale={pop(f, T.done)}>
             <Tag text="連線建立 ✓" accent size={38} />
           </At>
         )}
@@ -370,46 +394,6 @@ const Stage: React.FC = () => {
             <PortLetter to="shop.example" ip={SHOP_IP} port="443" />
           </At>
         )}
-        {r(T.why, T.refuseIn - 10) && (
-          <At
-            x={LANE.s + 110}
-            y={ROW0 + 2 * ROW_STEP - 80}
-            scale={pop(f, T.why)}
-            opacity={1 - fade(f, T.refuseIn - 30, T.refuseIn - 10)}
-          >
-            <Tag text="窗口也要確認" />
-          </At>
-        )}
-
-        {/* second try: empty window */}
-        {r(T.refuseIn, T.summary) && (
-          <At x={SHOP.x} y={SHOP.y + 540} scale={pop(f, T.refuseIn)} opacity={1 - fade(f, T.refuse + 80, T.refuse + 100)}>
-            <Tag text="服務已停止" />
-          </At>
-        )}
-        {r(T.refuseSend[0] - 8, T.refuse + 100) && (
-          <At
-            x={refXY.x}
-            y={refXY.y + refBack * 80}
-            scale={pop(f, T.refuseSend[0] - 8) * 0.8}
-            opacity={1 - refBack}
-          >
-            <div style={{ position: "relative" }}>
-              <Tag text="SYN" accent size={34} />
-              {f >= T.refuse && (
-                <div style={{ position: "absolute", left: 30, top: -30, transform: `scale(${pop(f, T.refuse)})` }}>
-                  <Cross size={80} color={COLORS.accent} />
-                </div>
-              )}
-            </div>
-          </At>
-        )}
-        {r(T.refuse, T.summary) && (
-          <At x={LANE.c + 120} y={SHOP.y + 480} scale={pop(f, T.refuse)} opacity={1 - fade(f, T.refuse + 80, T.refuse + 100)}>
-            <Tag text="拒絕連線" accent size={34} />
-          </At>
-        )}
-
         <Hero3D
           {...HERO}
           size={HERO_SIZE}
@@ -417,6 +401,7 @@ const Stage: React.FC = () => {
           tricks={[
             [T.m1[0], T.m1[1], "signal"], // calls out
             [T.note1, T.m2[1], "loading"], // waits for the answer
+            [T.rst[0], T.rst[1], "signal"], // "no, not me"
           ]}
           opacity={KEY_POINT.heroOpacity(frame)}
         />
@@ -424,17 +409,17 @@ const Stage: React.FC = () => {
 
       {f >= T.summary && <Summary frame={f - T.summary} />}
 
-      {/* the answer in one line, before the second try */}
-      <KeyPoint hold={KEY_POINT} text={"先確認「雙方都準備好」\n再開始傳資料"} act="thumb" />
+      {/* the answer in one line, before the third message */}
+      <KeyPoint hold={KEY_POINT} text={"第三次，是在確認\n這次「真的要連」"} act="thumb" />
     </AbsoluteFill>
   );
 };
 
 const SUMMARY = [
-  { n: "1", title: "傳資料前，先「握手」", detail: "確認雙方都準備好了" },
+  { n: "1", title: "傳資料前，先「握手」", detail: "你問、窗口答、你再確認" },
   { n: "2", title: "三個訊息：SYN → SYN-ACK → ACK", detail: "電腦→窗口、窗口→電腦、電腦→窗口" },
-  { n: "3", title: "服務停了 →「拒絕連線」", detail: "這次沒有程式接 SYN，本機連線被拒" },
-  { n: "4", title: "使用 TCP 的 HTTPS", detail: "先建立 TCP 連線，再協商加密" },
+  { n: "3", title: "只有兩次，「分不出新舊」", detail: "遲到的舊 SYN，會讓窗口白等" },
+  { n: "4", title: "第三次，才算「真的要連」", detail: "不是的話，就回一句取消（RST）" },
 ];
 
 const Summary: React.FC<{ frame: number }> = ({ frame }) => (
@@ -480,7 +465,7 @@ const Summary: React.FC<{ frame: number }> = ({ frame }) => (
             {row.n}
           </div>
           <div>
-            <div style={{ fontFamily: FONTS.body, fontWeight: 700, fontSize: i === 1 ? 40 : i === 2 ? 44 : 48, color: COLORS.fg }}>
+            <div style={{ fontFamily: FONTS.body, fontWeight: 700, fontSize: i === 1 ? 40 : 46, color: COLORS.fg }}>
               <Highlighted text={row.title} />
             </div>
             <div style={{ marginTop: 6, fontFamily: FONTS.body, fontSize: 30, color: COLORS.muted }}>{row.detail}</div>
@@ -498,20 +483,23 @@ const SFX: Sfx[] = [
   ...heroSounds({ hook: AT.hook, point: S0 + KEY_POINT.at, blocks: AT.end, end: AT.end }),
   { file: "click.wav", at: H0 + 28, volume: 0.6 }, // send
   { file: "alert.wav", at: H0 + 98, volume: 0.35 }, // nobody there
-  { file: "pop.wav", at: S0 + KEY_POINT.on(T.recapGlow[0]), volume: 0.3 },
-  { file: "pop.wav", at: S0 + KEY_POINT.on(T.letterIn), volume: 0.4 },
-  { file: "alert.wav", at: S0 + KEY_POINT.on(T.asleep), volume: 0.3 },
-  { file: "click.wav", at: S0 + KEY_POINT.on(T.m1[0]), volume: 0.5 }, // ① SYN
-  { file: "pop.wav", at: S0 + KEY_POINT.on(T.note1), volume: 0.3 },
-  { file: "click.wav", at: S0 + KEY_POINT.on(T.m2[0]), volume: 0.5 }, // ② SYN-ACK
-  { file: "pop.wav", at: S0 + KEY_POINT.on(T.note2), volume: 0.3 },
-  { file: "click.wav", at: S0 + KEY_POINT.on(T.m3[0]), volume: 0.5 }, // ③ ACK
-  { file: "pop.wav", at: S0 + KEY_POINT.on(T.note3), volume: 0.3 },
-  { file: "success.wav", at: S0 + KEY_POINT.on(T.done), volume: 0.45 }, // established
-  { file: "confirm.wav", at: S0 + KEY_POINT.on(T.dataGot), volume: 0.4 },
-  { file: "pop.wav", at: S0 + KEY_POINT.on(T.why), volume: 0.35 },
-  { file: "pop.wav", at: S0 + KEY_POINT.on(T.refuseIn), volume: 0.4 },
-  { file: "alert.wav", at: S0 + KEY_POINT.on(T.refuse), volume: 0.4 }, // refused
+  ...([
+    ["click.wav", T.m1[0], 0.5], // ① SYN
+    ["pop.wav", T.note1, 0.3],
+    ["click.wav", T.m2[0], 0.5], // ② SYN-ACK
+    ["pop.wav", T.note2, 0.3],
+    ["pop.wav", T.two, 0.35],
+    ["click.wav", T.oldRide[0], 0.4], // the old SYN
+    ["pop.wav", T.fooled, 0.35],
+    ["alert.wav", T.stuck, 0.35], // waits for nobody
+    ["click.wav", T.reply[0], 0.45],
+    ["click.wav", T.rst[0], 0.5], // RST
+    ["confirm.wav", T.closed, 0.4],
+    ["click.wav", T.m3[0], 0.5], // ③ ACK
+    ["pop.wav", T.note3, 0.3],
+    ["success.wav", T.done, 0.45], // established
+    ["confirm.wav", T.dataGot, 0.4],
+  ] as const).map(([file, t, volume]) => ({ file, at: S0 + KEY_POINT.on(t), volume })),
   { file: "success.wav", at: S0 + KEY_POINT.on(T.summary) + 10, volume: 0.4 },
 ];
 
@@ -525,7 +513,7 @@ export const TcpShort: React.FC = () => (
     cuts={<HeroCuts hook={AT.hook} blocks={AT.end} />}
   >
     <Sequence durationInFrames={LEN.intro}>
-      <HeroOpener episode={4} title={"傳資料前\n為什麼要先「握手」？"} />
+      <HeroOpener episode={4} title={"連線要握手三次\n「兩次」為什麼不夠？"} />
     </Sequence>
     <Sequence from={AT.hook} durationInFrames={LEN.hook + XFADE}>
       <Hook />
@@ -538,9 +526,9 @@ export const TcpShort: React.FC = () => (
     <Sequence from={AT.end}>
       <EndCard
         duration={LEN.end}
-        title="傳資料前，先握手"
-        titleSize={80}
-        subtitle="SYN → SYN-ACK → ACK。如果資料在路上掉了，怎麼辦？"
+        title="第三次，確認真的要連"
+        titleSize={76}
+        subtitle="連上之後，資料在路上掉了怎麼辦？"
         chips={["SYN", "SYN-ACK", "ACK"]}
         hero3d
       />

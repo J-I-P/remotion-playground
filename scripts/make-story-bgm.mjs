@@ -24,15 +24,15 @@ const EPISODES = {
   // src/shorts/port/PortShort.tsx
   "port-short": { hook: 92, stage: 320, tamper: 475, pin: 610, stings: [1238, 2568], build: 2720, end: 3020, total: 3200, seed: 11 },
   // src/shorts/tcp/TcpShort.tsx
-  tcp: { hook: 92, stage: 290, tamper: 450, pin: 620, stings: [1625], build: 1780, end: 2090, total: 2270, seed: 11 },
+  tcp: { hook: 92, stage: 290, tamper: 690, pin: 1070, stings: [940, 1285], build: 1690, end: 1980, total: 2160, seed: 11 },
   // src/shorts/ack/AckShort.tsx
-  ack: { hook: 92, stage: 290, tamper: 702, pin: 515, stings: [950], build: 1320, end: 1590, total: 1770, seed: 11 },
+  ack: { hook: 92, stage: 290, tamper: 524, pin: 850, stings: [990, 1250], build: 1495, end: 1765, total: 1945, seed: 11 },
   // src/shorts/window/WindowShort.tsx
   window: { hook: 92, stage: 310, tamper: 610, pin: 790, stings: [1000, 1350], build: 1590, end: 1820, total: 2000, seed: 6 },
   // src/shorts/congestion/CongestionShort.tsx
   congestion: { hook: 92, stage: 325, tamper: 625, pin: 765, stings: [895, 1375], build: 1375, end: 1875, total: 2055, seed: 6 },
   // src/shorts/order/OrderShort.tsx
-  order: { hook: 92, stage: 325, tamper: 625, pin: 745, stings: [865, 1115], build: 1115, end: 1770, total: 1950, seed: 7 },
+  order: { hook: 92, stage: 325, tamper: 625, pin: 865, stings: [917, 1155], build: 1525, end: 1760, total: 1940, seed: 7 },
   // src/shorts/udp/UdpShort.tsx
   udp: { hook: 92, stage: 325, tamper: 555, pin: 845, stings: [965, 1255], build: 1255, end: 1775, total: 1955, seed: 8 },
   // src/shorts/fec/FecShort.tsx
