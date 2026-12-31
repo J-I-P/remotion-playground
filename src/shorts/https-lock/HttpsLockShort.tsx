@@ -12,7 +12,9 @@
 // - the shared secret is stretched into several keys, and the site's certificate is checked
 //   before anything private is sent. Neither is shown.
 import { AbsoluteFill, interpolate, Sequence, useCurrentFrame } from "remotion";
+import { Logo } from "../../brand/Logo";
 import { BRAND, COLORS, FONTS } from "../../brand/tokens";
+import { MonoLabel } from "../parts";
 import { along, clamp, fade, lerp, pop, prog } from "../../story/anim";
 import type { Caption } from "../../story/Captions";
 import { Tag } from "../../story/cards";
@@ -85,10 +87,14 @@ const Road: React.FC<{ again?: boolean }> = ({ again = false }) => {
   return (
     <AbsoluteFill style={{ opacity: again ? Math.min(fade(f, T.found + 30, T.found + 40), 1 - fade(f, T.found + 20 + T.fake - T.again, T.found + 30 + T.fake - T.again)) : 1 - fade(f, T.pin - 10, T.pin) }}>
       {f < T.story && (
-        <div style={{ position: "absolute", top: 270, left: 0, right: 0, textAlign: "center", fontFamily: FONTS.body, fontWeight: 700, fontSize: 92, lineHeight: 1.35, color: COLORS.fg, opacity: 1 - fade(f, T.story - 10, T.story) }}>
-          鑰匙從來沒有寄出去
-          <br />
-          兩邊卻有<span style={{ color: COLORS.accent }}>同一把</span>
+        <div style={{ position: "absolute", top: 120, left: 0, right: 0, textAlign: "center", opacity: 1 - fade(f, T.story - 14, T.story - 6) }}>
+          <div style={{ display: "flex", justifyContent: "center" }}><Logo variant="horizontal" height={84} /></div>
+          <MonoLabel size={32} style={{ margin: "34px 0 26px" }}>Ask why #01</MonoLabel>
+          <div style={{ fontFamily: FONTS.body, fontWeight: 700, fontSize: 92, lineHeight: 1.35, color: COLORS.fg }}>
+            鑰匙從來沒有寄出去
+            <br />
+            兩邊卻有<span style={{ color: COLORS.accent }}>同一把</span>
+          </div>
         </div>
       )}
       <svg width={1080} height={1920} style={{ position: "absolute" }}>
