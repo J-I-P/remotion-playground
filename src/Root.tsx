@@ -1,4 +1,4 @@
-import { Composition, Still } from "remotion";
+import { Composition, Folder, Still } from "remotion";
 import { LongCover, LongOpenerPreview, LongThumbnail, OPENER_FRAMES, SAMPLE } from "./long/opener";
 import { OPENER, UPLOAD_CALL_FRAMES, UploadCallLong } from "./long/upload/UploadCallLong";
 import { FPS as SHORT_FPS, shortDuration, StepShort } from "./shorts/StepShort";
@@ -14,8 +14,23 @@ import { CONGESTION_FRAMES, CongestionShort } from "./shorts/congestion/Congesti
 import { ORDER_FRAMES, OrderShort } from "./shorts/order/OrderShort";
 import { UDP_FRAMES, UdpShort } from "./shorts/udp/UdpShort";
 import { FEC_FRAMES, FecShort } from "./shorts/fec/FecShort";
+import { CACHE_FRAMES, CacheShort } from "./shorts/cache/CacheShort";
+import { FREEZE_FRAMES, FreezeShort } from "./shorts/freeze/FreezeShort";
 import { MIGRATE_FRAMES, MigrateShort } from "./shorts/migrate/MigrateShort";
+import { PAGE_FRAMES, PageShort } from "./shorts/page/PageShort";
 import { QUEUE_FRAMES, QueueShort } from "./shorts/queue/QueueShort";
+import { REPLAY as UDP_REPLAY, Replay as UdpReplay } from "./shorts/udp/Replay";
+import { REPLAY as ORDER_REPLAY, Replay as OrderReplay } from "./shorts/order/Replay";
+import { REPLAY as CONGESTION_REPLAY, Replay as CongestionReplay } from "./shorts/congestion/Replay";
+import { REPLAY as FEC_REPLAY, Replay as FecReplay } from "./shorts/fec/Replay";
+import { REPLAY as MIGRATE_REPLAY, Replay as MigrateReplay } from "./shorts/migrate/Replay";
+import { REPLAY as QUEUE_REPLAY, Replay as QueueReplay } from "./shorts/queue/Replay";
+import { REPLAY as DNS_REPLAY, Replay as DnsReplay } from "./shorts/dns/Replay";
+import { REPLAY as PORT_REPLAY, Replay as PortReplay } from "./shorts/port/Replay";
+import { REPLAY as HTTPSLOCK_REPLAY, Replay as HttpsLockReplay } from "./shorts/https-lock/Replay";
+import { REPLAY as TCP_REPLAY, Replay as TcpReplay } from "./shorts/tcp/Replay";
+import { REPLAY as ACK_REPLAY, Replay as AckReplay } from "./shorts/ack/Replay";
+import { REPLAY as WINDOW_REPLAY, Replay as WindowReplay } from "./shorts/window/Replay";
 
 // Episode data holds React components (the phone screens), which can't go
 // through Composition props, so each episode gets a tiny wrapper.
@@ -146,6 +161,48 @@ export const RemotionRoot: React.FC = () => {
         id="QueueShort"
         component={QueueShort}
         durationInFrames={QUEUE_FRAMES}
+        fps={SHORT_FPS}
+        width={1080}
+        height={1920}
+      />
+      {/* Story Short #13: the site has a new photo, why do you still see the old one? (browser cache) */}
+      <Composition
+        id="CacheShort"
+        component={CacheShort}
+        durationInFrames={CACHE_FRAMES}
+        fps={SHORT_FPS}
+        width={1080}
+        height={1920}
+      />
+      {/* Measured runs, played back. Not part of any short: kept for the long films. */}
+      <Folder name="Replays">
+        <Composition id="UdpShort-Replay" component={UdpReplay} durationInFrames={UDP_REPLAY.len} fps={SHORT_FPS} width={1080} height={1920} />
+        <Composition id="OrderShort-Replay" component={OrderReplay} durationInFrames={ORDER_REPLAY.len} fps={SHORT_FPS} width={1080} height={1920} />
+        <Composition id="CongestionShort-Replay" component={CongestionReplay} durationInFrames={CONGESTION_REPLAY.len} fps={SHORT_FPS} width={1080} height={1920} />
+        <Composition id="FecShort-Replay" component={FecReplay} durationInFrames={FEC_REPLAY.len} fps={SHORT_FPS} width={1080} height={1920} />
+        <Composition id="MigrateShort-Replay" component={MigrateReplay} durationInFrames={MIGRATE_REPLAY.len} fps={SHORT_FPS} width={1080} height={1920} />
+        <Composition id="QueueShort-Replay" component={QueueReplay} durationInFrames={QUEUE_REPLAY.len} fps={SHORT_FPS} width={1080} height={1920} />
+        <Composition id="DnsShort-Replay" component={DnsReplay} durationInFrames={DNS_REPLAY.len} fps={SHORT_FPS} width={1080} height={1920} />
+        <Composition id="PortShort-Replay" component={PortReplay} durationInFrames={PORT_REPLAY.len} fps={SHORT_FPS} width={1080} height={1920} />
+        <Composition id="HttpsLockShort-Replay" component={HttpsLockReplay} durationInFrames={HTTPSLOCK_REPLAY.len} fps={SHORT_FPS} width={1080} height={1920} />
+        <Composition id="TcpShort-Replay" component={TcpReplay} durationInFrames={TCP_REPLAY.len} fps={SHORT_FPS} width={1080} height={1920} />
+        <Composition id="AckShort-Replay" component={AckReplay} durationInFrames={ACK_REPLAY.len} fps={SHORT_FPS} width={1080} height={1920} />
+        <Composition id="WindowShort-Replay" component={WindowReplay} durationInFrames={WINDOW_REPLAY.len} fps={SHORT_FPS} width={1080} height={1920} />
+      </Folder>
+      {/* Story Short #14: only half a second late, why does the picture stop? (playback buffer) */}
+      <Composition
+        id="FreezeShort"
+        component={FreezeShort}
+        durationInFrames={FREEZE_FRAMES}
+        fps={SHORT_FPS}
+        width={1080}
+        height={1920}
+      />
+      {/* Story Short #15: somebody uploads, why is a web page slow too? (queue on the way out, round trips) */}
+      <Composition
+        id="PageShort"
+        component={PageShort}
+        durationInFrames={PAGE_FRAMES}
         fps={SHORT_FPS}
         width={1080}
         height={1920}
