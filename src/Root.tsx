@@ -16,6 +16,7 @@ import { FEC_FRAMES, FecShort } from "./shorts/fec/FecShort";
 import { CACHE_FRAMES, CacheShort } from "./shorts/cache/CacheShort";
 import { FREEZE_FRAMES, FreezeShort } from "./shorts/freeze/FreezeShort";
 import { MIGRATE_FRAMES, MigrateShort } from "./shorts/migrate/MigrateShort";
+import { PAGE_FRAMES, PageShort } from "./shorts/page/PageShort";
 import { QUEUE_FRAMES, QueueShort } from "./shorts/queue/QueueShort";
 import { REPLAY as UDP_REPLAY, Replay as UdpReplay } from "./shorts/udp/Replay";
 import { REPLAY as ORDER_REPLAY, Replay as OrderReplay } from "./shorts/order/Replay";
@@ -192,6 +193,15 @@ export const RemotionRoot: React.FC = () => {
         id="FreezeShort"
         component={FreezeShort}
         durationInFrames={FREEZE_FRAMES}
+        fps={SHORT_FPS}
+        width={1080}
+        height={1920}
+      />
+      {/* Story Short #15: somebody uploads, why is a web page slow too? (queue on the way out, round trips) */}
+      <Composition
+        id="PageShort"
+        component={PageShort}
+        durationInFrames={PAGE_FRAMES}
         fps={SHORT_FPS}
         width={1080}
         height={1920}
