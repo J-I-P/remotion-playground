@@ -1,0 +1,51 @@
+{
+ "openssl": "OpenSSL 4.1.1 1 Dec 2026 (Library: OpenSSL 4.1.1 1 Dec 2026)",
+ "address_of": "example.com",
+ "runs": [
+  {
+   "said": "example.com",
+   "certificate_for": "example.com",
+   "refused": null
+  },
+  {
+   "said": "example.com",
+   "certificate_for": "example.com",
+   "refused": null
+  },
+  {
+   "said": "example.com",
+   "certificate_for": "example.com",
+   "refused": null
+  },
+  {
+   "said": "www.cloudflare.com",
+   "certificate_for": "www.cloudflare.com",
+   "refused": null
+  },
+  {
+   "said": "www.cloudflare.com",
+   "certificate_for": "www.cloudflare.com",
+   "refused": null
+  },
+  {
+   "said": "www.cloudflare.com",
+   "certificate_for": "www.cloudflare.com",
+   "refused": null
+  },
+  {
+   "said": null,
+   "certificate_for": null,
+   "refused": "handshake failure"
+  },
+  {
+   "said": null,
+   "certificate_for": null,
+   "refused": "handshake failure"
+  },
+  {
+   "said": null,
+   "certificate_for": null,
+   "refused": "handshake failure"
+  }
+ ]
+}

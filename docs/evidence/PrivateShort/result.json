@@ -1,0 +1,41 @@
+{
+ "chrome": "Google Chrome for Testing 149.0.7790.0",
+ "runs": [
+  {
+   "incognito": true,
+   "page_loaded": true,
+   "site_got_request": true,
+   "name_in_first_message": true,
+   "path_on_the_wire": false,
+   "page_text_on_the_wire": false,
+   "bytes_seen": 4037
+  },
+  {
+   "incognito": true,
+   "page_loaded": true,
+   "site_got_request": true,
+   "name_in_first_message": true,
+   "path_on_the_wire": false,
+   "page_text_on_the_wire": false,
+   "bytes_seen": 4101
+  },
+  {
+   "incognito": true,
+   "page_loaded": true,
+   "site_got_request": true,
+   "name_in_first_message": true,
+   "path_on_the_wire": false,
+   "page_text_on_the_wire": false,
+   "bytes_seen": 4069
+  },
+  {
+   "incognito": false,
+   "page_loaded": true,
+   "site_got_request": true,
+   "name_in_first_message": true,
+   "path_on_the_wire": false,
+   "page_text_on_the_wire": false,
+   "bytes_seen": 4005
+  }
+ ]
+}

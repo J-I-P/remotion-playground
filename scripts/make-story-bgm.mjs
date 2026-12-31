@@ -53,6 +53,8 @@ const EPISODES = {
   wifi: { hook: 92, stage: 310, tamper: 550, pin: 792, stings: [1160, 1425], build: 1425, end: 1660, total: 1840, seed: 13 },
   // src/shorts/share/ShareShort.tsx
   share: { hook: 92, stage: 310, tamper: 530, pin: 640, stings: [1105, 1330], build: 1330, end: 1565, total: 1745, seed: 15 },
+  // src/shorts/private/PrivateShort.tsx
+  private: { hook: 92, stage: 217, tamper: 332, pin: 557, stings: [807, 1057], build: 1057, end: 1327, total: 1507, seed: 16 },
   // src/long/upload/UploadCallLong.tsx: 12 minutes, so encode the wav to mp3 (see the README there)
   "upload-call": { cold: 845, hook: 1055, stage: 1133, tamper: 3143, pin: 5602, stings: [5554, 11461, 16454], build: 11509, end: 20616, total: 20823, seed: 7, calm: [[7873, 9273], [16502, 18167], [19971, 20616]] },
 };
