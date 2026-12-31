@@ -44,6 +44,8 @@ const EPISODES = {
   // src/shorts/cache/CacheShort.tsx
   cache: { hook: 92, stage: 325, tamper: 726, pin: 965, stings: [1225, 1590], build: 1590, end: 1825, total: 2005, seed: 11 },
   queue: { hook: 92, stage: 325, tamper: 457, pin: 865, stings: [1285, 1515], build: 1515, end: 1870, total: 2050, seed: 10 },
+  // src/shorts/freeze/FreezeShort.tsx
+  freeze: { hook: 92, stage: 325, tamper: 435, pin: 550, stings: [925, 1540], build: 1540, end: 1775, total: 1955, seed: 12 },
   // src/long/upload/UploadCallLong.tsx: 12 minutes, so encode the wav to mp3 (see the README there)
   "upload-call": { cold: 845, hook: 1055, stage: 1133, tamper: 3143, pin: 5602, stings: [5554, 11461, 16454], build: 11509, end: 20616, total: 20823, seed: 7, calm: [[7873, 9273], [16502, 18167], [19971, 20616]] },
 };

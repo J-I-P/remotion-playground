@@ -14,6 +14,7 @@ import { ORDER_FRAMES, OrderShort } from "./shorts/order/OrderShort";
 import { UDP_FRAMES, UdpShort } from "./shorts/udp/UdpShort";
 import { FEC_FRAMES, FecShort } from "./shorts/fec/FecShort";
 import { CACHE_FRAMES, CacheShort } from "./shorts/cache/CacheShort";
+import { FREEZE_FRAMES, FreezeShort } from "./shorts/freeze/FreezeShort";
 import { MIGRATE_FRAMES, MigrateShort } from "./shorts/migrate/MigrateShort";
 import { QUEUE_FRAMES, QueueShort } from "./shorts/queue/QueueShort";
 import { REPLAY as UDP_REPLAY, Replay as UdpReplay } from "./shorts/udp/Replay";
@@ -186,6 +187,15 @@ export const RemotionRoot: React.FC = () => {
         <Composition id="AckShort-Replay" component={AckReplay} durationInFrames={ACK_REPLAY.len} fps={SHORT_FPS} width={1080} height={1920} />
         <Composition id="WindowShort-Replay" component={WindowReplay} durationInFrames={WINDOW_REPLAY.len} fps={SHORT_FPS} width={1080} height={1920} />
       </Folder>
+      {/* Story Short #14: only half a second late, why does the picture stop? (playback buffer) */}
+      <Composition
+        id="FreezeShort"
+        component={FreezeShort}
+        durationInFrames={FREEZE_FRAMES}
+        fps={SHORT_FPS}
+        width={1080}
+        height={1920}
+      />
     </>
   );
 };
