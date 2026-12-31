@@ -1,7 +1,8 @@
-// "下載到一半網路抖了一下，檔案為什麼沒缺一塊？" — Ask why #05, a story Short about
+// "檔案傳到一半掉了一塊，為什麼還是完整的？" — Ask why #05, a story Short about
 // TCP acknowledgements (ACK) and retransmission. Same world as #03/#04: the hero
 // (the viewer's own computer, never named on screen), a computer as a building, a port as a numbered window, a program as a clerk.
-// Ask why (one letter lost on the way, no receipt comes back: send it again)
+// Opener (the result first: sent again after 0.2 s) → Ask why (nobody tells the sender
+// that a letter is gone; one letter lost on the way, no receipt comes back: send it again)
 // → Pin it down (the letter arrived but its receipt is lost: the sender sees the same
 //   silence, sends again, and the window drops the extra one by its number)
 // → end card. All timing is in frames at 30fps.
@@ -28,6 +29,7 @@ import { Hero3D } from "../../story/hero3d/Hero3D";
 import { HeroSitting } from "../../story/hero3d/kit";
 import type { Mood } from "../../story/hero3d/model";
 import { HERO_OPENER_FRAMES, HeroOpener } from "../../story/hero3d/opener";
+import { NUMBER_DROP, OpenerNumber } from "../../story/hero3d/OpenerNumber";
 import { type Sfx, StoryShort } from "../../story/StoryShort";
 
 export const FPS = 30;
@@ -109,18 +111,18 @@ const st = (from: number, to: number, label: string, text: string): Caption => (
 const ASK = "// Ask why";
 const PIN = "// Pin it down";
 const CAPTIONS: Caption[] = [
-  { from: H0, to: H0 + 75, label: ASK, text: "下載到一半\n網路抖了一下" },
-  { from: H0 + 75, to: S0, label: ASK, text: "有一封信掉了\n檔案為什麼沒缺一塊？" },
-  st(0, T.stamp1, ASK, "資料切成一封封小信\n第 1 封送到窗口"),
-  st(T.stamp1, T.second, ASK, "窗口收到就蓋章\n寄回一張「回條」（ACK）"),
-  st(T.second, T.wait2, ASK, "第 2 封在路上「掉了」\n當然也沒有回條"),
-  st(T.wait2, T.resend2[1], ASK, "你的電腦等不到回條\n就把同一封「再寄一次」"),
+  { from: H0, to: H0 + 75, label: ASK, text: "檔案傳到一半\n有一塊在路上「掉了」" },
+  { from: H0 + 75, to: S0, label: ASK, text: "可是「沒有人通知」電腦\n它怎麼知道要補？" },
+  st(0, T.stamp1, ASK, "檔案切成一封封小信\n一封一封寄給對方"),
+  st(T.stamp1, T.second, ASK, "對方收到\n就寄回一張「回條」（ACK）"),
+  st(T.second, T.wait2, ASK, "第 2 封在路上「掉了」\n當然也不會有回條"),
+  st(T.wait2, T.resend2[1], ASK, "電腦等不到「回條」\n就把同一封「再寄一次」"),
   st(T.resend2[1], T.third, ASK, "這次到了\n回條也回來了"),
-  st(T.third, T.rcpt3[0], PIN, "可是還有另一種情況\n第 3 封明明「到了」"),
-  st(T.rcpt3[0], T.wait3, PIN, "掉的是「回條」\n信其實已經在窗口手上"),
-  st(T.wait3, T.ring3, PIN, "你的電腦只看到「沒回條」\n分不出是哪一種掉了"),
+  st(T.third, T.rcpt3[0], PIN, "那如果信沒掉呢？\n第 3 封明明「到了」"),
+  st(T.rcpt3[0], T.wait3, PIN, "這次掉的是「回條」\n信其實在對方手上"),
+  st(T.wait3, T.ring3, PIN, "電腦看到的「一模一樣」\n一樣都是沒有回條"),
   st(T.ring3, T.extra, PIN, "分不出來，就當作信掉了\n「再寄一次」最保險"),
-  st(T.extra, T.summary, PIN, "窗口看「編號」，這封有了\n多的丟掉，再回一張回條"),
+  st(T.extra, T.summary, PIN, "對方看「編號」，這封有了\n多的丟掉，再回一張回條"),
 ];
 
 // ---------------------------------------------------------------------------
@@ -156,7 +158,7 @@ const Hook: React.FC = () => {
       )}
       {wonder && (
         <At x={HOOK_SHOP.x} y={HOOK_SHOP.y + 290} scale={pop(f, 90)}>
-          <Tag text="信掉了，怎麼補？" accent />
+          <Tag text="沒有人通知它" accent />
         </At>
       )}
       {/* walks off to his place on the stage */}
@@ -223,7 +225,7 @@ const Letter: React.FC<{ text: string; accent?: boolean }> = ({ text, accent }) 
 // What the window has received so far, by number.
 const Shelf: React.FC<{ f: number; have: number[]; bump: number }> = ({ f, have, bump }) => (
   <div style={{ padding: "18px 26px", borderRadius: 20, backgroundColor: COLORS.surface, border: `3px solid ${COLORS.border}`, display: "flex", alignItems: "center", gap: 18 }}>
-    <div style={{ fontFamily: FONTS.body, fontWeight: 700, fontSize: 34, color: COLORS.muted, whiteSpace: "nowrap" }}>窗口收到</div>
+    <div style={{ fontFamily: FONTS.body, fontWeight: 700, fontSize: 34, color: COLORS.muted, whiteSpace: "nowrap" }}>對方收到</div>
     {have.map((at, i) => (
       <div
         key={at}
@@ -391,9 +393,9 @@ const Stage: React.FC = () => {
 
 const SUMMARY = [
   { n: "1", title: "收到信，就回「回條」（ACK）", detail: "告訴寄信的人：這封收到了" },
-  { n: "2", title: "等不到回條，就「再寄一次」", detail: "模擬實測：約 0.2 秒後，重寄同一封" },
+  { n: "2", title: "等不到回條，就「再寄一次」", detail: "不用人通知，時間到就重寄" },
   { n: "3", title: "信掉了、回條掉了，「分不出來」", detail: "兩種都是沒回條，所以寧可多寄" },
-  { n: "4", title: "多的那封，窗口會「丟掉」", detail: "看編號，就知道已經收過" },
+  { n: "4", title: "多的那封，對方會「丟掉」", detail: "看編號，就知道已經收過" },
 ];
 
 const Summary: React.FC<{ frame: number }> = ({ frame }) => (
@@ -447,6 +449,9 @@ const Summary: React.FC<{ frame: number }> = ({ frame }) => (
         </div>
       ))}
     </div>
+    <div style={{ marginTop: 34, fontFamily: FONTS.body, fontSize: 34, lineHeight: 1.5, color: BRAND.slateLight, opacity: fade(frame, 90, 102) }}>
+      0.2 秒是在電腦上模擬掉一封信的結果，網路和系統不同，時間就不同。實際上一次會寄很多封。
+    </div>
   </div>
 );
 
@@ -455,6 +460,7 @@ const Summary: React.FC<{ frame: number }> = ({ frame }) => (
 // ---------------------------------------------------------------------------
 const SFX: Sfx[] = [
   ...heroSounds({ hook: AT.hook, point: S0 + KEY_POINT.at, blocks: AT.end, end: AT.end }),
+  { file: "confirm.wav", at: NUMBER_DROP + 4, volume: 0.35 },
   { file: "click.wav", at: H0 + 24, volume: 0.6 }, // send
   { file: "alert.wav", at: H0 + 70, volume: 0.35 }, // lost
   ...([
@@ -490,7 +496,8 @@ export const AckShort: React.FC = () => (
     cuts={<HeroCuts hook={AT.hook} blocks={AT.end} />}
   >
     <Sequence durationInFrames={LEN.intro}>
-      <HeroOpener episode={5} title={"網路抖了一下\n檔案為什麼沒缺一塊？"} />
+      <HeroOpener episode={5} title={"傳到一半掉了一塊\n檔案最後還是「一塊都沒少」"} />
+      <OpenerNumber from={0} to={0.2} digits={1} unit="秒" what="就自動再寄一次" note="模擬結果" />
     </Sequence>
     <Sequence from={AT.hook} durationInFrames={LEN.hook + XFADE}>
       <Hook />
