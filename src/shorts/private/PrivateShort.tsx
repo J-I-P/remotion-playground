@@ -1,17 +1,16 @@
 // "開了無痕，網站名字照樣露出來" — Ask why #19, a story Short about what private browsing
 // does not hide. The hero is you, looking for a birthday present.
 // Opener (the result first: the name is on the outside) → Ask why (incognito wipes this
-// computer, so he feels safe; then the Wi-Fi owner names the site) → Pin it down (the
-// letter passes others; its text is locked, the name is not; the site sees everything)
-// → end card.
+// computer, so he feels safe; then the Wi-Fi owner names the site; the text is locked, the
+// name is not) → Pin it down (why not: one address holds many sites, and without a name the
+// door stays shut; ECH locks the name with the building's own lock) → end card.
 // All timing is in frames at 30fps.
 //
-// Simplifications (kept on purpose, see the PR):
-// - the name is the server name in the first message of HTTPS (SNI). Newer sites and
-//   browsers can lock it too (ECH), and a VPN moves who gets to see it.
-// - the name can also leak through the DNS question before it. Not shown.
-// - "看不到" for the next person holds for the browser's own notes: downloads and
-//   bookmarks stay, and so does anything a school or company has installed.
+// Simplifications (kept on purpose, see docs/evidence/PrivateShort):
+// - the name is the server name in the first message of HTTPS (SNI). It can also leak
+//   through the DNS question before it. Not shown.
+// - some servers answer with a default site when no name is given. The one measured refuses.
+// - with ECH the outside still names the provider ("the building"), RFC 9849.
 import React from "react";
 import { AbsoluteFill, Sequence, useCurrentFrame } from "remotion";
 import { BRAND, COLORS, FONTS } from "../../brand/tokens";
@@ -28,19 +27,19 @@ import type { Mood } from "../../story/hero3d/model";
 import { HERO_OPENER_FRAMES, HeroOpener } from "../../story/hero3d/opener";
 import { type Sfx, StoryShort } from "../../story/StoryShort";
 import { Scene } from "../parts";
-import { Bubble, History, Letter, Road, type Seen, SeenTable, SITE, YOU } from "./road";
+import { Bubble, Building, History, Letter, Road, SITE, YOU } from "./road";
 
 // Beats inside the stage (frames from the start of the stage scene).
 const T = {
   safe: LENS_IN, // incognito wipes this computer's notes, so he feels safe
-  found: 135, // the Wi-Fi owner names the site
-  road: 255, // the letter travels past others
-  lock: 365, // its text is locked
-  name: 480, // the name on the outside is not
-  site: 610, // the site sees it all
-  summary: 735,
+  found: 125, // the Wi-Fi owner names the site
+  open: 240, // the text is locked, the name is not
+  why: 355, // one address, many sites
+  shut: 480, // no name: refused
+  ech: 605, // the building's lock hides the name
+  summary: 755,
 };
-const KEY_POINT = holdFor(T.site);
+const KEY_POINT = holdFor(T.ech);
 const LEN = { intro: HERO_OPENER_FRAMES, stage: T.summary + KEY_POINT.len + 270, end: 180 };
 const { at: AT, total } = timeline(["intro", "stage", "end"] as const, LEN);
 export const PRIVATE_FRAMES = total;
@@ -54,26 +53,21 @@ const PIN = "// Pin it down";
 const st = (from: number, to: number, label: string, text: string): Caption => ({ from: S0 + KEY_POINT.on(from), to: S0 + KEY_POINT.until(to), label, text });
 const CAPTIONS: Caption[] = [
   st(T.safe, T.found, ASK, "偷偷挑生日禮物，開了「無痕」\n電腦裡的紀錄會清掉"),
-  st(T.found, T.road, ASK, "一回頭，Wi-Fi 的主人\n「看得到」你去了哪個網站"),
-  st(T.road, T.lock, PIN, "因為要看網站，信就得寄出去\n「一路經過」別人的手"),
-  st(T.lock, T.name, PIN, "信的內容「有上鎖」\n路上的人看不到你在看什麼"),
-  st(T.name, T.site, PIN, "但第一封信的外面\n多半寫著「網站的名字」"),
-  st(T.site, T.summary, PIN, "網站當然也知道你來過\n「登入」了，還知道你是誰"),
+  st(T.found, T.open, ASK, "一回頭，Wi-Fi 的主人\n「看得到」你去了哪個網站"),
+  st(T.open, T.why, ASK, "信會經過他的手，內容有上鎖\n「網站的名字」卻沒鎖"),
+  st(T.why, T.shut, PIN, "為什麼不一起鎖？一個地址\n像一棟大樓，住了「很多網站」"),
+  st(T.shut, T.ech, PIN, "不寫名字，寄寄看\n真的網站「直接拒絕」"),
+  st(T.ech, T.summary, PIN, "新做法：先用「大樓的鎖」\n把網站的名字也鎖進去"),
 ];
 
 // ---------------------------------------------------------------------------
 // The stage
 // ---------------------------------------------------------------------------
 const SEEN_AT = T.found + 34; // he looks around and freezes
+const HIT = T.shut + 50; // the letter with no name bounces off the door
 const MOODS: [number, Mood][] = [
   [0, "sure"], [T.safe + 66, "happy"], [T.found, "calm"], [SEEN_AT, "alarmed"], [T.found + 80, "worried"],
-  [T.road, "wonder"], [T.lock + 14, "sure"], [T.name + 14, "alarmed"], [T.name + 60, "worried"], [T.site, "calm"],
-];
-
-const SEEN: Seen[] = [
-  { at: T.lock + 24, who: "下一個用電腦的人", name: false, nameAt: T.lock + 32, page: false, pageAt: T.lock + 40 },
-  { at: T.lock + 52, who: "Wi-Fi 主人、電信公司", name: true, nameAt: T.name + 40, page: false, pageAt: T.lock + 62 },
-  { at: T.site + 8, who: "網站自己", name: true, nameAt: T.site + 18, page: true, pageAt: T.site + 28 },
+  [T.open, "sure"], [T.open + 62, "alarmed"], [T.why, "wonder"], [T.shut, "sure"], [HIT, "alarmed"], [HIT + 40, "worried"], [T.ech, "calm"], [T.ech + 60, "happy"],
 ];
 
 // He walks from the computer to the start of the road, and gets smaller on the way.
@@ -99,28 +93,29 @@ const You: React.FC<{ f: number; opacity: number }> = ({ f, opacity }) => {
       pitch={act.pitch * energy}
       roll={act.roll * energy}
       // walks off whistling, then turns around
-      yaw={kf(f, [[WALK[0], 0.25], [WALK[0] + 6, -0.9], [SEEN_AT - 4, -0.9], [SEEN_AT + 3, 0.7], [T.road, 0.4]]) + act.yaw * energy}
+      yaw={kf(f, [[WALK[0], 0.25], [WALK[0] + 6, -0.9], [SEEN_AT - 4, -0.9], [SEEN_AT + 3, 0.7], [T.open, 0.4]]) + act.yaw * energy}
       sway={Math.sin(f / 6) * 0.05}
       {...(step ? { legs: step.legs, arms: step.arms } : {})}
     />
   );
 };
 
-// Where the letter is: out of you, past the first two, then on to the website.
+// The letter hangs over the Wi-Fi owner. Without a name it runs at the building and bounces.
 const LANE = 610;
 const letterAt = (f: number) => {
-  const out = prog(f, [T.road + 14, T.road + 34]);
-  let x = YOU.x + (250 - YOU.x) * out;
-  const y = YOU.y + (LANE - YOU.y) * out;
-  for (const [a, b, to] of [[T.road + 44, T.road + 66, 400], [T.road + 78, T.road + 100, 530], [T.site + 6, T.site + 30, 820]]) x += (to - x) * prog(f, [a, b]);
-  return { x, y, scale: 0.3 + 0.7 * out };
+  const out = prog(f, [T.open + 6, T.open + 28]);
+  const rush = kf(f, [[HIT - 14, 0], [HIT, 1], [HIT + 14, 0]]);
+  const shake = inside(f, HIT, HIT + 20) ? 8 * Math.sin(f * 2.4) : 0;
+  return { x: YOU.x + (400 - YOU.x) * out + 95 * rush + shake, y: YOU.y + (LANE - YOU.y) * out, scale: 0.3 + 0.7 * out };
 };
 
 const Stage: React.FC = () => {
   const frame = useCurrentFrame();
   const f = KEY_POINT.beatAt(frame);
-  const hot = (i: number) =>
-    i < 2 ? (i === 0 && inside(f, SEEN_AT - 8, T.road)) || inside(f, T.name + 30, T.site) || inside(f, T.road + (i ? 88 : 54), T.road + (i ? 116 : 80)) : f >= T.site + 24;
+  const hot = (i: number) => i === 0 && (inside(f, SEEN_AT - 8, T.open) || inside(f, T.open + 62, T.why));
+  const rest = 1 - fade(f, T.why, T.why + 12); // the others on the road make room for the building
+  const noName = inside(f, T.shut + 10, T.ech);
+  const wrapped = f >= T.ech + 26;
   return (
     <AbsoluteFill>
       {f < T.summary + 14 && (
@@ -131,35 +126,47 @@ const Stage: React.FC = () => {
               <At x={540} y={1475} scale={pop(f, T.safe + 70)}><Tag text="這樣就沒人知道了！" size={50} /></At>
             </AbsoluteFill>
           )}
-          {f >= T.found + 10 && <Road hot={hot} shown={fade(f, T.found + 10, T.found + 24)} />}
-          {inside(f, SEEN_AT - 8, T.road) && <At x={590} y={690} scale={pop(f, SEEN_AT - 8)}><Bubble text={`你剛剛去了 ${SITE}？`} /></At>}
-          {inside(f, SEEN_AT + 26, T.road) && <At x={540} y={1260} scale={pop(f, SEEN_AT + 26)}><Tag text="不是清掉了嗎？" size={50} /></At>}
-          {inside(f, T.road + 24, T.lock) && <At x={540} y={1260} scale={pop(f, T.road + 24)}><Tag text="無痕管不到這段路" accent size={48} /></At>}
-          {f >= T.lock && <SeenTable f={f} at={T.lock + 14} rows={SEEN} />}
-          {inside(f, T.name + 20, T.site) && <At x={540} y={1560} scale={pop(f, T.name + 20)}><Tag text="要先說找誰，對方才知道怎麼回" size={44} /></At>}
+          {f >= T.found + 10 && <Road hot={hot} shown={fade(f, T.found + 10, T.found + 24)} rest={rest} />}
+          {inside(f, SEEN_AT - 8, T.open) && <At x={590} y={690} scale={pop(f, SEEN_AT - 8)}><Bubble text={`你剛剛去了 ${SITE}？`} /></At>}
+          {inside(f, SEEN_AT + 26, T.open) && <At x={540} y={1260} scale={pop(f, SEEN_AT + 26)}><Tag text="不是清掉了嗎？" size={50} /></At>}
+          {inside(f, T.open + 66, T.why) && <At x={540} y={1260} scale={pop(f, T.open + 66)}><Tag text="去了哪裡，寫在外面" accent size={50} /></At>}
+          {f >= T.why && <Building f={f} at={T.why + 6} lit={inside(f, T.shut, T.ech) ? "none" : "all"} />}
+          {inside(f, T.why + 60, T.shut) && <At x={540} y={1440} scale={pop(f, T.why + 60)}><Tag text="要先說找誰，才知道該誰回信" size={48} /></At>}
+          {inside(f, HIT, T.ech) && <At x={790} y={610} scale={pop(f, HIT)}><Bubble text="你要找誰？" /></At>}
+          {inside(f, HIT + 22, T.ech) && <At x={540} y={1440} scale={pop(f, HIT + 22)}><Tag text="實測 example.com：3 次都不接" accent size={48} /></At>}
+          {inside(f, T.ech + 60, T.summary + 14) && <At x={540} y={1440} scale={pop(f, T.ech + 60)}><Tag text="外面只看得到是哪棟大樓" accent size={48} /></At>}
           <You f={f} opacity={KEY_POINT.heroOpacity(frame)} />
           {f >= WALK[1] && <At x={YOU.x} y={1028}><div style={{ fontFamily: FONTS.body, fontWeight: 700, fontSize: 38, color: COLORS.fg, opacity: fade(f, WALK[1], WALK[1] + 10) }}>你</div></At>}
-          {f >= T.road + 14 && <Letter {...letterAt(f)} f={f} lockAt={T.lock + 8} nameAt={T.name + 14} />}
+          {f >= T.open + 6 && (
+            <Letter
+              {...letterAt(f)}
+              f={f}
+              lockAt={T.open + 36}
+              nameAt={f >= T.ech ? T.ech + 26 : T.open + 62}
+              name={noName ? "" : wrapped ? "這棟大樓" : SITE}
+              inside={wrapped ? "名字和內容" : undefined}
+            />
+          )}
         </AbsoluteFill>
       )}
       {f >= T.summary && (
         <>
           <SummaryList frame={f - T.summary} title="無痕模式藏了什麼？" rows={SUMMARY} until={LEN.stage - BLOCKS_CUT - KEY_POINT.on(T.summary)} />
           <div style={{ position: "absolute", top: 1360, left: 90, right: 90, fontFamily: FONTS.body, fontSize: 34, lineHeight: 1.5, color: BRAND.slateLight, opacity: fade(f, T.summary + 86, T.summary + 98) }}>
-            實測條件：Chrome 連到同一台電腦上的測試網站。<br />有些網站已經能把名字也鎖起來。
+            露出名字，是用 Chrome 連自己電腦上的測試網站測的。<br />不說名字，有些網站不會拒絕，會給預設的那一家。
           </div>
         </>
       )}
-      <KeyPoint hold={KEY_POINT} text={"無痕藏的是「電腦裡」\n不是「路上」"} act="look" />
+      <KeyPoint hold={KEY_POINT} text={"要先說「找誰」\n才能開始「上鎖」"} act="look" />
     </AbsoluteFill>
   );
 };
 
 const SUMMARY = [
   { title: "電腦裡的紀錄「會清掉」", detail: "無痕視窗全部關掉之後" },
-  { title: "信的內容「有上鎖」", detail: "網址是 https 開頭的時候" },
-  { title: "網站的名字「多半沒鎖」", detail: "用 Chrome 實測，第一封信就看得到" },
-  { title: "網站「知道你來過」", detail: "登入之後，還知道是誰" },
+  { title: "內容有鎖，「名字沒鎖」", detail: "Wi-Fi 的主人和電信公司，多半看得到" },
+  { title: "要先說「找誰」", detail: "一個地址，常常住了很多網站" },
+  { title: "名字「也能鎖」了", detail: "叫 ECH，瀏覽器和網站都要支援" },
 ];
 
 // ---------------------------------------------------------------------------
@@ -190,20 +197,20 @@ const SFX: Sfx[] = [
   { file: "confirm.wav", at: stageAt(T.safe + 78), volume: 0.35 },
   { file: "alert.wav", at: stageAt(SEEN_AT - 8), volume: 0.35 },
   { file: "pop.wav", at: stageAt(SEEN_AT + 26), volume: 0.4 },
-  { file: "pop.wav", at: stageAt(T.road + 24), volume: 0.4 },
-  { file: "click.wav", at: stageAt(T.road + 54), volume: 0.4 },
-  { file: "click.wav", at: stageAt(T.road + 88), volume: 0.4 },
-  { file: "click.wav", at: stageAt(T.lock + 12), volume: 0.5 },
-  { file: "alert.wav", at: stageAt(T.name + 14), volume: 0.35 },
-  { file: "pop.wav", at: stageAt(T.name + 40), volume: 0.4 },
-  { file: "pop.wav", at: stageAt(T.site + 18), volume: 0.4 },
-  { file: "pop.wav", at: stageAt(T.site + 28), volume: 0.4 },
+  { file: "click.wav", at: stageAt(T.open + 40), volume: 0.5 },
+  { file: "alert.wav", at: stageAt(T.open + 62), volume: 0.35 },
+  { file: "pop.wav", at: stageAt(T.why + 6), volume: 0.4 },
+  { file: "pop.wav", at: stageAt(T.why + 60), volume: 0.4 },
+  { file: "alert.wav", at: stageAt(HIT), volume: 0.4 },
+  { file: "pop.wav", at: stageAt(HIT + 22), volume: 0.4 },
+  { file: "click.wav", at: stageAt(T.ech + 26), volume: 0.5 },
+  { file: "confirm.wav", at: stageAt(T.ech + 60), volume: 0.35 },
   { file: "success.wav", at: stageAt(T.summary + 10), volume: 0.4 },
 ];
 
 export const PrivateShort: React.FC = () => (
   <StoryShort
-    marks={{ hook: AT.stage, pin: S0 + T.road, end: AT.end }}
+    marks={{ hook: AT.stage, pin: S0 + T.why, end: AT.end }}
     captions={CAPTIONS}
     music="private-bgm.wav" // scripts/make-story-bgm.mjs, synthesized, free to use
     sfx={SFX}
@@ -224,8 +231,8 @@ export const PrivateShort: React.FC = () => (
         duration={LEN.end}
         title="無痕，不是隱形"
         titleSize={84}
-        subtitle="那網站的名字，也能鎖起來嗎？"
-        chips={["電腦清掉", "內容上鎖", "名字露出"]}
+        subtitle="那查網址的時候，會不會也說溜嘴？"
+        chips={["內容上鎖", "名字沒鎖", "先說找誰"]}
         hero3d
       />
     </Sequence>
