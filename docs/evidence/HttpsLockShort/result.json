@@ -1,0 +1,24 @@
+{
+  "python": "3.13.18",
+  "openssl": "OpenSSL 3.5.9 29 Sep 2026",
+  "runs": 100,
+  "versions": [
+    "TLSv1.3"
+  ],
+  "ciphers": [
+    "TLS_AES_256_GCM_SHA384"
+  ],
+  "groups": {
+    "X25519": 50,
+    "X25519MLKEM768": 50
+  },
+  "bytes_captured_per_run": [
+    2897,
+    3987
+  ],
+  "secrets_and_keys_hunted_per_run": 8,
+  "runs_same_key_on_both_ends": 100,
+  "runs_key_found_on_the_wire": 0,
+  "runs_password_found_on_the_wire": 0,
+  "runs_control_found_on_the_wire": 100
+}
