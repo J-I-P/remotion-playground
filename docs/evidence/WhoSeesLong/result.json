@@ -1,0 +1,487 @@
+{
+  "rounds": 15,
+  "views": {
+    "http": {
+      "wifi": {
+        "name": 15,
+        "name_in_lookup": 15,
+        "name_in_first_letter": 15,
+        "cover_name": 0,
+        "page": 15,
+        "password": 15,
+        "note": 15,
+        "site_address": 15,
+        "from": [
+          "192.168.1.23"
+        ],
+        "bytes_back": [
+          629,
+          630
+        ]
+      },
+      "isp": {
+        "name": 15,
+        "name_in_lookup": 15,
+        "name_in_first_letter": 15,
+        "cover_name": 0,
+        "page": 15,
+        "password": 15,
+        "note": 15,
+        "site_address": 15,
+        "from": [
+          "203.0.113.7"
+        ],
+        "bytes_back": [
+          629,
+          630
+        ]
+      },
+      "site": {
+        "name": 15,
+        "page": 15,
+        "password": 15,
+        "note": 15,
+        "from": [
+          "203.0.113.7"
+        ],
+        "ech": 0
+      }
+    },
+    "https": {
+      "wifi": {
+        "name": 15,
+        "name_in_lookup": 15,
+        "name_in_first_letter": 15,
+        "cover_name": 0,
+        "page": 0,
+        "password": 0,
+        "note": 0,
+        "site_address": 15,
+        "from": [
+          "192.168.1.23"
+        ],
+        "bytes_back": [
+          4438,
+          4441
+        ]
+      },
+      "isp": {
+        "name": 15,
+        "name_in_lookup": 15,
+        "name_in_first_letter": 15,
+        "cover_name": 0,
+        "page": 0,
+        "password": 0,
+        "note": 0,
+        "site_address": 15,
+        "from": [
+          "203.0.113.7"
+        ],
+        "bytes_back": [
+          4438,
+          4441
+        ]
+      },
+      "site": {
+        "name": 15,
+        "page": 15,
+        "password": 15,
+        "note": 15,
+        "from": [
+          "203.0.113.7"
+        ],
+        "ech": 0
+      }
+    },
+    "small_client_plain": {
+      "wifi": {
+        "name": 15,
+        "name_in_lookup": 15,
+        "name_in_first_letter": 15,
+        "cover_name": 0,
+        "page": 0,
+        "password": 0,
+        "note": 0,
+        "site_address": 15,
+        "from": [
+          "192.168.1.23"
+        ],
+        "bytes_back": [
+          2633,
+          2635
+        ]
+      },
+      "isp": {
+        "name": 15,
+        "name_in_lookup": 15,
+        "name_in_first_letter": 15,
+        "cover_name": 0,
+        "page": 0,
+        "password": 0,
+        "note": 0,
+        "site_address": 15,
+        "from": [
+          "203.0.113.7"
+        ],
+        "bytes_back": [
+          2633,
+          2635
+        ]
+      },
+      "site": {
+        "name": 15,
+        "page": 15,
+        "password": 15,
+        "note": 15,
+        "from": [
+          "203.0.113.7"
+        ],
+        "ech": 0
+      }
+    },
+    "small_client_private_lookup": {
+      "wifi": {
+        "name": 15,
+        "name_in_lookup": 0,
+        "name_in_first_letter": 15,
+        "cover_name": 0,
+        "page": 0,
+        "password": 0,
+        "note": 0,
+        "site_address": 15,
+        "from": [
+          "192.168.1.23"
+        ],
+        "bytes_back": [
+          2632,
+          2635
+        ]
+      },
+      "isp": {
+        "name": 15,
+        "name_in_lookup": 0,
+        "name_in_first_letter": 15,
+        "cover_name": 0,
+        "page": 0,
+        "password": 0,
+        "note": 0,
+        "site_address": 15,
+        "from": [
+          "203.0.113.7"
+        ],
+        "bytes_back": [
+          2632,
+          2635
+        ]
+      },
+      "site": {
+        "name": 15,
+        "page": 15,
+        "password": 15,
+        "note": 15,
+        "from": [
+          "203.0.113.7"
+        ],
+        "ech": 0
+      }
+    },
+    "small_client_hidden_first_letter": {
+      "wifi": {
+        "name": 15,
+        "name_in_lookup": 15,
+        "name_in_first_letter": 0,
+        "cover_name": 15,
+        "page": 0,
+        "password": 0,
+        "note": 0,
+        "site_address": 15,
+        "from": [
+          "192.168.1.23"
+        ],
+        "bytes_back": [
+          2633,
+          2635
+        ]
+      },
+      "isp": {
+        "name": 15,
+        "name_in_lookup": 15,
+        "name_in_first_letter": 0,
+        "cover_name": 15,
+        "page": 0,
+        "password": 0,
+        "note": 0,
+        "site_address": 15,
+        "from": [
+          "203.0.113.7"
+        ],
+        "bytes_back": [
+          2633,
+          2635
+        ]
+      },
+      "site": {
+        "name": 15,
+        "page": 15,
+        "password": 15,
+        "note": 15,
+        "from": [
+          "203.0.113.7"
+        ],
+        "ech": 15
+      }
+    },
+    "small_client_both": {
+      "wifi": {
+        "name": 0,
+        "name_in_lookup": 0,
+        "name_in_first_letter": 0,
+        "cover_name": 15,
+        "page": 0,
+        "password": 0,
+        "note": 0,
+        "site_address": 15,
+        "from": [
+          "192.168.1.23"
+        ],
+        "bytes_back": [
+          2632,
+          2635
+        ]
+      },
+      "isp": {
+        "name": 0,
+        "name_in_lookup": 0,
+        "name_in_first_letter": 0,
+        "cover_name": 15,
+        "page": 0,
+        "password": 0,
+        "note": 0,
+        "site_address": 15,
+        "from": [
+          "203.0.113.7"
+        ],
+        "bytes_back": [
+          2632,
+          2635
+        ]
+      },
+      "site": {
+        "name": 15,
+        "page": 15,
+        "password": 15,
+        "note": 15,
+        "from": [
+          "203.0.113.7"
+        ],
+        "ech": 15
+      }
+    }
+  },
+  "chromium": "159.0.8154.112",
+  "middle": {
+    "nobody": {
+      "runs": 15,
+      "opened": 15,
+      "errors": [],
+      "middle_read_password": 0,
+      "site_got_password": 15,
+      "same_key_you_site": 15,
+      "same_key_you_middle": 0,
+      "same_key_middle_site": 0
+    },
+    "forged": {
+      "runs": 15,
+      "opened": 0,
+      "errors": [
+        "ERR_CERT_AUTHORITY_INVALID"
+      ],
+      "middle_read_password": 0,
+      "site_got_password": 0,
+      "same_key_you_site": 0,
+      "same_key_you_middle": 15,
+      "same_key_middle_site": 0
+    },
+    "other_name": {
+      "runs": 15,
+      "opened": 0,
+      "errors": [
+        "ERR_CERT_COMMON_NAME_INVALID"
+      ],
+      "middle_read_password": 0,
+      "site_got_password": 0,
+      "same_key_you_site": 0,
+      "same_key_you_middle": 15,
+      "same_key_middle_site": 0
+    },
+    "no_check": {
+      "runs": 15,
+      "opened": 15,
+      "errors": [],
+      "middle_read_password": 15,
+      "site_got_password": 15,
+      "same_key_you_site": 0,
+      "same_key_you_middle": 15,
+      "same_key_middle_site": 15
+    },
+    "trusts_bad_issuer": {
+      "runs": 15,
+      "opened": 15,
+      "errors": [],
+      "middle_read_password": 15,
+      "site_got_password": 15,
+      "same_key_you_site": 0,
+      "same_key_you_middle": 15,
+      "same_key_middle_site": 15
+    },
+    "typo_site": {
+      "runs": 15,
+      "opened": 15,
+      "errors": [],
+      "middle_read_password": 0,
+      "site_got_password": 15,
+      "same_key_you_site": 15,
+      "same_key_you_middle": 0,
+      "same_key_middle_site": 0
+    }
+  },
+  "shared": {
+    "block_by_address": {
+      "phone_blocked": 15,
+      "laptop_blocked": 15,
+      "addresses_site_saw": [
+        "203.0.113.7"
+      ],
+      "visitors_site_saw": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "wifi_saw": [
+        "192.168.1.23",
+        "192.168.1.24"
+      ],
+      "isp_saw": [
+        "203.0.113.7"
+      ]
+    },
+    "block_by_cookie": {
+      "phone_blocked": 15,
+      "laptop_blocked": 0,
+      "addresses_site_saw": [
+        "203.0.113.7"
+      ],
+      "visitors_site_saw": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "wifi_saw": [
+        "192.168.1.23",
+        "192.168.1.24"
+      ],
+      "isp_saw": [
+        "203.0.113.7"
+      ]
+    }
+  },
+  "guess": [
+    {
+      "pages": 10,
+      "wobble_bytes": 2000,
+      "padded": false,
+      "tries": 300,
+      "right": 251,
+      "blind_guess_percent": 10.0,
+      "page_bytes": [
+        28512,
+        61904,
+        146040
+      ],
+      "seen_bytes": [
+        30745,
+        150400
+      ]
+    },
+    {
+      "pages": 100,
+      "wobble_bytes": 2000,
+      "padded": false,
+      "tries": 300,
+      "right": 176,
+      "blind_guess_percent": 1.0,
+      "page_bytes": [
+        5095,
+        71104,
+        423202
+      ],
+      "seen_bytes": [
+        8083,
+        427636
+      ]
+    },
+    {
+      "pages": 1000,
+      "wobble_bytes": 2000,
+      "padded": false,
+      "tries": 300,
+      "right": 32,
+      "blind_guess_percent": 0.1,
+      "page_bytes": [
+        6056,
+        61522,
+        682103
+      ],
+      "seen_bytes": [
+        11199,
+        462867
+      ]
+    },
+    {
+      "pages": 10,
+      "wobble_bytes": 2000,
+      "padded": true,
+      "tries": 300,
+      "right": 31,
+      "blind_guess_percent": 10.0,
+      "page_bytes": [
+        22665,
+        56538,
+        340841
+      ],
+      "seen_bytes": [
+        302026,
+        345466
+      ]
+    }
+  ],
+  "versions": {
+    "kernel": "6.18.44-fc-v5796",
+    "python": "3.13.18",
+    "go": "go1.27.5"
+  }
+}

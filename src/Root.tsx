@@ -1,6 +1,7 @@
 import { Composition, Folder, Still } from "remotion";
 import { LongCover, LongOpenerPreview, LongThumbnail, OPENER_FRAMES, SAMPLE } from "./long/opener";
 import { OPENER as PAGE_LOAD_OPENER, PAGE_LOAD_FRAMES, PageLoadLong } from "./long/pageload/PageLoadLong";
+import { OPENER as WHO_SEES_OPENER, WHO_SEES_FRAMES, WhoSeesLong } from "./long/whosees/WhoSeesLong";
 import { OPENER, UPLOAD_CALL_FRAMES, UploadCallLong } from "./long/upload/UploadCallLong";
 import { FPS as SHORT_FPS, shortDuration, StepShort } from "./shorts/StepShort";
 import { autoBookkeeping } from "./shorts/episodes/auto-bookkeeping";
@@ -58,6 +59,9 @@ export const RemotionRoot: React.FC = () => {
       {/* Landscape film: ten times the speed, why is a small page not faster? (round trips) */}
       <Composition id="PageLoadLong" component={PageLoadLong} durationInFrames={PAGE_LOAD_FRAMES} fps={30} width={1920} height={1080} />
       <Still id="PageLoadLongThumbnail" component={LongThumbnail} defaultProps={PAGE_LOAD_OPENER} width={1920} height={1080} />
+      {/* Landscape film: with https, who still sees you? (certificates, names, sizes) */}
+      <Composition id="WhoSeesLong" component={WhoSeesLong} durationInFrames={WHO_SEES_FRAMES} fps={30} width={1920} height={1080} />
+      <Still id="WhoSeesLongThumbnail" component={LongThumbnail} defaultProps={WHO_SEES_OPENER} width={1920} height={1080} />
       {/* Step-by-step Short template; one Composition per episode. */}
       <Composition
         id="AutoBookkeepingShort"
